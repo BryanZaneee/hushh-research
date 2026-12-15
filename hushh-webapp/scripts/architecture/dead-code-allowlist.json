@@ -1,0 +1,33 @@
+{
+  "_note": "Shrinking ratchet of unreferenced hushh-webapp files pending owner confirmation (#10879). Never add entries; remove entries as files are deleted or wired.",
+  "files": [
+    "components/calendar/calendar-meeting-history.tsx",
+    "components/consent/packets/packet-public-summary-native.ts",
+    "components/gmail/mail-task-reminder.tsx",
+    "components/gmail/mailbox-switcher.tsx",
+    "components/kai/cards/cash-flow-card.tsx",
+    "components/kai/cards/cash-management-card.tsx",
+    "components/kai/cards/dashboard-summary-hero.tsx",
+    "components/kai/cards/holding-position-card.tsx",
+    "components/kai/cards/income-detail-card.tsx",
+    "components/kai/cards/portfolio-metrics-card.tsx",
+    "components/kai/cards/profile-based-picks-list.tsx",
+    "components/kai/cards/projections-card.tsx",
+    "components/kai/cards/transaction-activity.tsx",
+    "components/kai/cards/ytd-summary-card.tsx",
+    "components/kai/charts/portfolio-decline-chart.tsx",
+    "components/kai/holdings/holdings-mobile-list.tsx",
+    "components/kai/home/watchlist-strip.tsx",
+    "components/kai/views/kai-mock-sonner-notice.tsx",
+    "components/kai/views/manage-portfolio-view.tsx",
+    "components/profile/native-payments-editor.tsx",
+    "components/referrals/referral-introduction.tsx",
+    "components/vault/recovery-key-dialog.tsx",
+    "components/vault/vault-method-prompt.tsx",
+    "components/wallet/wallet-card-artwork-tile.tsx",
+    "lib/agent/one-presence-assets.ts",
+    "lib/foundation/hussh.type.ts",
+    "lib/kai/plaid-vault/read-net-worth-score.ts",
+    "lib/one/google-web-oauth-origin-policy.ts"
+  ]
+}
