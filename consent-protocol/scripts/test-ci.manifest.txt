@@ -1868,3 +1868,6 @@ tests/services/test_one_email_collection_templates.py
 tests/services/test_subagent_discovery_email_service.py
 tests/services/test_one_lifecycle_reminder_service.py
 tests/services/test_one_lifecycle_reminder_postgres.py
+
+# Connector-to-harness import boundary (#10876).
+tests/test_verify_import_boundaries.py
