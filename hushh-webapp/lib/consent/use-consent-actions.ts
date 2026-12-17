@@ -90,6 +90,22 @@ export interface ConsentActionState {
   scope?: string;
 }
 
+/**
+ * Whether `action` is stopping this grant. Two people can hold the same scope,
+ * so the scope alone decides only when either side has no request id.
+ */
+export function isStoppingGrant(
+  action: ConsentActionState,
+  scope?: string | null,
+  requestId?: string | null,
+): boolean {
+  const wantedScope = String(scope || "").trim();
+  if (action.kind !== "revoke" || !wantedScope) return false;
+  if (action.scope !== wantedScope) return false;
+  const wantedId = String(requestId || "").trim();
+  return !wantedId || !action.requestId || action.requestId === wantedId;
+}
+
 export interface ConsentMutationDetail {
   action: ConsentActionKind;
   requestId?: string;
@@ -251,14 +267,9 @@ export function useConsentActions(options: UseConsentActionsOptions = {}) {
   );
 
   const isScopeBusy = useCallback(
-    (scope?: string | null) => {
-      const normalized = String(scope || "").trim();
-      if (!normalized) return false;
-      return activeActions.some(
-        (action) => action.kind === "revoke" && action.scope === normalized
-      );
-    },
-    [activeActions]
+    (scope?: string | null, requestId?: string | null) =>
+      activeActions.some((action) => isStoppingGrant(action, scope, requestId)),
+    [activeActions],
   );
 
   const activeAction = useMemo(() => activeActions[0] ?? null, [activeActions]);
@@ -922,9 +933,17 @@ export function useConsentActions(options: UseConsentActionsOptions = {}) {
       options?: { quiet?: boolean },
     ): Promise<void> => {
       const normalizedScope = scope.trim();
-      const actionKey = `revoke:${normalizedScope}`;
+      const grantRequestId = String(requestId || "").trim() || undefined;
+      // Keyed by grant: two people can hold the same scope, and joining their
+      // stops would leave the second one's access live.
+      const actionKey = `revoke:${normalizedScope}:${grantRequestId ?? ""}`;
       return runWithActionLock(
-        { key: actionKey, kind: "revoke", scope: normalizedScope },
+        {
+          key: actionKey,
+          kind: "revoke",
+          scope: normalizedScope,
+          requestId: grantRequestId,
+        },
         async () => {
       if (!userId) return;
 
@@ -933,7 +952,7 @@ export function useConsentActions(options: UseConsentActionsOptions = {}) {
         const response = await ApiService.revokeConsent({
           userId,
           scope: normalizedScope,
-          requestId: String(requestId || "").trim() || undefined,
+          requestId: grantRequestId,
           // Revoke is consent-gated; always include the VAULT_OWNER token explicitly.
           // (On native builds, relying on sessionStorage can be flaky across webview lifecycles.)
           token: vaultOwnerToken || "",
@@ -977,7 +996,11 @@ export function useConsentActions(options: UseConsentActionsOptions = {}) {
           });
         }
         
-        emitSuccessfulMutation({ action: "revoke", scope: normalizedScope });
+        emitSuccessfulMutation({
+          action: "revoke",
+          scope: normalizedScope,
+          requestId: grantRequestId,
+        });
       } catch (err) {
         console.error("Error revoking consent:", err);
         // Quiet callers own the reporting, so they have to be told. Without

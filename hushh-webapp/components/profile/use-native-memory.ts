@@ -34,7 +34,7 @@ export type NativeMemoryModel = {
   setPosture: (permission: PkmDomainPermissionPresentation, posture: PkmVisibilityPosture) => Promise<void>;
   removeEntity: (entity: PkmSectionPreviewEntity) => Promise<boolean>;
   editEntity: (entity: PkmSectionPreviewEntity) => void;
-  revoke: (scope: string) => Promise<void>;
+  revoke: (scope: string, requestId?: string | null) => Promise<void>;
 };
 
 /** Presentation handles are opaque and die with the owner/query visit. They are
@@ -338,7 +338,7 @@ export function useNativeMemory(model: NativeMemoryModel) {
     const grant = model.selectedConnection?.grants.find(item => item.id === selection.key);
     const eligible = selection.privacy === nativePrivacyObservation().state?.generation && (selection.kind === "entity" ? !!entity : !!grant);
     page("memory-confirm", selection.kind === "entity" ? "Remove saved entry?" : "Revoke access?", [
-      ...read("confirmation-copy", selection.kind === "entity" ? "Remove this saved entry from Memory?" : "Revoke this access category? This also affects other connections with the same access category."),
+      ...read("confirmation-copy", selection.kind === "entity" ? "Remove this saved entry from Memory?" : "Revoke this access for this connection?"),
       ...(local.outcome ? read("confirmation-outcome", local.outcome) : []),
       action("confirmation-submit", visit.pending ? "Updating…" : selection.kind === "entity" ? "Remove" : "Revoke access", async () => {
         if (!eligible || visit.pending || nativePrivacyObservation().state?.generation !== selection.privacy) return;
@@ -347,7 +347,7 @@ export function useNativeMemory(model: NativeMemoryModel) {
           if (selection.kind === "entity" && entity && !await model.removeEntity(entity)) {
             change(value => ({ ...value, outcome: "Couldn't confirm removal. Refresh before trying again." })); return;
           }
-          else if (selection.kind === "grant" && grant) await model.revoke(grant.scope);
+          else if (selection.kind === "grant" && grant) await model.revoke(grant.scope, grant.requestId);
           change(value => ({ ...value, confirmation: null, entity: selection.kind === "entity" ? null : value.entity, outcome: null }));
         } catch {
           change(value => ({ ...value, outcome: "Couldn't confirm this change. Refresh before trying again." }));

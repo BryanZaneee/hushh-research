@@ -670,7 +670,10 @@ export function PkmAccessManagerPanel({
   summary: PkmProfileSummaryPresentation | null;
   domains: PkmDomainPresentation[];
   onOpenConnection: (connection: PkmAccessConnectionPresentation) => void;
-  onRevokeAccess: (scope: string) => Promise<void>;
+  onRevokeAccess: (
+    scope: string,
+    requestId?: string | null,
+  ) => Promise<void>;
 }) {
   const connections = useMemo(
     () => buildPkmAccessConnections(domains),
@@ -761,7 +764,10 @@ export function PkmAccessConnectionDetailPanel({
   onRevokeAccess,
 }: {
   connection: PkmAccessConnectionPresentation;
-  onRevokeAccess: (scope: string) => Promise<void>;
+  onRevokeAccess: (
+    scope: string,
+    requestId?: string | null,
+  ) => Promise<void>;
 }) {
   return (
     <SurfaceCard>
@@ -818,7 +824,7 @@ export function PkmAccessConnectionDetailPanel({
               variant="none"
               effect="fade"
               size="sm"
-              onClick={() => void onRevokeAccess(grant.scope)}
+              onClick={() => void onRevokeAccess(grant.scope, grant.requestId)}
             >
               Revoke
             </Button>

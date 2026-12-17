@@ -37,6 +37,8 @@ export function formatPkmTimestamp(value: string | null | undefined): string {
 
 export type PkmDomainAccessPresentation = NaturalAccessEntry & {
   scope: string;
+  /** Names the exact grant; two people can hold the same scope. */
+  requestId?: string | null;
   counterpartType: ConsentCenterEntry["counterpart_type"];
   counterpartUserId?: string | null;
   domainKey: string;
@@ -325,6 +327,7 @@ export function buildPkmDomainPresentation(params: {
     return {
       ...entry,
       scope: String(grant?.scope || ""),
+      requestId: grant?.request_id || null,
       counterpartType: grant?.counterpart_type || "developer",
       counterpartUserId: grant?.counterpart_id || null,
       domainKey: params.domain.key,

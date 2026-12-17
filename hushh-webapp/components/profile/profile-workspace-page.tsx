@@ -1311,7 +1311,7 @@ function ProfilePageContent({
       if (!handleEditFinancialContextEntry(entity)) return;
       setNativeContextError(null); setNativeContextOpen(true);
     },
-    revoke: scope => handleRevoke(scope, undefined, { quiet: true }),
+    revoke: (scope, requestId) => handleRevoke(scope, requestId, { quiet: true }),
   });
   useBackLayer(pathname, nativeMemoryActive && !nativeMemoryWebBody && nativeMemory.nested ? 3 : 0, nativeMemory.back,
     isPanePresentation ? { profile_pane: "1" } : undefined);
@@ -3613,8 +3613,8 @@ function ProfilePageContent({
             "push",
           )
         }
-        onRevokeAccess={async (scope) => {
-          await handleRevoke(scope);
+        onRevokeAccess={async (scope, requestId) => {
+          await handleRevoke(scope, requestId);
         }}
       />
 
@@ -4613,8 +4613,8 @@ function ProfilePageContent({
           >
             <PkmAccessConnectionDetailPanel
               connection={selectedConnection}
-              onRevokeAccess={async (scope) => {
-                await handleRevoke(scope);
+              onRevokeAccess={async (scope, requestId) => {
+                await handleRevoke(scope, requestId);
               }}
             />
           </div>
