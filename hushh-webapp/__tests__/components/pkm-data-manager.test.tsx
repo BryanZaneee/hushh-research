@@ -356,7 +356,11 @@ describe("PkmDataManagerPanel", () => {
 });
 
 describe("PkmAccessConnectionDetailPanel", () => {
-  it("revokes the exact access shown, not just its kind of information", () => {
+  it.each([
+    // A broad grant reaches past the one category it is listed under.
+    ["attr.food.*", "They lose this access right away."],
+    ["attr.food.preferences.*", "They lose access to your Food right away."],
+  ])("asks first, then revokes the exact access shown (%s)", (scope, copy) => {
     const onRevokeAccess = vi.fn(async () => undefined);
     const domain = buildPkmDomainPresentation({
       domain: {
@@ -378,7 +382,7 @@ describe("PkmAccessConnectionDetailPanel", () => {
           counterpart_type: "person",
           counterpart_id: "alice",
           counterpart_label: "Alice Person",
-          scope: "attr.food.*",
+          scope,
         } as ConsentCenterEntry,
       ],
     });
@@ -391,7 +395,12 @@ describe("PkmAccessConnectionDetailPanel", () => {
     );
 
     fireEvent.click(screen.getByRole("button", { name: "Revoke" }));
+    expect(onRevokeAccess).not.toHaveBeenCalled();
+    expect(
+      screen.getByRole("alertdialog", { name: "Stop sharing with Alice Person?" }),
+    ).toHaveTextContent(copy);
+    fireEvent.click(screen.getByRole("button", { name: "Stop sharing" }));
 
-    expect(onRevokeAccess).toHaveBeenCalledWith("attr.food.*", "req_alice");
+    expect(onRevokeAccess).toHaveBeenCalledWith(scope, "req_alice");
   });
 });

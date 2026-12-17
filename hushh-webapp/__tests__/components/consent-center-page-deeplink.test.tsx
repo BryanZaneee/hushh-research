@@ -25,6 +25,7 @@ const mocks = vi.hoisted(() => ({
   toastDismiss: vi.fn(),
   search:
     "tab=pending&requestId=req_deep&from=%2Fone%2Fconnected-systems%2Fsalesforce-fsc-customer0",
+  clearSystemLogs: vi.fn(),
   getSummary: vi.fn(),
   getCenter: vi.fn(),
   listEntries: vi.fn(),
@@ -278,6 +279,7 @@ vi.mock("@/lib/services/cache-service", () => ({
 vi.mock("@/lib/services/consent-center-service", () => ({
   CONSENT_CENTER_PAGE_SIZE: 20,
   ConsentCenterService: {
+    clearSystemLogs: mocks.clearSystemLogs,
     getSummary: mocks.getSummary,
     getCenter: mocks.getCenter,
     listEntries: mocks.listEntries,
@@ -2198,6 +2200,134 @@ describe("ConsentCenterPage requestId deep links", () => {
     return list;
   }
 
+  async function confirmStop(title: string) {
+    const dialog = await screen.findByRole("alertdialog", { name: title });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Stop sharing" }));
+    return dialog;
+  }
+
+  /** One request that shared two kinds of information. */
+  function mockGroupedGrant() {
+    mocks.search = "tab=active";
+    mocks.getSummary.mockResolvedValue({
+      ...summaryResponse(),
+      counts: { pending: 0, active: 2, previous: 0 },
+    });
+    const item = (id: string, scope: string, label: string) => ({
+      id: `grant_${id}`,
+      request_id: `req_${id}`,
+      kind: "active_grant",
+      status: "active",
+      action: "CONSENT_GRANTED",
+      counterpart_type: "person",
+      counterpart_id: "user-alice",
+      counterpart_label: "Alice Person",
+      bundle_id: "bundle_alice",
+      bundle_label: "Food preferences and Health dietary",
+      scope,
+      scope_description: label,
+      issued_at: "2026-09-28T23:20:00.000Z",
+      expires_at: "2027-10-05T23:20:00.000Z",
+    });
+    mocks.listEntries.mockResolvedValue({
+      ...emptyListResponse(),
+      surface: "active",
+      total: 2,
+      items: [
+        item("food", "attr.food.preferences.*", "Food preferences"),
+        item("diet", "attr.health.dietary.*", "Health dietary"),
+      ],
+    });
+  }
+
+  it("asks once for a grouped Stop, names everything, and reports it once", async () => {
+    mockGroupedGrant();
+    mocks.handleRevoke.mockResolvedValue(undefined);
+    render(<ConsentCenterPage />);
+
+    fireEvent.click(await screen.findByTestId("consent-active-row-stop"));
+    expect(mocks.handleRevoke).not.toHaveBeenCalled();
+    const dialog = await confirmStop("Stop sharing with Alice Person?");
+    expect(dialog).toHaveTextContent(
+      "They lose access to your Food preferences and Health dietary right away.",
+    );
+
+    await waitFor(() => expect(mocks.toastSuccess).toHaveBeenCalledTimes(1));
+    expect(mocks.toastSuccess).toHaveBeenCalledWith(
+      "Alice can no longer see your Food preferences and Health dietary.",
+    );
+    expect(mocks.handleRevoke.mock.calls.map((call) => call[1])).toEqual([
+      "req_food",
+      "req_diet",
+    ]);
+  });
+
+  it("says which part of a grouped Stop failed and keeps it in Active", async () => {
+    mockGroupedGrant();
+    mocks.handleRevoke.mockImplementation(async (scope: string) => {
+      if (scope.startsWith("attr.health")) throw new Error("offline");
+    });
+    render(<ConsentCenterPage />);
+
+    fireEvent.click(await screen.findByTestId("consent-active-row-stop"));
+    await confirmStop("Stop sharing with Alice Person?");
+
+    await waitFor(() =>
+      expect(mocks.toastError).toHaveBeenCalledWith(
+        "Could not stop sharing your Health dietary. Alice can still see it. Try again.",
+      ),
+    );
+    expect(mocks.toastSuccess).toHaveBeenCalledWith(
+      "Alice can no longer see your Food preferences.",
+    );
+    expect(screen.getByTestId("consent-manager-list")).toHaveTextContent(
+      "Health dietary",
+    );
+  });
+
+  it("keeps sharing when the owner backs out of Stop", async () => {
+    mockSharedScopeGrants();
+    render(<ConsentCenterPage />);
+
+    fireEvent.click(
+      await screen.findByTitle("Stop sharing with Alice Person"),
+    );
+    const dialog = await screen.findByRole("alertdialog");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Keep sharing" }));
+
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+    expect(mocks.handleRevoke).not.toHaveBeenCalled();
+    expect(screen.getByTestId("consent-manager-list")).toHaveTextContent(
+      "Alice Person",
+    );
+  });
+
+  it("asks before clearing system logs and says when that fails", async () => {
+    mocks.search = "tab=history&requestId=identifier:macy";
+    const grouped = groupedHistoryListResponse();
+    mocks.listEntries.mockResolvedValue({
+      ...grouped,
+      items: [{ ...grouped.items[0]!, counterpart_id: "personal_agent" }],
+    });
+    mocks.clearSystemLogs.mockRejectedValue(new Error("offline"));
+    render(<ConsentCenterPage />);
+
+    const clear = await screen.findByRole("button", {
+      name: /^Clear system logs/,
+    });
+    fireEvent.click(clear);
+    expect(clear).toHaveTextContent("Sure?");
+    expect(mocks.clearSystemLogs).not.toHaveBeenCalled();
+
+    fireEvent.click(clear);
+    await waitFor(() =>
+      expect(mocks.toastError).toHaveBeenCalledWith(
+        "Could not clear the logs. Try again.",
+      ),
+    );
+    expect(clear).toHaveTextContent("Clear system logs");
+  });
+
   /** Two people holding the same kind of information. */
   function mockSharedScopeGrants() {
     mocks.search = "tab=active";
@@ -2235,6 +2365,7 @@ describe("ConsentCenterPage requestId deep links", () => {
     await waitFor(() => expect(list).toHaveTextContent("Bob Person"));
 
     fireEvent.click(screen.getByTitle("Stop sharing with Alice Person"));
+    await confirmStop("Stop sharing with Alice Person?");
 
     await waitFor(() => expect(list).not.toHaveTextContent("Alice Person"));
     expect(list).toHaveTextContent("Bob Person");
@@ -2280,6 +2411,8 @@ describe("ConsentCenterPage requestId deep links", () => {
     fireEvent.click(
       await screen.findByRole("button", { name: "Stop active access" }),
     );
+    expect(mocks.handleRevoke).not.toHaveBeenCalled();
+    await confirmStop("Stop sharing with Macy's CRM?");
 
     expect(mocks.handleRevoke).toHaveBeenCalledWith(
       "attr.shopping.profile.*",
@@ -2414,6 +2547,13 @@ describe("ConsentCenterPage requestId deep links", () => {
     expect(activePane).toHaveTextContent("Kushal Trivedi");
     expect(activePane).toHaveTextContent("Food preferences");
     expect(screen.queryByText("No one currently has active access.")).toBeNull();
+
+    // The server list still lacks it, so a Stop that fails must put it back.
+    mocks.handleRevoke.mockRejectedValueOnce(new Error("offline"));
+    fireEvent.click(within(activePane).getByTestId("consent-active-row-stop"));
+    await confirmStop("Stop sharing with Kushal Trivedi?");
+    await waitFor(() => expect(mocks.toastError).toHaveBeenCalled());
+    expect(activePane).toHaveTextContent("Kushal Trivedi");
   });
 
   it("advertises no consents.* voice actions the gateway cannot run", async () => {
@@ -2746,6 +2886,11 @@ describe("ConsentCenterPage requestId deep links", () => {
       const stopBtn = await screen.findByTestId("consent-active-row-stop");
       expect(stopBtn.textContent).toContain("Stop");
       fireEvent.click(stopBtn);
+      const dialog = await screen.findByRole("alertdialog");
+      expect(mocks.handleRevoke).not.toHaveBeenCalled();
+      fireEvent.click(
+        within(dialog).getByRole("button", { name: "Stop sharing" }),
+      );
 
       await waitFor(() => {
         expect(mocks.handleRevoke).toHaveBeenCalledWith(

@@ -3,6 +3,7 @@
 import { PersonSelectionSurface } from "@/components/connections/person-selection-surface";
 import { ConnectionPersonAvatar } from "@/components/connections/connection-person-avatar";
 import { useDeferredValue, useMemo, useState, type ReactNode } from "react";
+import { ConsentSharingRevokeDialog } from "@/components/consent/consent-sharing-revoke-dialog";
 import { ConsentScopeList } from "@/components/consent/consent-scope-list";
 import { scopeItemsFromPermissions } from "@/lib/consent/consent-scope-items";
 import {
@@ -769,8 +770,28 @@ export function PkmAccessConnectionDetailPanel({
     requestId?: string | null,
   ) => Promise<void>;
 }) {
+  const [stopTarget, setStopTarget] = useState<
+    PkmAccessConnectionPresentation["grants"][number] | null
+  >(null);
+  const [stopDialogOpen, setStopDialogOpen] = useState(false);
   return (
     <SurfaceCard>
+      <ConsentSharingRevokeDialog
+        open={stopDialogOpen}
+        onOpenChange={setStopDialogOpen}
+        counterpartLabel={connection.requesterLabel}
+        // A broad grant covers more than the category it is listed under.
+        information={
+          stopTarget?.coverageKind === "broad"
+            ? undefined
+            : stopTarget?.domainTitle
+        }
+        onConfirm={() => {
+          if (stopTarget) {
+            void onRevokeAccess(stopTarget.scope, stopTarget.requestId);
+          }
+        }}
+      />
       <SurfaceCardHeader>
         <div className="flex items-start justify-between gap-3">
           <div className="flex min-w-0 items-start gap-3">
@@ -824,7 +845,10 @@ export function PkmAccessConnectionDetailPanel({
               variant="none"
               effect="fade"
               size="sm"
-              onClick={() => void onRevokeAccess(grant.scope, grant.requestId)}
+              onClick={() => {
+                setStopTarget(grant);
+                setStopDialogOpen(true);
+              }}
             >
               Revoke
             </Button>
