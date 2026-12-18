@@ -420,7 +420,7 @@ class PodGmailMailboxActions(GmailMailboxActions):
                     account=held.gmail_mailbox_id,
                     message_id=result["message_id"],
                 )
-            except Exception as error:  # noqa: BLE001
+            except Exception as error:
                 logger.warning("pod_mail_send_source_not_sealed reason=%s", type(error).__name__)
         return result
 
@@ -541,7 +541,7 @@ class PodGmailMailboxActions(GmailMailboxActions):
         payload = {"message": {"raw": raw}} if save else {"raw": raw}
         if reply_context is not None:
             payload["threadId"] = reply_context.thread_id
-        from opentelemetry.instrumentation.utils import suppress_instrumentation  # noqa: PLC0415
+        from opentelemetry.instrumentation.utils import suppress_instrumentation
 
         with suppress_instrumentation():
             async with httpx.AsyncClient(

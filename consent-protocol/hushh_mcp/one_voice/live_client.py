@@ -144,7 +144,7 @@ class GeminiLiveSession:
                     yielded = True
                     for event in translate_message(message):
                         yield event
-            except Exception as exc:  # noqa: BLE001 - closed socket ends the stream
+            except Exception as exc:
                 if _is_connection_closed(exc):
                     return
                 raise

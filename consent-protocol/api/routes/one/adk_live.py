@@ -308,7 +308,7 @@ async def _close_quietly(
     """
     try:
         await websocket.close(code=code, reason=reason or "")
-    except Exception:  # noqa: BLE001 - best-effort notification, client may be gone
+    except Exception:
         logger.debug("one_adk_live_close_failed code=%s", code)
 
 
@@ -1931,7 +1931,7 @@ async def run_one_live_session(
                 )
             )
             return
-        except Exception as runtime_error:  # noqa: BLE001 - the browser must be told
+        except Exception as runtime_error:
             # `setupComplete` was sent above, BEFORE run_live opened. So a
             # provider failure arriving here reaches a browser that already
             # believes the microphone is live: without a frame it shows an
@@ -2342,7 +2342,7 @@ async def run_one_live_session(
                         }
                     )
                 )
-            except Exception:  # noqa: BLE001 - best-effort, socket may already be gone
+            except Exception:
                 logger.debug("one_adk_live_pump_failure_notice_undeliverable")
     except WebSocketDisconnect:
         close_reason = "client_disconnect"
@@ -2392,5 +2392,5 @@ async def run_one_live_session(
             await runner.session_service.delete_session(
                 app_name=ONE_APP_NAME, user_id=session_user, session_id=session_id
             )
-        except Exception:  # noqa: BLE001 - cleanup is best-effort
+        except Exception:
             logger.debug("one_adk_live_session_cleanup_skipped session_id=%s", session_id)

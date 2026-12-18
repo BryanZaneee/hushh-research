@@ -186,7 +186,7 @@ def _adk_result(status: Any, score: float) -> Any:
         from google.adk.evaluation.evaluator import EvaluationResult
 
         return EvaluationResult(overall_eval_status=status, overall_score=score)
-    except Exception:  # noqa: BLE001 - shape varies across ADK minors; degrade to a tuple
+    except Exception:
         return (status, score)
 
 

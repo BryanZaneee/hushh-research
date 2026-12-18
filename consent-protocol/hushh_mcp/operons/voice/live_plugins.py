@@ -84,7 +84,7 @@ class LiveConsentBoundaryPlugin(BasePlugin):
         del tool, tool_args, tool_context
         try:
             await self._require_access()
-        except Exception:  # noqa: BLE001 - fail closed without exposing credentials
+        except Exception:
             return {"error": "private_voice_access_unavailable"}
         return None
 

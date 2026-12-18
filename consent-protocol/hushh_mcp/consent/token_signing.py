@@ -136,7 +136,7 @@ def _decode_raw32(material: str) -> Optional[bytes]:
     for decoder in (base64.b64decode, base64.urlsafe_b64decode):
         try:
             raw = decoder(material + "=" * (-len(material) % 4))
-        except Exception:  # noqa: BLE001 - try the next encoding
+        except Exception:
             continue
         if len(raw) == 32:
             return raw

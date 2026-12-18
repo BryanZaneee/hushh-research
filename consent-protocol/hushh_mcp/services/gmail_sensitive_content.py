@@ -156,7 +156,7 @@ _REDIS_CLIENT_URL: str | None = None
 def _ephemeral_crypto_key() -> bytes | None:
     try:
         secret = get_core_security_settings().app_signing_key
-    except Exception:  # noqa: BLE001 - unit tests without security env fall back to process RAM
+    except Exception:
         return None
     if not secret:
         return None
@@ -247,7 +247,7 @@ def _get_sync_redis_client() -> Any:
         )
         _REDIS_CLIENT_URL = url
         return _REDIS_CLIENT
-    except Exception:  # noqa: BLE001 - fall back to container tmpfs RAM
+    except Exception:
         return None
 
 
@@ -282,7 +282,7 @@ def _tmpfs_store_put(
                                 for k, v in loaded.items()
                                 if isinstance(v, dict) and float(v.get("exp") or 0.0) > now
                             }
-                    except Exception:  # noqa: BLE001
+                    except Exception:
                         data = {}
                 while len(data) >= _MAX_STORE_ENTRIES:
                     oldest = min(data, key=lambda k: float(data[k].get("exp") or 0.0))
@@ -298,7 +298,7 @@ def _tmpfs_store_put(
                     fcntl.flock(lock_file.fileno(), fcntl.LOCK_UN)
                 else:
                     _TMPFS_FALLBACK_LOCK.release()
-    except Exception:  # noqa: BLE001 - process-local RAM store still holds the entry
+    except Exception:
         logger.debug("one_gmail.ephemeral_otp.shared_ram_write_skipped")
 
 
@@ -352,7 +352,7 @@ def _tmpfs_store_consume(
                     fcntl.flock(lock_file.fileno(), fcntl.LOCK_UN)
                 else:
                     _TMPFS_FALLBACK_LOCK.release()
-    except Exception:  # noqa: BLE001
+    except Exception:
         return None
 
 
@@ -421,7 +421,7 @@ def _store_ephemeral(
                     ex=EPHEMERAL_TTL_SECONDS,
                 )
                 stored_in_redis = True
-            except Exception:  # noqa: BLE001 - fall back to container tmpfs RAM
+            except Exception:
                 logger.debug("one_gmail.ephemeral_otp.redis_write_skipped")
         if not stored_in_redis:
             if redis_client is not None:
@@ -496,7 +496,7 @@ def reveal_ephemeral_code(
                         entry = opened
                     else:
                         return None
-            except Exception:  # noqa: BLE001 - fall back to tmpfs RAM
+            except Exception:
                 logger.debug("one_gmail.ephemeral_otp.redis_read_skipped")
         if entry is None:
             entry = _tmpfs_store_consume(

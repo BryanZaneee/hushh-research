@@ -19,17 +19,17 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from hushh_mcp.adk_bridge.contract import (  # noqa: E402
+from hushh_mcp.adk_bridge.contract import (
     A2AAuthorityContext,
     supplies_exact_authority,
 )
-from hushh_mcp.one_adk.specialist_availability import (  # noqa: E402
+from hushh_mcp.one_adk.specialist_availability import (
     _AUTHORITY_INGRESS_ONLY,
     resolve_specialist_availability,
 )
 
 USER = "HA1AVAIL0000001"
-TOKEN = "consent-token-stub"  # noqa: S105 - a placeholder, never validated here
+TOKEN = "consent-token-stub"
 
 
 def _availability(agent_id: str, **kw):
@@ -97,8 +97,8 @@ def test_registration_is_not_what_opens_the_gate() -> None:
     If admission is keyed on registration rather than authority, this passes for the
     wrong reason and the assertion above silently stops meaning anything.
     """
-    import hushh_mcp.adk_bridge  # noqa: F401,PLC0415 - side-effect registration
-    from hushh_mcp.adk_bridge.dispatch import is_wired_specialist  # noqa: PLC0415
+    import hushh_mcp.adk_bridge  # noqa: F401 - side-effect registration
+    from hushh_mcp.adk_bridge.dispatch import is_wired_specialist
 
     for agent_id in sorted(_AUTHORITY_INGRESS_ONLY):
         assert is_wired_specialist(agent_id) is True, (

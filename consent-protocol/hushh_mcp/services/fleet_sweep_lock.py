@@ -99,7 +99,7 @@ _SHARED_SESSIONS: weakref.WeakKeyDictionary[asyncio.AbstractEventLoop, _SharedSw
 def _dedicated_connection() -> AbstractAsyncContextManager[Any]:
     # Imported on use: db.connection loads the environment at import time, and the
     # sweep modules importing this one are imported by tests that never open a DB.
-    from db.connection import dedicated_connection  # noqa: PLC0415
+    from db.connection import dedicated_connection
 
     return dedicated_connection()
 
@@ -126,7 +126,7 @@ class _SharedSweepSession:
                 acquired = await self._conn.fetchval(
                     _TRY_LOCK_SQL, FLEET_SWEEP_LOCK_NAMESPACE, sweep_id
                 )
-            except Exception as exc:  # noqa: BLE001 - unreachable means skip, never unlocked
+            except Exception as exc:
                 logger.warning(
                     "fleet_sweep.skip sweep=%s reason=lock_unavailable error=%s",
                     name,
@@ -154,7 +154,7 @@ class _SharedSweepSession:
                     conn.execute(_UNLOCK_SQL, FLEET_SWEEP_LOCK_NAMESPACE, sweep_id),
                     _UNLOCK_TIMEOUT_SECONDS,
                 )
-            except Exception as exc:  # noqa: BLE001 - ending the session releases it anyway
+            except Exception as exc:
                 logger.warning(
                     "fleet_sweep.unlock_failed sweep=%s error=%s", name, type(exc).__name__
                 )
@@ -238,7 +238,7 @@ class FleetSweepLock:
         try:
             conn = await stack.enter_async_context(self.connect())
             acquired = await conn.fetchval(_TRY_LOCK_SQL, FLEET_SWEEP_LOCK_NAMESPACE, self.sweep_id)
-        except Exception as exc:  # noqa: BLE001 - unreachable means skip, never unlocked
+        except Exception as exc:
             logger.warning(
                 "fleet_sweep.skip sweep=%s reason=lock_unavailable error=%s",
                 self.name,
@@ -258,7 +258,7 @@ class FleetSweepLock:
                 conn.execute(_UNLOCK_SQL, FLEET_SWEEP_LOCK_NAMESPACE, self.sweep_id),
                 _UNLOCK_TIMEOUT_SECONDS,
             )
-        except Exception as exc:  # noqa: BLE001 - ending the session releases it anyway
+        except Exception as exc:
             logger.warning(
                 "fleet_sweep.unlock_failed sweep=%s error=%s", self.name, type(exc).__name__
             )
@@ -272,14 +272,14 @@ def _terminate(conn: Any, name: str) -> None:
         return
     try:
         terminate()
-    except Exception as exc:  # noqa: BLE001 - the close that follows is the backstop
+    except Exception as exc:
         logger.warning("fleet_sweep.terminate_failed sweep=%s error=%s", name, type(exc).__name__)
 
 
 async def _close(stack: AsyncExitStack, name: str) -> None:
     try:
         await stack.aclose()
-    except Exception as exc:  # noqa: BLE001 - a failed close must not mask the pass
+    except Exception as exc:
         logger.warning("fleet_sweep.close_failed sweep=%s error=%s", name, type(exc).__name__)
 
 

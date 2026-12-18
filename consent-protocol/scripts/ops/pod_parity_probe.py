@@ -172,7 +172,7 @@ def observation_failures(observations: dict[str, Any], requirements: dict[str, A
 
 
 def load_ledger_item(path: Path, item_id: str = LEDGER_ITEM_ID) -> dict[str, Any]:
-    import yaml  # noqa: PLC0415
+    import yaml
 
     data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
     for item in data.get("assertions") or []:
@@ -206,7 +206,7 @@ def build_receipt(
         relative: hashlib.sha256((repo_root / relative).read_bytes()).hexdigest()
         for relative in source_paths
     }
-    revision = subprocess.run(  # noqa: S603 - fixed argv, repository-owned working directory
+    revision = subprocess.run(
         ["git", "rev-parse", "HEAD"],
         cwd=str(repo_root),
         capture_output=True,
@@ -296,9 +296,9 @@ def capture_pod_turn(
     invoker binding admits (operator or hub). ``consent_token`` is the pkm.read
     grant the relay normally mints; a probe mints it out of band.
     """
-    import requests  # noqa: PLC0415
+    import requests
 
-    from hushh_mcp.services.operator_identity import mint_operator_id_token  # noqa: PLC0415
+    from hushh_mcp.services.operator_identity import mint_operator_id_token
 
     client = session or requests
     token = mint_operator_id_token(pod_url)

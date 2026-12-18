@@ -304,7 +304,7 @@ def _decrypt_gcm_envelope(
             else "chacha20-poly1305",
         )
         return decrypt_data(payload, key_hex)
-    except Exception:  # noqa: BLE001 - fail closed, never leak plaintext/cause
+    except Exception:
         # Do not include the underlying error (may carry ciphertext fragments).
         raise ConnectedSystemConfigurationError(
             f"Failed to decrypt CRM registry {label}.",
@@ -318,7 +318,7 @@ def _decrypt_pbkdf2_cbc_blob(
     """Decrypt a MuleSoft-published PBKDF2-AES256-CBC credential blob."""
     try:
         return decrypt_data_pbkdf2_cbc(str(blob or ""), password, str(salt or ""), int(iterations))
-    except Exception:  # noqa: BLE001 - fail closed, never leak plaintext/cause
+    except Exception:
         raise ConnectedSystemConfigurationError(
             f"Failed to decrypt CRM registry {label}.",
             code="CONNECTED_SYSTEM_REGISTRY_DECRYPT_FAILED",

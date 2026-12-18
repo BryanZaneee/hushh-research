@@ -1462,7 +1462,7 @@ class InformationRequestService:
                     subject_user_id,
                     [str(share.get("_scope") or "") for share in subject_shares],
                 )
-            except Exception:  # noqa: BLE001 - an outline is a courtesy; the card still renders
+            except Exception:
                 logger.warning("one.shared_with_me_outline_unavailable")
                 continue
             for share in subject_shares:

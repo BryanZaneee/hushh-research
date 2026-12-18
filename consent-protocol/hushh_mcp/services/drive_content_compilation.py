@@ -84,7 +84,7 @@ def _emit(callback: Callable[..., None] | None, *args: Any) -> None:
         return
     try:
         callback(*args)
-    except Exception:  # noqa: BLE001 - a display callback cannot fail a private read
+    except Exception:
         return
 
 

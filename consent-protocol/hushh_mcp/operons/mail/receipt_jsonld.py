@@ -370,7 +370,7 @@ def extract_jsonld_from_html(markup: str) -> list[dict[str, Any]]:
     try:
         parser.feed(markup)
         parser.close()
-    except Exception:  # noqa: BLE001 - malformed HTML is ignored safely
+    except Exception:
         return []
 
     records: list[dict[str, Any]] = []

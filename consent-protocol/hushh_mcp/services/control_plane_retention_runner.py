@@ -496,7 +496,7 @@ async def run_enforced_control_plane_retention(
         )
     except ControlPlaneRetentionUnavailable:
         raise
-    except Exception:  # noqa: BLE001 - strip SQL/driver messages from operational output
+    except Exception:
         raise ControlPlaneRetentionUnavailable("control_plane_retention_execution_failed") from None
 
     return {
@@ -533,7 +533,7 @@ def main(argv: list[str] | None = None) -> int:
                 owner_limit=args.owner_limit,
             )
         )
-    except Exception:  # noqa: BLE001
+    except Exception:
         raise SystemExit(
             "Control-plane retention failed; inspect governed database health checks."
         ) from None

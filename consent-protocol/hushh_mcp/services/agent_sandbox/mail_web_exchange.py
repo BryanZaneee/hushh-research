@@ -26,7 +26,7 @@ def ready() -> JSONResponse:
 
 @app.post("/exchange")
 async def exchange(request: Request) -> JSONResponse:
-    from hushh_mcp.services.pod_connector_credential_seal import allowed_scopes  # noqa: PLC0415
+    from hushh_mcp.services.pod_connector_credential_seal import allowed_scopes
 
     refused = JSONResponse({"error": "invalid_request"}, status_code=400)
     if (

@@ -126,5 +126,5 @@ async def record_provisioning_feed_event_safe(
             metadata=metadata,
             **({"source_row_id": source_row_id} if source_row_id else {}),
         )
-    except Exception:  # noqa: BLE001 -- fail-safe: the feed projection must never break provisioning
+    except Exception:
         logger.exception("personal_agent.feed_projection_failed event_type=%s", event_type)

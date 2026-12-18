@@ -274,7 +274,7 @@ class AnswerComposer:
             )
         except AnswerComposerError:
             raise
-        except Exception as error:  # noqa: BLE001 - model failure -> retryable preparation
+        except Exception as error:
             raise AnswerComposerError(str(type(error).__name__)) from error
 
 

@@ -100,7 +100,7 @@ async def discover_google_drive_tools(tool_context: ToolContext) -> dict[str, An
             "status": "permission_required",
             "message": "Connect live Drive access to search files.",
         }
-    except Exception:  # noqa: BLE001 - never include provider exceptions in tool output
+    except Exception:
         return {"status": "unavailable", "message": "Drive tools could not be checked right now."}
     return {"status": "ok", "tools": tools}
 
@@ -153,7 +153,7 @@ async def read_google_drive(
                 ),
             }
         return {"status": "unavailable", "message": "Drive could not complete that read."}
-    except Exception:  # noqa: BLE001 - provider diagnostics may contain private content
+    except Exception:
         return {
             "status": "unavailable",
             "message": "Drive could not be read right now. Try again later.",

@@ -137,7 +137,7 @@ async def get_my_earnings_summary(tool_context: ToolContext) -> dict[str, Any]:
         return err or {"status": "blocked", "code": "EARNINGS_AUTH_REQUIRED"}
     try:
         state = await _load_earnings_state(owner)
-    except Exception:  # noqa: BLE001
+    except Exception:
         return {
             "status": "unavailable",
             "code": "EARNINGS_UNAVAILABLE",
@@ -177,7 +177,7 @@ async def get_my_request_pricing(tool_context: ToolContext) -> dict[str, Any]:
         return err or {"status": "blocked", "code": "EARNINGS_AUTH_REQUIRED"}
     try:
         state = await _load_earnings_state(owner)
-    except Exception:  # noqa: BLE001
+    except Exception:
         return {
             "status": "unavailable",
             "code": "EARNINGS_UNAVAILABLE",
@@ -224,7 +224,7 @@ async def list_my_payout_history(
     bounded_limit = max(1, min(int(limit or 10), 50))
     try:
         state = await _load_earnings_state(owner)
-    except Exception:  # noqa: BLE001
+    except Exception:
         return {
             "status": "unavailable",
             "code": "EARNINGS_UNAVAILABLE",
@@ -317,7 +317,7 @@ async def propose_request_pricing_update(
                 resolved_handle = handle or None
                 resolved_machine_scope = mscope or None
                 break
-    except Exception:  # noqa: BLE001
+    except Exception:
         pass
 
     onboarding_required = price_cents > 0 and not can_set_paid

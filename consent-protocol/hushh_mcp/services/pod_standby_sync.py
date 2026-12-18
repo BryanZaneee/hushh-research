@@ -98,7 +98,7 @@ class _Pair:
 
 async def _default_table_ready() -> bool:
     """True where the parked standby table exists (dev-only migration 950)."""
-    from db.db_client import get_db  # noqa: PLC0415
+    from db.db_client import get_db
 
     response = await asyncio.to_thread(get_db().execute_raw, _STANDBY_TABLE_PROBE, {})
     rows = getattr(response, "data", None) or []
@@ -119,19 +119,19 @@ class StandbySyncService:
         clock: Callable[[], datetime] = lambda: datetime.now(timezone.utc),
     ) -> None:
         if store is None:
-            from hushh_mcp.services.personal_agent_standby_store import (  # noqa: PLC0415
+            from hushh_mcp.services.personal_agent_standby_store import (
                 PersonalAgentStandbyStore,
             )
 
             store = PersonalAgentStandbyStore()
         if registry is None:
-            from hushh_mcp.services.personal_agent_registry_repo import (  # noqa: PLC0415
+            from hushh_mcp.services.personal_agent_registry_repo import (
                 PersonalAgentRegistryRepo,
             )
 
             registry = PersonalAgentRegistryRepo()
         if transport is None:
-            from hushh_mcp.services import pod_sync_transport as transport  # noqa: PLC0415
+            from hushh_mcp.services import pod_sync_transport as transport
         self._store = store
         self._registry = registry
         self._transport = transport
@@ -149,7 +149,7 @@ class StandbySyncService:
             if not await self._table_ready():
                 return outcome("no_standby")
             standby = await self._store.read_standby(user_id)
-        except Exception as exc:  # noqa: BLE001 - an unreadable store is a typed skip
+        except Exception as exc:
             logger.warning("pod_standby_sync.store_unavailable error=%s", type(exc).__name__)
             return outcome("store_unavailable")
         if not standby:
@@ -162,7 +162,7 @@ class StandbySyncService:
             if not await self._table_ready():
                 return SweepReport(0, 0, 0, 0)
             due = await self._store.list_standbys_due(self._clock() - SYNC_INTERVAL, SWEEP_BATCH)
-        except Exception as exc:  # noqa: BLE001 - one bad read skips one pass, loudly
+        except Exception as exc:
             logger.warning("pod_standby_sync.sweep_unavailable error=%s", type(exc).__name__)
             return SweepReport(0, 0, 0, 0)
         results = [
@@ -196,14 +196,14 @@ class StandbySyncService:
             claimed = await self._store.claim_sync_lease(
                 user_id, observed, lease_id, cooldown_seconds
             )
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             logger.warning("pod_standby_sync.claim_unavailable error=%s", type(exc).__name__)
             return outcome("store_unavailable")
         if not claimed:
             return outcome("busy")
         try:
             result = await self._transfer(user_id, claimed)
-        except Exception as exc:  # noqa: BLE001 - the lease must still be released
+        except Exception as exc:
             logger.warning("pod_standby_sync.internal_error error=%s", type(exc).__name__)
             result = outcome("internal_error")
         recorded = await self._record(user_id, claimed, lease_id, result)
@@ -234,7 +234,7 @@ class StandbySyncService:
     async def _safe_record(self, user_id: str, claimed: Mapping[str, Any], *args: Any) -> Any:
         try:
             return await self._store.record_sync_result(user_id, claimed, *args)
-        except Exception as exc:  # noqa: BLE001 - an unrecorded result expires with its lease
+        except Exception as exc:
             logger.warning("pod_standby_sync.record_unavailable error=%s", type(exc).__name__)
             return None
 

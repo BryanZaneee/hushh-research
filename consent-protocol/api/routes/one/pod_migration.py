@@ -108,7 +108,7 @@ def _require_hub_caller(proof: Optional[str], *, audience: Optional[str] = None)
     already holds the token Cloud Run itself validates against the service URL.
     One request, two audiences, two different checkers.
     """
-    from hushh_mcp.services.scheduler_identity import (  # noqa: PLC0415
+    from hushh_mcp.services.scheduler_identity import (
         SchedulerIdentityError,
         verify_scheduler_request,
     )
@@ -160,7 +160,7 @@ async def _verified_replay(log: PodCommitLog) -> list[dict[str, Any]]:
     try:
         records: list[dict[str, Any]] = await log.replay()
         return records
-    except Exception:  # noqa: BLE001 - storage errors may carry private coordinates
+    except Exception:
         logger.warning("pod_migration.log_unavailable")
         raise HTTPException(
             status_code=409, detail="this pod's log is unavailable for migration"
@@ -283,7 +283,7 @@ async def crypto_erase_pod(
             open_fenced_log=lambda: _fenced_log(body),
             require_provider_revocation=True,
         )
-    except Exception:  # noqa: BLE001 - storage errors may carry private coordinates
+    except Exception:
         logger.warning("pod_migration.crypto_erase_incomplete")
         raise HTTPException(status_code=409, detail="erasure crypto-erase incomplete") from None
     return {"status": "erased", "erased": True, **payload, **counts}
@@ -363,12 +363,12 @@ async def export_log(
     _require_enabled()
     _require_hub_caller(x_hussh_hub_proof)
 
-    from hushh_mcp.services.pod_migration_bundle import (  # noqa: PLC0415
+    from hushh_mcp.services.pod_migration_bundle import (
         PodMigrationBundleError,
         head_sha_of,
         seal_bundle,
     )
-    from hushh_mcp.services.pod_self_registration import pod_keypair  # noqa: PLC0415
+    from hushh_mcp.services.pod_self_registration import pod_keypair
 
     own = pod_keypair()
     if body.recipientKeyId == own.key_id or body.recipientPublicKey == own.public_key_b64:
@@ -434,11 +434,11 @@ async def import_log(
     _require_enabled()
     _require_hub_caller(x_hussh_hub_proof)
 
-    from hushh_mcp.services.pod_migration_bundle import (  # noqa: PLC0415
+    from hushh_mcp.services.pod_migration_bundle import (
         PodMigrationBundleError,
         open_bundle,
     )
-    from hushh_mcp.services.pod_self_registration import pod_keypair  # noqa: PLC0415
+    from hushh_mcp.services.pod_self_registration import pod_keypair
 
     own = pod_keypair()
     log = _commit_log()

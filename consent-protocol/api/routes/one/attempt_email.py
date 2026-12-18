@@ -119,7 +119,7 @@ async def pull(request: Request):
                 )
 
                 await asyncio.wait_for(drain_due_subagent_emails(limit=12), timeout=15)
-            except Exception:  # noqa: BLE001
+            except Exception:
                 pass
     try:
         rows = await asyncio.wait_for(service.pending(), timeout=15)

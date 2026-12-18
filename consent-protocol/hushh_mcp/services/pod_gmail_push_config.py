@@ -62,7 +62,7 @@ def canonical_pod_origin(service_url: str) -> str:
 
 
 def subscription_path(project: str, hushh_id: str) -> str:
-    from hushh_mcp.services.user_gcp_backend import _slug  # noqa: PLC0415
+    from hushh_mcp.services.user_gcp_backend import _slug
 
     return f"projects/{project}/subscriptions/one-mail-{_slug(hushh_id)}-direct-sub"
 
@@ -71,7 +71,7 @@ def push_config(
     *, project: str, hushh_id: str, service_url: str, push_service_account: str | None = None
 ) -> dict[str, Any]:
     """The ``modifyPushConfig`` body: push to the agent's own URL, as the agent itself."""
-    from hushh_mcp.services.user_gcp_backend import pod_service_account_id  # noqa: PLC0415
+    from hushh_mcp.services.user_gcp_backend import pod_service_account_id
 
     base = canonical_pod_origin(service_url)
     if not project or not hushh_id:
@@ -110,7 +110,7 @@ def gmail_notification_resources(
     Azure credentials alone cannot provision Google's Gmail delivery resources.
     Provisioners must configure the DLQ and retention before declaring readiness.
     """
-    from hushh_mcp.services.user_gcp_backend import _slug  # noqa: PLC0415
+    from hushh_mcp.services.user_gcp_backend import _slug
 
     if not re.fullmatch(r"[a-z][a-z0-9-]{4,61}[a-z0-9]", oauth_project) or not re.fullmatch(
         r"[a-z][a-z0-9-]{4,61}[a-z0-9]", owner_project
@@ -199,7 +199,7 @@ def _arm(
         push_service_account=push_service_account,
     )
     if session is None:
-        import requests  # type: ignore[import-untyped]  # noqa: PLC0415
+        import requests  # type: ignore[import-untyped]
 
         session = requests
     response = session.post(
@@ -232,7 +232,7 @@ async def arm_gmail_push(
             session,
             push_service_account,
         )
-    except Exception as exc:  # noqa: BLE001 - provisioning must not fail on the doorbell
+    except Exception as exc:
         logger.warning("pod_gmail_push_config.arm_failed reason=%s", type(exc).__name__)
         return False
     if not armed:

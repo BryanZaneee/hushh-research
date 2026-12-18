@@ -82,7 +82,7 @@ class ByocKeyCustodyError(RuntimeError):
 
 
 def _kms_endpoint(kms_key: str, verb: str) -> str:
-    from hushh_mcp.services.pod_emulator_endpoints import (  # noqa: PLC0415
+    from hushh_mcp.services.pod_emulator_endpoints import (
         PodEmulatorEndpointError,
         resolve_gcp_kms_origin,
     )
@@ -95,7 +95,7 @@ def _kms_endpoint(kms_key: str, verb: str) -> str:
 
 
 def _gcs_origin() -> tuple[str, bool]:
-    from hushh_mcp.services.pod_emulator_endpoints import (  # noqa: PLC0415
+    from hushh_mcp.services.pod_emulator_endpoints import (
         PodEmulatorEndpointError,
         resolve_gcp_storage_origin,
     )
@@ -109,7 +109,7 @@ def _gcs_origin() -> tuple[str, bool]:
 def _custody_request(session: Any, method: str, url: str, **kwargs: Any) -> Any:
     try:
         return getattr(session, method)(url, allow_redirects=False, **kwargs)
-    except Exception:  # noqa: BLE001 - transport errors can embed credentials and request bodies
+    except Exception:
         raise ByocKeyCustodyError("key custody request unavailable") from None
 
 
@@ -119,7 +119,7 @@ def _decode_key_response(response: Any, field: str) -> bytes:
         if not isinstance(encoded, str) or not encoded:
             raise ValueError("missing key material")
         return base64.b64decode(encoded, validate=True)
-    except Exception:  # noqa: BLE001 - malformed responses must not disclose key material
+    except Exception:
         raise ByocKeyCustodyError("key custody response invalid") from None
 
 
@@ -220,13 +220,13 @@ def byoc_key_env(
 
 def byoc_custody_configured() -> bool:
     """Is this process a BYOC, ACE envelope, or Hub-brokered pod that unwraps rather than reading env?"""
-    from hushh_mcp.services.compute_backend import (  # noqa: PLC0415
+    from hushh_mcp.services.compute_backend import (
         CUSTODY_ACE_ENVELOPE,
         CUSTODY_HUB_BROKER,
         CUSTODY_OWNER_KMS,
         CUSTODY_OWNER_VAULT,
     )
-    from hushh_mcp.services.pod_custody_port import (  # noqa: PLC0415
+    from hushh_mcp.services.pod_custody_port import (
         CUSTODY_MODE_ENV,
         ace_custody_configured,
     )
@@ -247,9 +247,9 @@ def byoc_custody_configured() -> bool:
 
 def _refuse_gcs_after_erasure(*, bucket: str, session: Any, token: str, gcs_origin: str) -> None:
     """Refuse to mint a replacement DEK in GCS after pod crypto-erasure."""
-    import urllib.parse  # noqa: PLC0415
+    import urllib.parse
 
-    from hushh_mcp.services.pod_crypto_erase import ERASURE_TOMBSTONE_OBJECT  # noqa: PLC0415
+    from hushh_mcp.services.pod_crypto_erase import ERASURE_TOMBSTONE_OBJECT
 
     quoted_tombstone = urllib.parse.quote(ERASURE_TOMBSTONE_OBJECT, safe="")
     probe = _custody_request(
@@ -280,7 +280,7 @@ def _resolve_gcp_kms_log_key(
             "BYOC custody needs POD_STORAGE_GCS_BUCKET to find the wrapped key"
         )
 
-    from hushh_mcp.services.pod_emulator_endpoints import (  # noqa: PLC0415
+    from hushh_mcp.services.pod_emulator_endpoints import (
         PodEmulatorEndpointError,
         resolve_gcp_kms_origin,
     )
@@ -292,7 +292,7 @@ def _resolve_gcp_kms_log_key(
         raise ByocKeyCustodyError(str(exc)) from None
     check_gcs_tombstone = session is None or is_gcs_emulator
     if session is None:
-        import requests  # type: ignore[import-untyped]  # noqa: PLC0415
+        import requests  # type: ignore[import-untyped]
 
         session = requests
 
@@ -304,7 +304,7 @@ def _resolve_gcp_kms_log_key(
         else:
             token = _metadata_token(session)
 
-    import urllib.parse  # noqa: PLC0415
+    import urllib.parse
 
     quoted = urllib.parse.quote(obj, safe="")
     response = _custody_request(
@@ -318,7 +318,7 @@ def _resolve_gcp_kms_log_key(
     status = getattr(response, "status_code", 0)
     if status == 404:
         if store is not None:
-            from hushh_mcp.services.pod_custody_port import (  # noqa: PLC0415
+            from hushh_mcp.services.pod_custody_port import (
                 refuse_store_after_erasure,
             )
 
@@ -355,7 +355,7 @@ def resolve_pod_log_key(
     Dispatches through ``resolve_key_custody_port`` so env/HKDF, Cloud KMS, Key Vault,
     and cloud-agnostic ACE envelope custody share one fail-closed interface.
     """
-    from hushh_mcp.services.pod_custody_port import resolve_key_custody_port  # noqa: PLC0415
+    from hushh_mcp.services.pod_custody_port import resolve_key_custody_port
 
     return resolve_key_custody_port(session=session, token=token, store=store).resolve_log_key()
 
@@ -438,8 +438,8 @@ def derive_memory_key(dek: bytes) -> bytes:
     Deriving it instead means one wrapped secret covers both purposes and hushh holds
     neither. Labelled, so a memory key is never usable as a log key.
     """
-    from cryptography.hazmat.primitives import hashes  # noqa: PLC0415
-    from cryptography.hazmat.primitives.kdf.hkdf import HKDF  # noqa: PLC0415
+    from cryptography.hazmat.primitives import hashes
+    from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 
     if len(dek) != _KEY_LEN:
         raise ByocKeyCustodyError(f"the log DEK must be exactly {_KEY_LEN} bytes")
@@ -452,14 +452,14 @@ def resolve_pod_memory_key(
     *, session: Any = None, token: Optional[str] = None, store: Any = None
 ) -> bytes:
     """The pod's memory key, whichever custody model it was provisioned under."""
-    from hushh_mcp.services.pod_custody_port import resolve_key_custody_port  # noqa: PLC0415
+    from hushh_mcp.services.pod_custody_port import resolve_key_custody_port
 
     return resolve_key_custody_port(session=session, token=token, store=store).resolve_memory_key()
 
 
 def _metadata_token(session: Any) -> str:
     """The pod's OWN identity, from the metadata server. An address, not a secret."""
-    from hushh_mcp.services.pod_workload_identity import (  # noqa: PLC0415
+    from hushh_mcp.services.pod_workload_identity import (
         PodWorkloadIdentityUnavailable,
         google_metadata_access_endpoint,
     )
@@ -478,7 +478,7 @@ def _metadata_token(session: Any) -> str:
         if not isinstance(token, str) or not token.strip():
             raise ValueError("metadata invalid")
         return token
-    except Exception:  # noqa: BLE001 - never retain metadata body or credential diagnostics
+    except Exception:
         raise ByocKeyCustodyError("pod custody credential unavailable") from None
 
 

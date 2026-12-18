@@ -563,7 +563,7 @@ async def drain_account_deletion_cleanup(
             )
 
             await asyncio.wait_for(drain_due_subagent_emails(limit=10), timeout=18)
-        except Exception:  # noqa: BLE001
+        except Exception:
             logger.debug("subagent_email.opportunistic_cleanup_drain_skipped", exc_info=True)
         try:
             from hushh_mcp.services.one_lifecycle_reminder_service import (
@@ -574,7 +574,7 @@ async def drain_account_deletion_cleanup(
                 drain_lifecycle_reminders(limit=10, app=get_firebase_auth_app()),
                 timeout=12,
             )
-        except Exception:  # noqa: BLE001
+        except Exception:
             logger.warning("lifecycle_reminder.opportunistic_cleanup_drain_skipped", exc_info=True)
     logger.info(
         "account_deletion.cleanup_scheduler_completed settled=%s limit=%s paused_reason=%s",
@@ -1290,7 +1290,7 @@ async def issue_puppy_inference_grant(
 
     try:
         row = await PersonalAgentRegistryRepo().get(firebase_uid)
-    except Exception:  # noqa: BLE001 - a failed lookup is never BYOC proof
+    except Exception:
         logger.warning("puppy.inference_placement_lookup_failed")
         raise HTTPException(
             status_code=503,
@@ -1358,7 +1358,7 @@ async def issue_puppy_inference_grant(
                 "deployment_target": str(row.get("deployment_target") or "").strip(),
             },
         )
-    except Exception:  # noqa: BLE001 - never return an unrecorded inference capability
+    except Exception:
         from hushh_mcp.consent.token import revoke_token
 
         revoke_token(token.token)
@@ -1765,7 +1765,7 @@ async def update_account_display_name(
         raise HTTPException(
             status_code=503, detail={"code": "IDENTITY_PROVIDER_UNAVAILABLE", "message": str(exc)}
         ) from None
-    except Exception as exc:  # noqa: BLE001 - provider SDK errors are opaque
+    except Exception as exc:
         logger.warning("account.display_name.update_failed error=%s", type(exc).__name__)
         raise HTTPException(
             status_code=502,

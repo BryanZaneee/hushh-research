@@ -144,7 +144,7 @@ async def inspect_selected_drive_files(
         # file, and fail closed when the two snapshots differ.
         latest_documents = await service.documents(user_id=owner) if after and not live else []
         final = await service.oauth.lifecycle.read(user_id=owner, connector_id="google_drive")
-    except Exception as error:  # noqa: BLE001 - never surface provider or storage diagnostics
+    except Exception as error:
         # Provider, database and encrypted-metadata diagnostics stay private.
         return finish(
             {

@@ -480,7 +480,7 @@ def _find_matching_hosted_azure_slot(
             for slot in inv["slots"]:
                 if slot.app_id.lower() == target_lower:
                     return cell, slot
-        except Exception:  # noqa: BLE001
+        except Exception:
             continue
     return None
 
@@ -683,7 +683,7 @@ def _retire_byoc_gcp_observer_sync(
                     timeout=20,
                 )
                 resources_deleted = resp.status_code in (200, 202, 204)
-            except Exception as exc:  # noqa: BLE001 - BYOC cleanup stays non-blocking on expired/revoked creds
+            except Exception as exc:
                 logger.info(
                     "source_pod_retirement.byoc_gcp_delete_skipped err=%s",
                     type(exc).__name__,
@@ -889,7 +889,7 @@ class SourcePodRetirementSweeper:
                         gp.source_target,
                         outcome.get("status"),
                     )
-                except Exception as exc:  # noqa: BLE001 - isolate failure with backoff
+                except Exception as exc:
                     failures = self._backoff_failures.get(gp.placement_id, 0) + 1
                     self._backoff_failures[gp.placement_id] = failures
                     wait_s = _BACKOFF_SCHEDULE_SECONDS[

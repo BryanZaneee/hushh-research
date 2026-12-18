@@ -308,7 +308,7 @@ async def queue_dossier_email(
                 on_failure=on_failure,
                 context={"purpose": "ria_dossier_email", "user_id": user_id},
             )
-        except Exception as exc:  # noqa: BLE001 - delivery must never fail the caller
+        except Exception as exc:
             logger.warning(
                 "ria_dossier_email.enqueue_failed user_id=%s error=%s",
                 user_id,
@@ -316,7 +316,7 @@ async def queue_dossier_email(
             )
             return _result("failed", actual=actual_recipient, reason="enqueue_failed")
         return _result("queued", actual=actual_recipient)
-    except Exception as exc:  # noqa: BLE001 - the dossier mail can never raise
+    except Exception as exc:
         logger.warning(
             "ria_dossier_email.queue_failed user_id=%s error=%s",
             user_id,

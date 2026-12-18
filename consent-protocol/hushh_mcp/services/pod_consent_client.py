@@ -124,11 +124,11 @@ async def verify_consent(
     if authority is not None:
         try:
             await authority.require_held()
-        except Exception:  # noqa: BLE001 - a fenced or unreadable lease grants nothing
+        except Exception:
             return ConsentVerdict(valid=False, available=False, reason="incarnation unavailable")
 
     # An Ed25519 token this agent can judge itself never leaves the agent.
-    from hushh_mcp.services.pod_local_consent import local_ed25519_verdict  # noqa: PLC0415
+    from hushh_mcp.services.pod_local_consent import local_ed25519_verdict
 
     local = local_ed25519_verdict(token, expected_scope=expected_scope)
     if local is not None:
@@ -136,7 +136,7 @@ async def verify_consent(
 
     hub = client
     if hub is None:
-        from hushh_mcp.services.pod_hub_client import PodHubClient  # noqa: PLC0415
+        from hushh_mcp.services.pod_hub_client import PodHubClient
 
         hub = PodHubClient(timeout_seconds=_TIMEOUT_SECONDS)
 
@@ -145,10 +145,10 @@ async def verify_consent(
         body["expectedScope"] = expected_scope
 
     try:
-        import asyncio  # noqa: PLC0415
+        import asyncio
 
         response = await asyncio.to_thread(hub.post, _VERIFY_PATH, json=body)
-    except Exception as exc:  # noqa: BLE001 - unreachable is its own state, not a denial
+    except Exception as exc:
         logger.warning("pod_consent_client.unreachable %s", type(exc).__name__)
         return ConsentVerdict(
             valid=False, available=False, reason=f"authority unreachable: {type(exc).__name__}"
@@ -159,7 +159,7 @@ async def verify_consent(
             raise PermissionError("serving authority changed")
         if authority is not None:
             await authority.require_held()
-    except Exception:  # noqa: BLE001 - an in-flight response cannot revive a fenced worker
+    except Exception:
         return ConsentVerdict(valid=False, available=False, reason="incarnation unavailable")
 
     status = getattr(response, "status_code", 0)
@@ -177,7 +177,7 @@ async def verify_consent(
 
     try:
         data = response.json() or {}
-    except Exception:  # noqa: BLE001
+    except Exception:
         return ConsentVerdict(valid=False, available=False, reason="unreadable authority response")
 
     if not isinstance(data, Mapping) or type(data.get("valid")) is not bool:

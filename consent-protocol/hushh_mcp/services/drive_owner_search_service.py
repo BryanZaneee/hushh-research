@@ -1670,7 +1670,7 @@ class DriveOwnerSearchService:
         try:
             async with asyncio.timeout(55):
                 result = await matcher(user_id=user_id, request=request, packets=candidates)
-        except Exception:  # noqa: BLE001 - optional model routing never hides the full index
+        except Exception:
             logger.info("drive_search.packet_match status=unavailable")
             return None
         if result.decision != "exact":
@@ -1695,7 +1695,7 @@ class DriveOwnerSearchService:
                     complete=True,
                     batch_scope="complete_current_request_packet",
                 )
-        except Exception:  # noqa: BLE001 - fallback still evaluates the full index
+        except Exception:
             logger.info("drive_search.packet_request_check status=unavailable")
             return None
         if checked.state != "ready":
@@ -2280,7 +2280,7 @@ class DriveOwnerSearchService:
                     ),
                     timeout=18,
                 )
-            except Exception:  # noqa: BLE001 - optional read errors never erase verified metadata
+            except Exception:
                 result = None
             # Even when the optional read failed, revoked access must not leak
             # a previously verified filename or link into the answer.
@@ -2628,7 +2628,7 @@ class DriveOwnerSearchService:
                     # Only the first lookup may list index pages from Drive.
                     allow_listing=allow_listing and position == 0,
                 )
-            except Exception:  # noqa: BLE001 - an accelerator never fails the search
+            except Exception:
                 logger.info("drive_search.local_index status=unavailable")
                 return []
             for row in found if isinstance(found, list) else []:
@@ -3388,7 +3388,7 @@ class DriveOwnerSearchService:
                             with drive_stage(logger, "search_handoff"):
                                 await after_page(user_id=user_id, job_id=job_id)
                             handing_off = False
-                        except Exception:  # noqa: BLE001 - durable pages remain resumable
+                        except Exception:
                             logger.warning("drive_search.page_handoff status=deferred")
                             state = (
                                 result["status"]

@@ -175,7 +175,7 @@ async def _notify_location_pkm_changed(
                 **sync_data,
             },
         )
-    except Exception as exc:  # noqa: BLE001 - realtime is best-effort
+    except Exception as exc:
         logger.warning("[PKM] location sync SSE skipped: %s", exc)
 
     async def _deliver_push() -> None:
@@ -195,7 +195,7 @@ async def _notify_location_pkm_changed(
                     show_alert=False,
                 ),
             )
-        except Exception as exc:  # noqa: BLE001 - committed writes must still succeed
+        except Exception as exc:
             logger.warning("[PKM] location sync push skipped: %s", exc)
 
     if len(_LOCATION_SYNC_PUSH_TASKS) >= _LOCATION_SYNC_PUSH_MAX_PENDING:

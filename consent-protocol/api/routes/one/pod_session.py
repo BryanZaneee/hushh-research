@@ -258,10 +258,10 @@ async def pod_session_revoke(
 async def _close_subject_links(subject_id: str) -> None:
     """Drop any live Puppy link for a revoked device. Best effort, never raises."""
     try:
-        from hushh_mcp.services.puppy_broker import BROKER  # noqa: PLC0415
+        from hushh_mcp.services.puppy_broker import BROKER
 
         await BROKER.close_subject(subject_id)
-    except Exception:  # noqa: BLE001 - the tombstone is the authority; the socket is a courtesy
+    except Exception:
         logger.debug("pod_session.close_subject_links_failed", exc_info=True)
 
 
@@ -270,11 +270,11 @@ async def _close_subject_links(subject_id: str) -> None:
 
 async def _puppy_report(hushh_id: str) -> dict[str, Any]:
     try:
-        from hushh_mcp.services.puppy_broker import BROKER  # noqa: PLC0415
+        from hushh_mcp.services.puppy_broker import BROKER
 
         report: dict[str, Any] = await BROKER.report(hushh_id)
         return report
-    except Exception:  # noqa: BLE001 - status must not fail on the broker
+    except Exception:
         return {"links": []}
 
 
@@ -392,8 +392,8 @@ async def pod_config_write(
         await authority.require_held()
     except PodSessionRefused as exc:
         raise _refuse(exc) from exc
-    from hushh_mcp.services.pod_config import record_pod_config  # noqa: PLC0415
-    from hushh_mcp.services.pod_memory_service import _resolve_log  # noqa: PLC0415
+    from hushh_mcp.services.pod_config import record_pod_config
+    from hushh_mcp.services.pod_memory_service import _resolve_log
 
     try:
         config = await record_pod_config(

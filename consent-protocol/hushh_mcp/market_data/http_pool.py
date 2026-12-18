@@ -41,7 +41,7 @@ try:
     import h2 as _h2_pkg  # type: ignore[import-not-found]  # noqa: F401
 
     _HTTP2_AVAILABLE = True
-except Exception:  # noqa: BLE001
+except Exception:
     _HTTP2_AVAILABLE = False
 
 # Map each active event loop -> {profile_key: httpx.AsyncClient}

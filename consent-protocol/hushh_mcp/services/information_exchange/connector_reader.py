@@ -64,7 +64,7 @@ async def _call_with_backoff(
         attempt += 1
         try:
             return await operation()
-        except Exception as exc:  # noqa: BLE001 - narrow retry decision below
+        except Exception as exc:
             if attempt >= max_attempts or not _is_rate_limit_error(exc):
                 raise
             cap = min(_DEFAULT_MAX_DELAY_SECONDS, base_delay * (2 ** (attempt - 1)))
@@ -150,7 +150,7 @@ class ConnectorReader:
             raise ExchangeError(code, status=status) from None
         except ExchangeError:
             raise
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             raise ExchangeError(
                 "connector_read_failed", status=502, detail=type(exc).__name__
             ) from None

@@ -658,7 +658,7 @@ class ActionDirectiveStore:
                     reason = "directive_expired"
                 else:
                     reason = "binding_mismatch"
-        except Exception:  # noqa: BLE001 - diagnostics must never alter the refusal
+        except Exception:
             return None
         logger.warning("one.action_directive_refused reason=%s state=%s", reason, state)
         return reason

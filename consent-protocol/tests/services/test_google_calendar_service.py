@@ -37,7 +37,7 @@ class _Db:
         self.calls: list[tuple[str, dict | None]] = []
         self.engine = TransactionEngine(self)
 
-    def execute_raw(self, sql: str, params: dict | None = None):  # noqa: ANN001
+    def execute_raw(self, sql: str, params: dict | None = None):
         self.calls.append((sql, params))
         return SimpleNamespace(data=[])
 
@@ -47,7 +47,7 @@ class _ConnectionStatusDb(_Db):
         super().__init__()
         self.thread_ids: list[int] = []
 
-    def execute_raw(self, sql: str, params: dict | None = None):  # noqa: ANN001
+    def execute_raw(self, sql: str, params: dict | None = None):
         self.thread_ids.append(threading.get_ident())
         self.calls.append((sql, params))
         if "google_provider_connections" in sql:
@@ -103,7 +103,7 @@ def _record_calendar_provider(
     requests: list[dict[str, object]] = []
 
     class _Client:
-        async def __aenter__(self):  # noqa: ANN204
+        async def __aenter__(self):
             return self
 
         async def __aexit__(self, *_: object) -> None:
@@ -337,7 +337,7 @@ def test_google_connection_status_keeps_database_work_off_the_event_loop() -> No
 
 def test_calendar_status_requires_an_active_provider_connection() -> None:
     class _InactiveProviderDb(_Db):
-        def execute_raw(self, sql: str, params: dict | None = None):  # noqa: ANN001
+        def execute_raw(self, sql: str, params: dict | None = None):
             self.calls.append((sql, params))
             if "google_provider_connections" in sql:
                 return SimpleNamespace(
@@ -419,7 +419,7 @@ async def test_named_calendar_read_cannot_use_reconnected_account(account_id: st
 
 def test_calendar_access_token_rejects_partial_granted_scopes(shared_hub_owner) -> None:
     class _PartialScopeDb(_Db):
-        def execute_raw(self, sql: str, params: dict | None = None):  # noqa: ANN001
+        def execute_raw(self, sql: str, params: dict | None = None):
             self.calls.append((sql, params))
             if "google_provider_connections" in sql:
                 return SimpleNamespace(
@@ -467,7 +467,7 @@ def test_calendar_refresh_does_not_restore_a_token_after_disconnect(
     force_refresh: bool,
 ) -> None:
     class _RefreshRaceDb(_Db):
-        def execute_raw(self, sql: str, params: dict | None = None):  # noqa: ANN001
+        def execute_raw(self, sql: str, params: dict | None = None):
             self.calls.append((sql, params))
             if "google_provider_connections" in sql and sql.lstrip().startswith("SELECT"):
                 return SimpleNamespace(
@@ -535,7 +535,7 @@ def test_calendar_refresh_does_not_restore_a_token_after_disconnect(
 
 def test_calendar_disconnect_invalidates_pending_oauth_attempts() -> None:
     class _DisconnectDb(_Db):
-        def execute_raw(self, sql: str, params: dict | None = None):  # noqa: ANN001
+        def execute_raw(self, sql: str, params: dict | None = None):
             self.calls.append((sql, params))
             if "SELECT 1 FROM google_service_grants" in sql:
                 return SimpleNamespace(data=[])
@@ -554,7 +554,7 @@ def test_calendar_stale_callback_cannot_reenable_a_disconnected_service_grant(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     class _StaleCallbackDb(_Db):
-        def execute_raw(self, sql: str, params: dict | None = None):  # noqa: ANN001
+        def execute_raw(self, sql: str, params: dict | None = None):
             self.calls.append((sql, params))
             if "SELECT * FROM google_provider_connections" in sql:
                 return SimpleNamespace(
@@ -780,7 +780,7 @@ def test_calendar_execute_rejects_conflicts_that_changed_after_review(
     }
 
     class _ClaimDb(_Db):
-        def execute_raw(self, sql: str, params: dict | None = None):  # noqa: ANN001
+        def execute_raw(self, sql: str, params: dict | None = None):
             self.calls.append((sql, params))
             if "RETURNING action" in sql:
                 return SimpleNamespace(
@@ -848,7 +848,7 @@ def test_calendar_create_requests_google_meet_and_emails_the_invite(
     }
 
     class _ClaimDb(_Db):
-        def execute_raw(self, sql: str, params: dict | None = None):  # noqa: ANN001
+        def execute_raw(self, sql: str, params: dict | None = None):
             self.calls.append((sql, params))
             if "RETURNING action" in sql:
                 return SimpleNamespace(
@@ -935,7 +935,7 @@ def test_calendar_create_legacy_proposal_generates_a_meet_request_id(
     }
 
     class _ClaimDb(_Db):
-        def execute_raw(self, sql: str, params: dict | None = None):  # noqa: ANN001
+        def execute_raw(self, sql: str, params: dict | None = None):
             self.calls.append((sql, params))
             if "RETURNING action" in sql:
                 return SimpleNamespace(
@@ -964,7 +964,7 @@ def test_calendar_execute_records_confirmed_outcome_for_feed(
     cleanup_fails: bool,
 ) -> None:
     class _ClaimDb(_Db):
-        def execute_raw(self, sql: str, params: dict | None = None):  # noqa: ANN001
+        def execute_raw(self, sql: str, params: dict | None = None):
             self.calls.append((sql, params))
             if (
                 cleanup_fails
@@ -1069,7 +1069,7 @@ def _reschedule_harness(event: dict[str, object]):
     stored: dict[str, object] = {}
 
     class _ProposalDb(_Db):
-        def execute_raw(self, sql: str, params: dict | None = None):  # noqa: ANN001
+        def execute_raw(self, sql: str, params: dict | None = None):
             self.calls.append((sql, params))
             if "INSERT INTO google_calendar_action_proposals" in sql and params:
                 stored.update(
@@ -2058,7 +2058,7 @@ def test_calendar_execute_rejects_missing_provider_event_id(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     class _ClaimDb(_Db):
-        def execute_raw(self, sql: str, params: dict | None = None):  # noqa: ANN001
+        def execute_raw(self, sql: str, params: dict | None = None):
             self.calls.append((sql, params))
             if (
                 False

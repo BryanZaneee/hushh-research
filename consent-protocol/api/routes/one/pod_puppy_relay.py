@@ -184,7 +184,7 @@ def _relay_envelope(
     authority: PodSessionAuthority, device_id: str, session_id: str, ephemeral_public_key: str
 ) -> PuppyEnvelope:
     """Establish this admitted device's sealed channel under the pod identity."""
-    from hushh_mcp.services.pod_self_registration import pod_keypair  # noqa: PLC0415
+    from hushh_mcp.services.pod_self_registration import pod_keypair
 
     key = derive_frame_key(pod_keypair().private_key, ephemeral_public_key)
     return PuppyEnvelope(
@@ -295,14 +295,14 @@ async def pod_puppy_relay(websocket: WebSocket) -> None:
     except (WebSocketDisconnect, ValueError, PuppyEnvelopeError, json.JSONDecodeError):
         try:
             await websocket.close(code=1008, reason="Puppy relay frame refused")
-        except Exception:  # noqa: BLE001 - already closed
+        except Exception:
             pass
         return
-    except Exception:  # noqa: BLE001 - no frame content in logs
+    except Exception:
         logger.warning("pod_puppy_relay.connection_failed")
         try:
             await websocket.close(code=1011, reason="Puppy relay unavailable")
-        except Exception:  # noqa: BLE001
+        except Exception:
             pass
     finally:
         if link is not None:

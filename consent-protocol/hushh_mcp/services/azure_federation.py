@@ -122,7 +122,7 @@ def token_claims(token: str) -> dict[str, Any]:
 def _session(session: Any) -> Any:
     if session is not None:
         return session
-    import requests  # type: ignore[import-untyped]  # noqa: PLC0415
+    import requests  # type: ignore[import-untyped]
 
     return requests
 
@@ -140,7 +140,7 @@ def _metadata_assertion(broker: str, session: Any) -> Optional[str]:
             params={"audience": FEDERATION_AUDIENCE, "format": "full"},
             timeout=10,
         )
-    except Exception:  # noqa: BLE001 - no metadata server off Google Cloud
+    except Exception:
         return None
     token = str(getattr(minted, "text", "") or "").strip()
     return token if getattr(minted, "status_code", 0) == 200 and token else None
@@ -148,7 +148,7 @@ def _metadata_assertion(broker: str, session: Any) -> Optional[str]:
 
 def _iam_assertion(broker: str, session: Any) -> str:
     """``generateIdToken`` for the broker, as the hub's own runtime identity."""
-    from hushh_mcp.services.pod_image_copy import attached_identity  # noqa: PLC0415
+    from hushh_mcp.services.pod_image_copy import attached_identity
 
     access_token, _email = attached_identity()
     response = session.post(

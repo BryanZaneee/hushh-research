@@ -236,7 +236,7 @@ class LocationCircleNameInteractionService:
         if value is None:
             try:
                 value = str(get_core_security_settings().app_signing_key or "")
-            except Exception as exc:  # noqa: BLE001 - fail closed on configuration
+            except Exception as exc:
                 raise LocationCircleNameAuthorityError(
                     "Circle form authority is unavailable."
                 ) from exc
@@ -248,7 +248,7 @@ class LocationCircleNameInteractionService:
     def _contract(self) -> tuple[str, int]:
         try:
             graph = self._graph_loader()
-        except Exception as exc:  # noqa: BLE001 - generated graph is authoritative
+        except Exception as exc:
             raise LocationCircleNameAuthorityError("Circle form contract is unavailable.") from exc
         if not isinstance(graph, Mapping):
             raise LocationCircleNameAuthorityError("Circle form contract is unavailable.")
@@ -515,7 +515,7 @@ class LocationCircleNameInteractionService:
                 execution_scope=self._execution_scope(run, directive_id=directive_id),
                 resume_run_id=run.run_id,
             )
-        except Exception:  # noqa: BLE001 - adapter detail and name remain server-only
+        except Exception:
             current = await self.run_store.get(
                 user_id=run.user_id, run_id=run.run_id, include_slots=True
             )

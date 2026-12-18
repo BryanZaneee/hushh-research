@@ -170,7 +170,7 @@ def verify_state(state: str, user_id: str) -> AuthorizationState:
         erasure_attempt, erasure_digest = fields[5:] if teardown else ("", "")
     except AzureAuthorizeError:
         raise
-    except Exception as exc:  # noqa: BLE001 - malformed input is a refusal, not a crash
+    except Exception as exc:
         raise AzureAuthorizeError("Malformed authorization state", code="BAD_STATE") from exc
     if uid != user_id:
         raise AzureAuthorizeError("This sign-in belongs to a different account", code="BAD_STATE")
@@ -215,7 +215,7 @@ def discover_tenant_for_subscription(subscription_id: str, *, session: Any = Non
     if not is_guid(subscription_id):
         raise AzureAuthorizeError("That is not an Azure subscription id", code="BAD_SUBSCRIPTION")
     if session is None:
-        import requests  # type: ignore[import-untyped]  # noqa: PLC0415
+        import requests  # type: ignore[import-untyped]
 
         session = requests
     response = session.get(

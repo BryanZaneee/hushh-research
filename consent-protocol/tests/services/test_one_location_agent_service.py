@@ -586,7 +586,7 @@ def test_bound_writer_connection_never_leaks_across_threads_sharing_one_instance
                 seen["a"] = service._key_writer_connection
                 a_inside.set()
                 assert b_done.wait(5)
-        except BaseException as exc:  # noqa: BLE001 - surfaced below
+        except BaseException as exc:
             errors.append(exc)
 
     def writer_b() -> None:
@@ -595,7 +595,7 @@ def test_bound_writer_connection_never_leaks_across_threads_sharing_one_instance
             seen["b_before"] = getattr(service, "_key_writer_connection", None)
             with service._event_bound_writer():
                 seen["b"] = service._key_writer_connection
-        except BaseException as exc:  # noqa: BLE001 - surfaced below
+        except BaseException as exc:
             errors.append(exc)
         finally:
             b_done.set()

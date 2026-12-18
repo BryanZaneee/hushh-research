@@ -85,7 +85,7 @@ def event_carries_chat_key(event: BaseEvent, markers: tuple[str, ...]) -> bool:
         return False
     try:
         serialized = event.model_dump_json()
-    except Exception:  # noqa: BLE001 - an unserializable event is refused, not sent
+    except Exception:
         return True
     return any(marker in serialized for marker in markers)
 
@@ -275,9 +275,9 @@ def _tool_schema_chars(tool_entries: Any) -> int:
                 try:
                     total += len(dumper())
                     continue
-                except Exception:  # noqa: BLE001
+                except Exception:
                     pass
-            except Exception:  # noqa: BLE001
+            except Exception:
                 pass
         total += len(repr(entry))
     return total
@@ -989,7 +989,7 @@ class TimedADKAgent(ADKAgent):
         try:
             async with asyncio.timeout(DETACHED_TURN_HOOK_TIMEOUT_SECONDS):
                 await hook(identity[0], identity[1])
-        except Exception as exc:  # noqa: BLE001 - background hygiene never fails a completed turn
+        except Exception as exc:
             logger.warning("one.post_turn_hook_failed kind=%s", _bridge_failure_kind((type(exc),)))
 
     async def _settle_detached_turn(self) -> None:
@@ -1012,7 +1012,7 @@ class TimedADKAgent(ADKAgent):
         try:
             async with asyncio.timeout(DETACHED_TURN_HOOK_TIMEOUT_SECONDS):
                 await hook(watch.owner_id, watch.conversation_id)
-        except Exception as exc:  # noqa: BLE001 - a notice never fails the turn
+        except Exception as exc:
             logger.warning(
                 "one.detached_turn_hook_failed kind=%s", _bridge_failure_kind((type(exc),))
             )
@@ -1035,13 +1035,13 @@ class TimedADKAgent(ADKAgent):
             return
         try:
             user_id = self._get_user_id(input)
-        except Exception:  # noqa: BLE001 - a run that never resolved its user holds no slot
+        except Exception:
             return
         key = (input.thread_id, user_id)
         try:
             async with lock:
                 registry.pop(key, None)
-        except Exception:  # noqa: BLE001 - never let slot release mask the run outcome
+        except Exception:
             logger.debug("one_agent_chat_execution_release_failed", exc_info=True)
 
 
@@ -1306,7 +1306,7 @@ def _attach_finance_span_attributes(snapshot: dict[str, Any]) -> None:
             if value is None:
                 continue
             span.set_attribute(f"hushh.finance.{key}", value)
-    except Exception:  # noqa: BLE001 - best-effort telemetry must never fail a turn
+    except Exception:
         return
 
 

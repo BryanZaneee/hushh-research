@@ -321,7 +321,7 @@ async def read_feedback(log: Any, *, owner: str, hushh_id: str, conversation: st
             ratings = await _projection_for(log, owner=owner, hushh_id=hushh_id).ratings_for(clean)
             return {"conversation_id": clean, "ratings": ratings}
         records = await log.replay()
-    except Exception:  # noqa: BLE001 - an opinion never stops a conversation loading
+    except Exception:
         logger.warning("pod_agent_feedback_read_failed")
         return {"conversation_id": clean, "ratings": {}}
     return {

@@ -58,16 +58,16 @@ def load_operator_credentials(sa_key_b64: Optional[str] = None) -> Any:
     """
     raw = sa_key_b64 if sa_key_b64 is not None else os.getenv(_SA_KEY_ENV, "")
     if raw:
-        from google.oauth2 import service_account  # noqa: PLC0415
+        from google.oauth2 import service_account
 
         info = json.loads(base64.b64decode(raw))
         return service_account.Credentials.from_service_account_info(info, scopes=_SCOPES)
 
     try:
-        import google.auth  # noqa: PLC0415
+        import google.auth
 
         credentials, _ = google.auth.default(scopes=_SCOPES)
-    except Exception as exc:  # noqa: BLE001 - report both paths, never just one
+    except Exception as exc:
         raise RuntimeError(
             f"no Cloud Run credentials: {_SA_KEY_ENV} is unset and no attached "
             f"service account is available ({type(exc).__name__}). In GCP the hub "
@@ -101,16 +101,16 @@ def resolve_admin_project(sa_key_b64: Optional[str] = None) -> Optional[str]:
     if raw:
         try:
             info = json.loads(base64.b64decode(raw))
-        except Exception:  # noqa: BLE001 - a malformed key is not a project answer
+        except Exception:
             return None
         project = str(info.get("project_id") or "").strip()
         return project or None
 
     try:
-        import google.auth  # noqa: PLC0415
+        import google.auth
 
         _credentials, attached_project = google.auth.default(scopes=_SCOPES)
-    except Exception:  # noqa: BLE001 - absence is a real answer here
+    except Exception:
         return None
     attached_project = str(attached_project or "").strip()
     return attached_project or None

@@ -232,7 +232,7 @@ async def retire_withdrawn_checkout(
         verdict = await payments.retire_checkout(
             requester_user_id=requester_user_id, request_id=request_id
         )
-    except Exception as error:  # noqa: BLE001 - a withdrawal never depends on Stripe
+    except Exception as error:
         logger.info("drive_request.withdraw_checkout_unconfirmed error=%s", type(error).__name__)
         return result
     if verdict != "paid":

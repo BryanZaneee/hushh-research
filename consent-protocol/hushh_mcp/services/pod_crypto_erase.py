@@ -92,9 +92,9 @@ def owned_objects(wrapped_key_object: str) -> tuple[str, ...]:
     Not the log head, memory bookkeeping or projections: those hold erasure fences
     (``crypto_erase`` closes them instead of deleting them).
     """
-    from hushh_mcp.services.pod_authority_store import INCARNATION_OBJECT  # noqa: PLC0415
-    from hushh_mcp.services.pod_identity_store import IDENTITY_KEY_OBJECT  # noqa: PLC0415
-    from hushh_mcp.services.pod_role import ROLE_OBJECT  # noqa: PLC0415
+    from hushh_mcp.services.pod_authority_store import INCARNATION_OBJECT
+    from hushh_mcp.services.pod_identity_store import IDENTITY_KEY_OBJECT
+    from hushh_mcp.services.pod_role import ROLE_OBJECT
 
     owned = (
         wrapped_key_object,
@@ -283,7 +283,7 @@ async def _claim_tombstone(
         old_browser = bound_browser_keys(previous[0], owner_id=owner_id, attempt_id=attempt_id)
         if sorted(keys) != sorted(old_records) or sorted(browser) != sorted(old_browser):
             raise PodCryptoEraseRefused("the retained erasure inventory changed")
-    from hushh_mcp.services.pod_connector_connect import revoke_fenced  # noqa: PLC0415
+    from hushh_mcp.services.pod_connector_connect import revoke_fenced
 
     provider_revocations = await revoke_fenced(
         log, owner_id=owner_id, attempt_id=attempt_id, hushh_id=owner_id, post=provider_post
@@ -348,9 +348,9 @@ async def _close_fences(store: ObjectStore) -> None:
     )
     from hushh_mcp.services.pod_fold_checkpoint import TASKS_KEY as TASKS_PROJECTION
     from hushh_mcp.services.pod_mail_sync_state import (
-        LEDGER_KEY as MAIL_SYNC_PROJECTION,  # noqa: PLC0415
+        LEDGER_KEY as MAIL_SYNC_PROJECTION,
     )
-    from hushh_mcp.services.pod_memory_bank import MEMORY_BANK_RECORD_KEY  # noqa: PLC0415
+    from hushh_mcp.services.pod_memory_bank import MEMORY_BANK_RECORD_KEY
     from hushh_mcp.services.pod_recovery_projection import KEY as OWNER_PROJECTION
     from hushh_mcp.services.pod_recovery_projection import LEGACY_KEY as LEGACY_OWNER_PROJECTION
 

@@ -201,7 +201,7 @@ def test_resolver_maps_user_gcp():
 class _AbsentServiceClient:
     """A Cloud Run client whose service does not exist (deleted project/pod)."""
 
-    def get_service(self, name):  # noqa: ARG002
+    def get_service(self, name):
         return None
 
 
@@ -230,7 +230,7 @@ class _ServiceClient:
     def __init__(self, svc):
         self._svc = svc
 
-    def get_service(self, name):  # noqa: ARG002
+    def get_service(self, name):
         return self._svc
 
     @staticmethod
@@ -479,18 +479,18 @@ class _BootVerdictClient:
         }
         self.invited: list = []
 
-    def get_service(self, name):  # noqa: ARG002
+    def get_service(self, name):
         return self._svc
 
     @staticmethod
-    def merge_for_replace(existing, desired):  # noqa: ARG004
+    def merge_for_replace(existing, desired):
         return desired
 
-    def replace_service(self, name, config, *, expected_uid):  # noqa: ARG002
+    def replace_service(self, name, config, *, expected_uid):
         assert expected_uid == "admitted-uid"
         return self._svc
 
-    def wait_ready(self, name, *, expected_uid):  # noqa: ARG002
+    def wait_ready(self, name, *, expected_uid):
         assert expected_uid == "admitted-uid"
         return False, self._svc
 

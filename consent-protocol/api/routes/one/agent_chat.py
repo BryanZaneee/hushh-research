@@ -284,7 +284,7 @@ async def _background_refresh_owner_identity(user_id: str) -> None:
         from hushh_mcp.services.gmail_receipts_service import get_gmail_receipts_service
 
         await get_gmail_receipts_service().refresh_owner_identity_profile(user_id=user_id)
-    except Exception:  # noqa: BLE001 - best-effort background repair
+    except Exception:
         return
     finally:
         _pending_identity_refreshes.discard(user_id)
@@ -311,7 +311,7 @@ async def _owner_display_name_for_turn(user_id: str) -> str:
                 _pending_identity_refreshes.add(user_id)
                 asyncio.create_task(_background_refresh_owner_identity(user_id))
             return ""
-    except Exception:  # noqa: BLE001 - identity metadata is a best-effort nicety
+    except Exception:
         return ""
 
 
@@ -561,7 +561,7 @@ async def _extract_state(request: Request, input_data: RunAgentInput) -> dict[st
         except PersonalGmailInformationRequestError as exc:
             logger.info("one.gmail_information_request_context_unavailable code=%s", exc.code)
             raise HTTPException(status_code=exc.status_code, detail=str(exc)) from exc
-        except Exception as exc:  # noqa: BLE001 - do not surface provider details to chat
+        except Exception as exc:
             logger.warning(
                 "one.gmail_information_request_context_failed error=%s", type(exc).__name__
             )
@@ -806,7 +806,7 @@ async def _admit_consent_continuation(
     def person_name(person_ref: str) -> str:
         try:
             return str(PersonProfileService().get_public_profile(person_ref)["displayName"])
-        except Exception:  # noqa: BLE001 - a missing name must not block the answer
+        except Exception:
             return ""
 
     try:

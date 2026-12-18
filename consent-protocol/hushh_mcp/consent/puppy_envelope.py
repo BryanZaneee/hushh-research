@@ -47,9 +47,9 @@ class PuppyEnvelopeError(ValueError):
 
 def derive_frame_key(pod_private_key: Any, device_ephemeral_public_b64: str) -> bytes:
     """Pod side: ECDH with the device's ephemeral key, then HKDF under our label."""
-    from cryptography.hazmat.primitives import hashes  # noqa: PLC0415
-    from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PublicKey  # noqa: PLC0415
-    from cryptography.hazmat.primitives.kdf.hkdf import HKDF  # noqa: PLC0415
+    from cryptography.hazmat.primitives import hashes
+    from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PublicKey
+    from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 
     try:
         raw = base64.b64decode(str(device_ephemeral_public_b64 or ""), validate=True)
@@ -65,9 +65,9 @@ def derive_frame_key(pod_private_key: Any, device_ephemeral_public_b64: str) -> 
 
 def derive_frame_key_device_side(device_ephemeral_private_key: Any, pod_public_b64: str) -> bytes:
     """The device's half, kept here so the two derivations are tested against each other."""
-    from cryptography.hazmat.primitives import hashes  # noqa: PLC0415
-    from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PublicKey  # noqa: PLC0415
-    from cryptography.hazmat.primitives.kdf.hkdf import HKDF  # noqa: PLC0415
+    from cryptography.hazmat.primitives import hashes
+    from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PublicKey
+    from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 
     raw = base64.b64decode(str(pod_public_b64 or ""), validate=True)
     if len(raw) != 32:
@@ -109,7 +109,7 @@ class PuppyEnvelope:
     def __init__(
         self, key: bytes, *, hushh_id: str, device_id: str, session_id: str, epoch: int
     ) -> None:
-        from cryptography.hazmat.primitives.ciphers.aead import AESGCM  # noqa: PLC0415
+        from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
         if len(key) != _KEY_LEN:
             raise PuppyEnvelopeError("the frame key must be exactly 32 bytes")
@@ -177,7 +177,7 @@ class PuppyEnvelope:
         try:
             plaintext = self._aead.decrypt(frame_nonce(expected_direction, seq), ciphertext, aad)
             inner = json.loads(plaintext)
-        except Exception as exc:  # noqa: BLE001 - one answer for every failure
+        except Exception as exc:
             raise PuppyEnvelopeError("the frame did not authenticate") from exc
         if not isinstance(inner, dict) or str(inner.get("type") or "") != inner_type:
             raise PuppyEnvelopeError("the inner frame does not match its declared type")

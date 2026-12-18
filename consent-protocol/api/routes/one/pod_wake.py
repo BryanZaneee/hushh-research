@@ -95,12 +95,12 @@ async def wake_pod(
     # later /managed/select cannot schedule a pod into the project the user
     # deleted. The write must match the pre-probe snapshot before fresh setup is
     # reported. A cold/uncertain wake still writes nothing.
-    from hushh_mcp.runtime_settings import personal_agent_reachability_gate  # noqa: PLC0415
+    from hushh_mcp.runtime_settings import personal_agent_reachability_gate
 
     if personal_agent_reachability_gate() and await _host_is_gone(row or {}):
         try:
             recorded = await repo.mark_needs_reinit(user_id, observed=row)
-        except Exception:  # noqa: BLE001 - unavailable persistence cannot prove current state
+        except Exception:
             logger.warning("pod_wake.mark_needs_reinit_failed")
             raise HTTPException(
                 status_code=503,
@@ -143,7 +143,7 @@ async def _host_is_gone(row: dict) -> bool:
         return False
 
     try:
-        from hushh_mcp.services.compute_backend import (  # noqa: PLC0415
+        from hushh_mcp.services.compute_backend import (
             PodSpec,
             resolve_compute_backend_for_spec,
         )
@@ -159,7 +159,7 @@ async def _host_is_gone(row: dict) -> bool:
         )
         result = await resolve_compute_backend_for_spec(spec).get(external_agent_id)
         return str(getattr(result, "status", "") or "") == "gone"
-    except Exception as exc:  # noqa: BLE001 - uncertainty is NOT gone; stay cold/waking
+    except Exception as exc:
         logger.info("pod_wake.gone_check_failed err=%s", type(exc).__name__)
         return False
 
@@ -195,7 +195,7 @@ async def _wake_vm(owner: str, metadata: dict) -> dict:
 
 
 def _require_scheduler_drain_identity(authorization: str | None) -> None:
-    from hushh_mcp.services.scheduler_identity import (  # noqa: PLC0415
+    from hushh_mcp.services.scheduler_identity import (
         SchedulerIdentityError,
         verify_scheduler_request,
     )

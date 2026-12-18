@@ -223,7 +223,7 @@ async def run(reps: int) -> dict:
                     importance=package.importance,
                     suggested_price_cents=package.suggested_price_cents,
                 )
-            except Exception as error:  # noqa: BLE001 - failures must count, without logging payloads
+            except Exception as error:
                 row.update(status="error", error_type=type(error).__name__, error_stage=stage)
                 if hasattr(error, "errors"):
                     row["validation_errors"] = [

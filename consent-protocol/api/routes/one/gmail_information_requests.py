@@ -217,7 +217,7 @@ async def _scan_stream(
             )
         except asyncio.CancelledError:
             raise
-        except Exception as exc:  # noqa: BLE001 - stream only public error copy
+        except Exception as exc:
             logger.warning(
                 "gmail.personal_information_request.scan_stream_failed error=%s",
                 type(exc).__name__,
@@ -254,7 +254,7 @@ async def get_monitoring_preference(
     verify_user_id_match(firebase_uid, user_id)
     try:
         return cast(dict[str, Any], await _service().get_preference(user_id=user_id))
-    except Exception as exc:  # noqa: BLE001 - HTTP boundary sanitizes provider/database details
+    except Exception as exc:
         raise _as_http_error(exc) from exc
 
 
@@ -278,7 +278,7 @@ async def set_monitoring_preference(
             dict[str, Any],
             await _service().set_preference(user_id=user_id, enabled=payload.enabled),
         )
-    except Exception as exc:  # noqa: BLE001 - HTTP boundary sanitizes provider/database details
+    except Exception as exc:
         logger.exception(
             "gmail.personal_information_request.preference_update_failed enabled=%s error=%s",
             payload.enabled,
@@ -306,7 +306,7 @@ async def list_information_requests(
                 view=view,
             ),
         )
-    except Exception as exc:  # noqa: BLE001 - HTTP boundary sanitizes provider/database details
+    except Exception as exc:
         raise _as_http_error(exc) from exc
 
 
@@ -327,7 +327,7 @@ async def scan_information_requests(
             ),
         )
         return _public_scan_result(result)
-    except Exception as exc:  # noqa: BLE001 - HTTP boundary sanitizes provider/database details
+    except Exception as exc:
         safe_code = (
             exc.code
             if isinstance(exc, (PersonalGmailInformationRequestError, GmailApiError))
@@ -378,7 +378,7 @@ async def refresh_information_request_candidates(
                 workflow_id=workflow_id,
             ),
         )
-    except Exception as exc:  # noqa: BLE001 - HTTP boundary sanitizes provider/database details
+    except Exception as exc:
         raise _as_http_error(exc) from exc
 
 
@@ -398,7 +398,7 @@ async def get_information_request_source_preview(
             dict[str, str],
             await _service().get_source_preview(user_id=user_id, workflow_id=workflow_id),
         )
-    except Exception as exc:  # noqa: BLE001 - HTTP boundary sanitizes provider/database details
+    except Exception as exc:
         raise _as_http_error(exc) from exc
 
 
@@ -421,7 +421,7 @@ async def prepare_information_request_reply(
                 idempotency_key=payload.idempotency_key,
             ),
         )
-    except Exception as exc:  # noqa: BLE001 - HTTP boundary sanitizes provider/database details
+    except Exception as exc:
         raise _as_http_error(exc) from exc
 
 
@@ -442,7 +442,7 @@ async def issue_information_request_pkm_reply_authorization(
     user_id = _owner_user_id(firebase_uid=firebase_uid, token_data=token_data)
     try:
         open_request = await _service().is_open_workflow(user_id=user_id, workflow_id=workflow_id)
-    except Exception as exc:  # noqa: BLE001 - HTTP boundary sanitizes database details
+    except Exception as exc:
         raise _as_http_error(exc) from exc
     if not open_request:
         raise HTTPException(
@@ -480,7 +480,7 @@ async def send_information_request_reply(
                 html_body=payload.html_body,
             ),
         )
-    except Exception as exc:  # noqa: BLE001 - HTTP boundary sanitizes provider/database details
+    except Exception as exc:
         raise _as_http_error(exc) from exc
 
 
@@ -496,7 +496,7 @@ async def ignore_information_request(
             dict[str, Any],
             await _service().ignore_workflow(user_id=user_id, workflow_id=workflow_id),
         )
-    except Exception as exc:  # noqa: BLE001 - HTTP boundary sanitizes provider/database details
+    except Exception as exc:
         raise _as_http_error(exc) from exc
 
 
@@ -511,7 +511,7 @@ async def scan_enabled_information_request_monitors(
         return cast(
             dict[str, int], await _service().scan_enabled_users(max_users=payload.max_users)
         )
-    except Exception as exc:  # noqa: BLE001 - HTTP boundary sanitizes provider/database details
+    except Exception as exc:
         raise _as_http_error(exc) from exc
 
 

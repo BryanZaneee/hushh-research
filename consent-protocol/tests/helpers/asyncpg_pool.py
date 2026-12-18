@@ -39,7 +39,7 @@ class _Pool:
     def _check_init(self) -> None:
         return None
 
-    async def release(self, connection, *, timeout=None):  # noqa: ARG002
+    async def release(self, connection, *, timeout=None):
         self.released.append(connection)
 
     _acquire = asyncpg.pool.Pool._acquire

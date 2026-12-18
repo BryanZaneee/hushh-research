@@ -73,7 +73,7 @@ def _identity_token(audience: str) -> Optional[str]:
 
         request = google.auth.transport.requests.Request()
         return google.oauth2.id_token.fetch_id_token(request, audience)
-    except Exception as exc:  # noqa: BLE001 - unauthenticated fetch is simply refused
+    except Exception as exc:
         logger.info("pod_key_collector.identity_token_failed %s", type(exc).__name__)
         return None
 
@@ -87,7 +87,7 @@ async def fetch_pod_public_key(
         return None
 
     if session is None:
-        import requests as session  # noqa: PLC0415 - deferred so tests can inject
+        import requests as session
 
     token = await run_in_threadpool(_identity_token, url)
     headers = {"Authorization": f"Bearer {token}"} if token else {}
@@ -98,7 +98,7 @@ async def fetch_pod_public_key(
                 f"{url}{_PUBLIC_KEY_PATH}", headers=headers, timeout=_TIMEOUT_SECONDS
             )
         )
-    except Exception as exc:  # noqa: BLE001 - a pod that is still booting is not an error
+    except Exception as exc:
         logger.info("pod_key_collector.unreachable %s", type(exc).__name__)
         return None
 
@@ -108,7 +108,7 @@ async def fetch_pod_public_key(
 
     try:
         body = response.json()
-    except Exception:  # noqa: BLE001
+    except Exception:
         logger.info("pod_key_collector.unparsable_body")
         return None
     if not isinstance(body, dict):

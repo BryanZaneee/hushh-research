@@ -324,7 +324,7 @@ async def propose_gmail_mailbox_change(
                     expanded = await expand_reader.resolve_thread_message_ids(tids, max_items=25)
                     if expanded:
                         offered_ids = expanded
-                except Exception:  # noqa: BLE001 - fall back to direct offered message IDs
+                except Exception:
                     pass
 
     try:
@@ -351,7 +351,7 @@ async def propose_gmail_mailbox_change(
         return {"status": "failed", "message": _UNAVAILABLE}
     except GmailMetadataError as exc:
         return {"status": exc.code, "message": _READ_ERRORS.get(exc.code, _UNAVAILABLE)}
-    except Exception:  # noqa: BLE001 - the model is told something failed, not why internally
+    except Exception:
         logger.exception("one_adk_gmail_mailbox_propose_failed reason=unexpected")
         return {"status": "failed", "message": _UNAVAILABLE}
     preview = proposal["preview"]
@@ -495,7 +495,7 @@ async def propose_gmail_todo(
         return {"status": exc.code, "message": _READ_ERRORS.get(exc.code, _UNAVAILABLE)}
     except PermissionError:
         raise
-    except Exception:  # noqa: BLE001 - provider errors never enter the chat transcript
+    except Exception:
         logger.exception("one_adk_gmail_todo_propose_failed reason=unexpected")
         return {"status": "failed", "message": _UNAVAILABLE}
 

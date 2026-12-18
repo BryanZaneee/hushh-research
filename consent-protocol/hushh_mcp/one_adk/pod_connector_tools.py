@@ -45,9 +45,9 @@ def _workspace_connector_pod_runtime() -> bool:
 
 async def pod_tool_owner(tool_context: Any, provider: str) -> Optional[str]:
     """The owner's user id when this call may use ``provider`` in this agent; else None."""
-    from hushh_mcp.one_adk.request_secrets import _PREFIX as REQUEST_SECRET_PREFIX  # noqa: PLC0415
-    from hushh_mcp.one_adk.request_secrets import resolve_request_secret  # noqa: PLC0415
-    from hushh_mcp.services.pod_session_authority import LOCAL_TOKEN_PREFIX  # noqa: PLC0415
+    from hushh_mcp.one_adk.request_secrets import _PREFIX as REQUEST_SECRET_PREFIX
+    from hushh_mcp.one_adk.request_secrets import resolve_request_secret
+    from hushh_mcp.services.pod_session_authority import LOCAL_TOKEN_PREFIX
 
     if provider not in _PROVIDERS:
         return None
@@ -76,14 +76,14 @@ async def pod_tool_owner(tool_context: Any, provider: str) -> Optional[str]:
         return None  # the route only ever stores a request-scoped reference here
     try:
         token = str(resolve_request_secret(reference) or "")
-    except Exception:  # noqa: BLE001 - an expired or foreign reference is simply no owner
+    except Exception:
         return None
     return owner if token.startswith(LOCAL_TOKEN_PREFIX) else None
 
 
 def calendar_reads_via_door() -> bool:
     """The legacy pod door excludes private placements, even with missing keys."""
-    from hushh_mcp.runtime_settings import pod_mode  # noqa: PLC0415
+    from hushh_mcp.runtime_settings import pod_mode
 
     return pod_mode() and not private_pod_runtime()
 

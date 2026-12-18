@@ -2851,7 +2851,7 @@ class AccountService:
                     try:
                         with conn.begin_nested():
                             publish_connection_graph_events(conn, graph_viewer_ids)
-                    except Exception:  # noqa: BLE001 - preserve erasure if the hint fails
+                    except Exception:
                         logger.warning("account.graph_commit_hint_failed", exc_info=True)
                     else:
                         graph_hint_committed = True
@@ -2860,7 +2860,7 @@ class AccountService:
                     try:
                         with conn.begin_nested():
                             publish_connection_graph_events(conn, graph_viewer_ids)
-                    except Exception:  # noqa: BLE001 - preserve erasure if the hint fails
+                    except Exception:
                         logger.warning("account.graph_commit_hint_failed", exc_info=True)
                     else:
                         graph_hint_committed = True

@@ -114,7 +114,7 @@ async def count_wakes_for_day(log: Any, *, hushh_id: str, day_key: str) -> int:
     """
     if log is None or not hushh_id:
         return 0
-    from hushh_mcp.services.pod_log_fold import fold_kinds  # noqa: PLC0415
+    from hushh_mcp.services.pod_log_fold import fold_kinds
 
     def _reduce(state: tuple[_WakeState, str], batch: Any) -> tuple[_WakeState, str]:
         oldest_kept = max(state[1], _utc_day_key(time.time() - 86400 * (_WAKE_DAYS_KEPT - 1)))
@@ -231,7 +231,7 @@ async def run_pod_background_prep(
 ) -> dict[str, Any]:
     """Execute one bounded, quarantined background preparation pass."""
     if is_private_pod is None:
-        from hushh_mcp.services.pod_owner_cloud import private_pod_runtime  # noqa: PLC0415
+        from hushh_mcp.services.pod_owner_cloud import private_pod_runtime
 
         private_runtime = private_pod_runtime()
     else:
@@ -319,10 +319,10 @@ async def run_pod_background_prep(
 
     if log is None:
         try:
-            from hushh_mcp.services.pod_memory_service import _resolve_log  # noqa: PLC0415
+            from hushh_mcp.services.pod_memory_service import _resolve_log
 
             log = _resolve_log()
-        except Exception:  # noqa: BLE001 - budget falls back cleanly if store unavailable
+        except Exception:
             log = None
 
     hushh_id = (os.environ.get("HUSSH_ID") or "").strip()

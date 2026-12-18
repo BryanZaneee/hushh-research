@@ -457,7 +457,7 @@ async def _read_calendar(ctx: ToolContext, args: ReadCalendarInput) -> ToolResul
             return _reject(operation, "event_unavailable", "That event is no longer available.")
         logger.info("one_voice.calendar_read failure=%s status=%s", type(exc).__name__, status)
         return _reject(operation, "calendar_unavailable", "I couldn't check Calendar just now.")
-    except Exception as exc:  # noqa: BLE001 - no provider text reaches model/log
+    except Exception as exc:
         logger.info("one_voice.calendar_read failure=%s", type(exc).__name__)
         return _reject(operation, "calendar_unavailable", "I couldn't check Calendar just now.")
 

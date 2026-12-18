@@ -205,7 +205,7 @@ async def _release_curated_connector(
             },
         )
         return "revoked"
-    except Exception as exc:  # noqa: BLE001 - account deletion must never fail on a provider
+    except Exception as exc:
         logger.warning(
             "account_deletion.curated_revoke_failed provider=%s error=%s",
             connector_id,

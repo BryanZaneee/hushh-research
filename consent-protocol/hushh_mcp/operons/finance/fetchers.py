@@ -159,7 +159,7 @@ def _parse_retry_after_seconds(response: httpx.Response | None) -> int | None:
             delta = math.ceil((dt - datetime.now(timezone.utc)).total_seconds())
             if delta > 0:
                 return min(3600, delta)
-        except Exception:  # noqa: BLE001
+        except Exception:
             pass
     raw_reset = headers.get("X-RateLimit-Reset")
     if raw_reset:
@@ -469,7 +469,7 @@ async def _fetch_hub_public_quotes(symbols: List[str]) -> Dict[str, Dict[str, An
             )
             return {}
         payload = res.json() or {}
-    except Exception as exc:  # noqa: BLE001 - fail soft to keyless fallback
+    except Exception as exc:
         logger.debug("[Market Data Fetcher] Hub public quotes unavailable: %s", type(exc).__name__)
         return {}
 

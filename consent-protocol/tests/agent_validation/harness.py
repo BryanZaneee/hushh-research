@@ -100,7 +100,7 @@ async def run_journey(journey: Journey, *, build_agent: Any) -> JourneyResult:
         ):
             events.append(event)
             ledger.observe(event)
-    except Exception as exc:  # noqa: BLE001 - the harness must survive any journey
+    except Exception as exc:
         failure = f"{type(exc).__name__}: {exc}"
         failure_class = _classify(exc, journey)
         if not journey.expect_failure:
@@ -263,11 +263,11 @@ def _production_handles(exc: Exception) -> bool:
     after they were fixed, so a real improvement would be invisible.
     """
     try:
-        from hushh_mcp.services.agent_chat_service import (  # noqa: PLC0415
+        from hushh_mcp.services.agent_chat_service import (
             _is_google_provider_runtime_error,
             _is_tool_resolution_error,
         )
-    except Exception:  # noqa: BLE001 - the harness must not die classifying
+    except Exception:
         return False
     return bool(_is_tool_resolution_error(exc) or _is_google_provider_runtime_error(exc))
 

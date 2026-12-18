@@ -1100,7 +1100,7 @@ async def purge_location_retention(request: Request, older_than_hours: float = 1
                 result["location_chat_reviews"] = await run_in_threadpool(
                     LocationChatPlanService().purge_expired_reviews
                 )
-            except Exception:  # noqa: BLE001 - best-effort retention cleanup
+            except Exception:
                 logger.warning("one_location.chat_review_purge_failed", exc_info=True)
         result["nearby_presence"] = await run_in_threadpool(
             _nearby_presence_service().purge_terminal,
@@ -1129,7 +1129,7 @@ async def purge_location_retention(request: Request, older_than_hours: float = 1
             result["place_rating_visits"] = await run_in_threadpool(
                 _place_rating_service().purge_expired_visits
             )
-        except Exception:  # noqa: BLE001 - see comment above
+        except Exception:
             logger.warning("one_location.place_rating_visit_purge_failed", exc_info=True)
         return result
     except Exception as exc:

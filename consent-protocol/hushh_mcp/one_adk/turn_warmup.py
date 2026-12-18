@@ -117,7 +117,7 @@ async def warm_one_turn_path_in_background() -> None:
     started_at = time.perf_counter()
     try:
         reached = await asyncio.to_thread(warm_one_turn_path)
-    except Exception as exc:  # noqa: BLE001 - a failed warmup leaves the lazy path
+    except Exception as exc:
         logger.warning("startup.one_turn_path_warm_failed reason=%s", type(exc).__name__)
         return
     logger.info(

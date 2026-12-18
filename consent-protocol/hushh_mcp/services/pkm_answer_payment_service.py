@@ -324,7 +324,7 @@ class PkmAnswerPaymentService(ExternalConnectorLifecycleStore):
         verdict: str | None = None
         try:
             verdict = classify(self.stripe_api.checkout.Session.expire(session_id, api_key=key))
-        except Exception:  # noqa: BLE001 - every failure mode is "not proven dead"
+        except Exception:
             logger.info("answer_checkout.session_expire_unconfirmed")
         if verdict is None:
             # Expiring may have failed because the session was already expired
@@ -334,7 +334,7 @@ class PkmAnswerPaymentService(ExternalConnectorLifecycleStore):
                 verdict = classify(
                     self.stripe_api.checkout.Session.retrieve(session_id, api_key=key)
                 )
-            except Exception:  # noqa: BLE001
+            except Exception:
                 logger.info("answer_checkout.session_state_unreadable")
         return verdict or "unknown"
 

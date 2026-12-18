@@ -76,7 +76,7 @@ UPDATE_ENV = "PARITY_UPDATE_GOLDEN"
 
 OWNER_ID = "user_parity"
 CONVERSATION_ID = "thread_parity"
-TOKEN_MARKER = "<consent_token>"  # noqa: S105 -- placeholder, not a credential
+TOKEN_MARKER = "<consent_token>"
 
 # Free text inside a directive payload. Pruned before the structural compare so
 # a copy edit never reads as a contract break.
@@ -572,12 +572,12 @@ def _offline_specialists(
 ) -> _RecordingConsentCenter:
     """Every specialist runs offline: DB token activity and consent center are stubbed."""
 
-    async def _active(self, user_id, scope, agent_id=None, *, token_id=None):  # noqa: ANN001,ARG001
+    async def _active(self, user_id, scope, agent_id=None, *, token_id=None):
         return True
 
     center = _RecordingConsentCenter()
 
-    async def _list_center(self, user_id, **kwargs):  # noqa: ANN001,ARG001
+    async def _list_center(self, user_id, **kwargs):
         return await center.list_center(user_id, **kwargs)
 
     monkeypatch.setattr(ConsentDBService, "is_token_active", _active)
@@ -725,7 +725,7 @@ async def test_specialist_turn_envelope_for_location_prompt(
 
     forwarded = mock_dispatch.await_args.args[1]
     assert forwarded.user_id == OWNER_ID
-    assert forwarded.consent_token == "tok"  # noqa: S105 -- inert test value
+    assert forwarded.consent_token == "tok"
 
     assert set(envelope) == {
         "status",

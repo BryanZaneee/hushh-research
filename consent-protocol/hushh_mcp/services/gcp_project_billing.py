@@ -82,7 +82,7 @@ def ensure_project_billing(
     )
 
     if session is None:
-        import requests as session  # noqa: PLC0415
+        import requests as session
 
     if expected_account is not None:
         return ensure_explicit_billing(

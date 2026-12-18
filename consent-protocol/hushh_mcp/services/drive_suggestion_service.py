@@ -60,7 +60,7 @@ def _emit(on_stage, stage: PreparationStage) -> None:
         return
     try:
         on_stage(stage)
-    except Exception as error:  # noqa: BLE001 - a UI callback must not fail the run
+    except Exception as error:
         logger.debug("drive_suggestion.stage_callback_failed type=%s", type(error).__name__)
 
 

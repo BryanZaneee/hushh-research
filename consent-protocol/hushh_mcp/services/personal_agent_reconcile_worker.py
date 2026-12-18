@@ -134,7 +134,7 @@ def _safe_detail(exc: BaseException) -> str:
     So the status code and the shape of the failure survive, and the coordinates do
     not. Redacting rather than deleting keeps the thing the detail was added for.
     """
-    from hushh_mcp.consent.pii_sanitizer import sanitize_log_value  # noqa: PLC0415
+    from hushh_mcp.consent.pii_sanitizer import sanitize_log_value
 
     text = " ".join(str(exc).split())
     text = _URL_RE.sub("<url>", text)

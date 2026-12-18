@@ -226,7 +226,7 @@ def _receipt_path(raw: Any) -> Path:
 
 
 def _validate_receipt_artifact(item: dict[str, Any], verified: Any) -> tuple[bool, str]:
-    from datetime import datetime, timezone  # noqa: PLC0415
+    from datetime import datetime, timezone
 
     if not item.get("artifact"):
         return False, "structured evidence required; historical date and prose are not proof"
@@ -369,7 +369,7 @@ def check_receipt(item: dict[str, Any], _timeout: int) -> tuple[str, str]:
     ledger independently declares the target, invalidation scope and required
     observations; historical prose never counts as operational evidence.
     """
-    from datetime import date, datetime, timedelta, timezone  # noqa: PLC0415
+    from datetime import date, datetime, timedelta, timezone
 
     raw = str(item.get("verified_on") or "").strip()
     if not raw:
@@ -430,7 +430,7 @@ CHECKS = {
 
 
 def load_ledger(path: Path) -> list[dict[str, Any]]:
-    import yaml  # noqa: PLC0415
+    import yaml
 
     data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
     items = data.get("assertions") or []

@@ -257,7 +257,7 @@ class DriveNativePickerService:
             TimeoutError,
         ):
             return attempt_id, "failed"
-        except Exception:  # noqa: BLE001 - public callback must stay opaque after valid state.
+        except Exception:
             return attempt_id, "failed"
         return attempt_id, "ready" if staged else "failed"
 

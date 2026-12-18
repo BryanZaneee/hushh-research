@@ -941,7 +941,7 @@ SELECT r.message_id::text AS source_row_id,r.id::text AS request_id,
                 .data
                 or []
             )
-        except Exception as exc:  # noqa: BLE001 - a private preview is optional
+        except Exception as exc:
             logger.warning(
                 "feed.direct_message_preview_lookup_failed error=%s",
                 type(exc).__name__,
@@ -974,7 +974,7 @@ SELECT r.message_id::text AS source_row_id,r.id::text AS request_id,
                 preview = _direct_message_preview(cipher.open(preview_row))
             except DirectMessagesError as exc:
                 logger.warning("feed.direct_message_preview_unavailable code=%s", exc.code)
-            except Exception as exc:  # noqa: BLE001 - preserve the generic item
+            except Exception as exc:
                 logger.warning(
                     "feed.direct_message_preview_unavailable error=%s",
                     type(exc).__name__,

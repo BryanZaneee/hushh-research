@@ -328,17 +328,17 @@ class GoogleConnectionService:
         include_mail_access: bool,
     ) -> tuple[str, ...]:
         """Mail scopes a Calendar consent must still ask for: none, only the missing, or all."""
-        from hushh_mcp.services.google_calendar_authorization import MAIL_SCOPES  # noqa: PLC0415
+        from hushh_mcp.services.google_calendar_authorization import MAIL_SCOPES
 
         if not include_mail_access or service != "calendar":
             return ()
         if calendar_additional:
             return MAIL_SCOPES
         try:
-            from hushh_mcp.services.calendar_mail_adoption import (  # noqa: PLC0415
+            from hushh_mcp.services.calendar_mail_adoption import (
                 mail_scopes_missing,
             )
-            from hushh_mcp.services.gmail_receipts_service import (  # noqa: PLC0415
+            from hushh_mcp.services.gmail_receipts_service import (
                 get_gmail_receipts_service,
             )
 
@@ -836,10 +836,10 @@ class GoogleConnectionService:
         oauth_started_at: datetime,
     ) -> str:
         """Record Mail for the primary account once Calendar is already connected."""
-        from hushh_mcp.services.calendar_mail_adoption import (  # noqa: PLC0415
+        from hushh_mcp.services.calendar_mail_adoption import (
             adopt_primary_mail_grant,
         )
-        from hushh_mcp.services.gmail_receipts_service import (  # noqa: PLC0415
+        from hushh_mcp.services.gmail_receipts_service import (
             get_gmail_receipts_service,
         )
 
@@ -1194,7 +1194,7 @@ class GoogleConnectionService:
             with self.db.engine.begin() as connection:
                 self._lock_google_owner(connection, user_id)
                 from hushh_mcp.services.google_connector_transition_store import (
-                    require_legacy_publication,  # noqa: PLC0415
+                    require_legacy_publication,
                 )
 
                 require_legacy_publication(connection, user_id)
@@ -1935,14 +1935,14 @@ class GoogleConnectionService:
     async def _forget_calendar_sync(self, *, user_id: str, account_id: str) -> None:
         """The sync cursor and time index end with the connection. A failure never blocks it:
         the next sync rebuilds from the provider, and the scheduler forgets lost grants."""
-        from types import SimpleNamespace  # noqa: PLC0415
+        from types import SimpleNamespace
 
-        from hushh_mcp.services.calendar_sync import CalendarSyncService  # noqa: PLC0415
+        from hushh_mcp.services.calendar_sync import CalendarSyncService
 
         try:
             holder = SimpleNamespace(connections=SimpleNamespace(account_id=account_id))
             await CalendarSyncService(calendar=holder, db=self.db).purge(user_id)
-        except Exception:  # noqa: BLE001
+        except Exception:
             logger.warning("calendar.sync.forget_failed")
 
     async def disconnect_service(
@@ -1971,7 +1971,7 @@ class GoogleConnectionService:
                 user_id=user_id, account_id=account_id
             )
 
-        from hushh_mcp.services.google_connector_transition_store import (  # noqa: PLC0415
+        from hushh_mcp.services.google_connector_transition_store import (
             begin_legacy_revocation,
             finish_legacy_revocation,
         )
@@ -2061,7 +2061,7 @@ class GoogleConnectionService:
             raise GoogleConnectionError(
                 "Google connection could not be disconnected. Please try again.", status_code=503
             ) from None
-        from hushh_mcp.services.pod_google_oauth import revoke  # noqa: PLC0415
+        from hushh_mcp.services.pod_google_oauth import revoke
 
         confirmed = bool(refresh_token) and await revoke(refresh_token)
         await asyncio.to_thread(

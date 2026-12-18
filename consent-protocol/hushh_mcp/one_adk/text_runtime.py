@@ -732,7 +732,7 @@ async def _stream_one_text_turn_once(
         # review then retires nothing.
         review_policy=memory_review_policy,
     )
-    from hushh_mcp.one_adk.wiki_recall_tools import (  # noqa: PLC0415
+    from hushh_mcp.one_adk.wiki_recall_tools import (
         STATE_WIKI_HOT_DIGEST,
         build_wiki_hot_digest_context,
         is_wiki_serving_primary,
@@ -746,7 +746,7 @@ async def _stream_one_text_turn_once(
     if not wiki_hot_digest and wiki_lib is not None:
         try:
             wiki_hot_digest = await build_wiki_hot_digest_context(wiki_lib)
-        except Exception as exc:  # noqa: BLE001 - wiki hot digest degrades cleanly
+        except Exception as exc:
             logger.warning("one_text_turn.wiki_digest_failed error=%s", type(exc).__name__)
     migration_state = await read_pod_wiki_migration_state(wiki_lib)
     suppress_classic = bool(wiki_hot_digest) and is_wiki_serving_primary(migration_state)
@@ -922,7 +922,7 @@ async def _stream_one_text_turn_once(
                     session_id=session.id,
                 )
             )
-        except Exception as error:  # noqa: BLE001 - answer is already delivered
+        except Exception as error:
             logger.warning("one_text_turn.memory_write_failed error=%s", type(error).__name__)
 
     # THE MEMORY REPORT: one event, after the answer and the commit, so the pod
@@ -967,10 +967,10 @@ async def _memory_digest(memory_service: Any) -> str:
     if not callable(digest):
         return ""
     try:
-        from hushh_mcp.services.pod_config import active_pod_config  # noqa: PLC0415
+        from hushh_mcp.services.pod_config import active_pod_config
 
         return str(await digest(active_pod_config().memory_digest_max_chars) or "")
-    except Exception as error:  # noqa: BLE001 - a digest must never cost the answer
+    except Exception as error:
         logger.warning("one_text_turn.memory_digest_failed error=%s", type(error).__name__)
         return ""
 
@@ -1004,7 +1004,7 @@ async def _catch_up_memory_review(
     if memory_service is None:
         return None
     try:
-        from hushh_mcp.services.pod_config import active_pod_config  # noqa: PLC0415
+        from hushh_mcp.services.pod_config import active_pod_config
 
         config = active_pod_config()
         if not config.memory_review_catch_up:
@@ -1012,7 +1012,7 @@ async def _catch_up_memory_review(
         pending = getattr(memory_service, "unreviewed_count", None)
         if not callable(pending) or pending() <= 0:
             return None
-        from hushh_mcp.one_adk.memory_review import (  # noqa: PLC0415
+        from hushh_mcp.one_adk.memory_review import (
             MemoryReviewPolicy,
             run_memory_review,
         )
@@ -1031,7 +1031,7 @@ async def _catch_up_memory_review(
             # over: the empty policy denies retirement.
             policy=review_policy if review_policy is not None else MemoryReviewPolicy(),
         )
-    except Exception as error:  # noqa: BLE001 - a review must never cost the answer
+    except Exception as error:
         logger.warning("one_text_turn.catch_up_review_failed error=%s", type(error).__name__)
         return None
 
@@ -1044,12 +1044,12 @@ def _resolve_pod_memory_service(*, replay_projection=None):
     resolver already fails safe internally; this guards the import as well.
     """
     try:
-        from hushh_mcp.services.pod_memory_service import (  # noqa: PLC0415
+        from hushh_mcp.services.pod_memory_service import (
             resolve_pod_memory_service,
         )
 
         return resolve_pod_memory_service(replay_projection=replay_projection)
-    except Exception:  # noqa: BLE001 -- never block a turn on memory
+    except Exception:
         logger.exception("one_text.pod_memory_unavailable")
         return None
 
@@ -1144,7 +1144,7 @@ async def stream_one_text_turn(
                     location,
                 )
             return
-        except Exception as error:  # noqa: BLE001 - provider boundary
+        except Exception as error:
             status = getattr(error, "code", None)
             status_code = (
                 status if isinstance(status, int) and not isinstance(status, bool) else None

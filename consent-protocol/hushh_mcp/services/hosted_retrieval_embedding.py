@@ -137,7 +137,7 @@ class HostedEmbeddingClient:
                 ),
             )
             vectors = _normalized_vectors(response, expected_count=len(texts))
-        except Exception as exc:  # noqa: BLE001 - provider details never reach a turn
+        except Exception as exc:
             self._record(ok=False)
             raise HostedEmbeddingUnavailable("hosted embedding is unavailable") from exc
         self._record(ok=True)

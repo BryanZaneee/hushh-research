@@ -112,7 +112,7 @@ async def run_gmail_push(
             "watch_current",
         }:
             return Response(status_code=503)
-    except Exception as exc:  # noqa: BLE001 - provider retries durable pending work
+    except Exception as exc:
         logger.warning("pod_gmail_push.deferred reason=%s", type(exc).__name__)
         return Response(status_code=503)
     return Response(status_code=204)

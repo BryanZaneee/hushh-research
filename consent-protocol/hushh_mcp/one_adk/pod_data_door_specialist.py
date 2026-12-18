@@ -163,7 +163,7 @@ def _event_when(event: dict[str, Any]) -> str:
         return f"all day {start.get('date') or 'date unknown'}"
     raw = str(start.get("dateTime") or "")
     try:
-        from datetime import datetime  # noqa: PLC0415
+        from datetime import datetime
 
         when = datetime.fromisoformat(raw.replace("Z", "+00:00"))
     except ValueError:
@@ -248,7 +248,7 @@ async def serve_specialist_via_data_door(
 
     client = broker
     if client is None:
-        from hushh_mcp.services.pod_hub_client import PodHubClient  # noqa: PLC0415
+        from hushh_mcp.services.pod_hub_client import PodHubClient
 
         client = PodHubClient()
 
@@ -257,7 +257,7 @@ async def serve_specialist_via_data_door(
         projection = await asyncio.to_thread(
             client.read_specialist, door_name, scope_token, **options
         )
-    except Exception as exc:  # noqa: BLE001 - a broker refusal/outage degrades the read, not the turn
+    except Exception as exc:
         logger.info(
             "one_adk.data_door_read_unavailable agent_id=%s %s", agent_id, type(exc).__name__
         )

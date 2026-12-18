@@ -469,7 +469,7 @@ def _discover_occupied_ids_best_effort(db: Any) -> set[str] | None:
     if db is None:
         return None
     try:
-        from hushh_mcp.services.hosted_azure_migration_provisioner import (  # noqa: PLC0415
+        from hushh_mcp.services.hosted_azure_migration_provisioner import (
             _discover_occupied_app_ids,
         )
 
@@ -478,7 +478,7 @@ def _discover_occupied_ids_best_effort(db: Any) -> set[str] | None:
         if "Database credentials not set" in str(exc):
             return None
         raise
-    except Exception:  # noqa: BLE001 - DB outage falls back safely to ARM tags
+    except Exception:
         logger.warning("umbrella_cell_replenisher.occupied_query_failed", exc_info=True)
         return None
 
@@ -521,7 +521,7 @@ class UmbrellaCellReplenisher:
         self._backoff_until: dict[str, float] = {}
 
     def _default_occupied_loader(self) -> set[str] | None:
-        from db.db_client import get_db  # noqa: PLC0415
+        from db.db_client import get_db
 
         return _discover_occupied_ids_best_effort(get_db())
 
@@ -548,7 +548,7 @@ class UmbrellaCellReplenisher:
             discovered = discover_azure_umbrella_cells_sync(static_azure[0])
             if discovered:
                 self._registry.upsert_cells(discovered)
-        except Exception:  # noqa: BLE001
+        except Exception:
             logger.debug("umbrella_cell_replenisher.cell_discovery_skipped", exc_info=True)
         return self._registry.list_cells(provider=BACKEND_AZURE)
 
@@ -622,7 +622,7 @@ class UmbrellaCellReplenisher:
         for cell in azure_cells:
             try:
                 await _process_cell(cell)
-            except Exception as exc:  # noqa: BLE001 - isolate per cell with backoff
+            except Exception as exc:
                 if (
                     isinstance(exc, azure_federation.AzureFederationError)
                     and "not configured" in str(exc).lower()
@@ -665,7 +665,7 @@ class UmbrellaCellReplenisher:
                             new_cell.resource_group,
                         )
                         await _process_cell(new_cell)
-                    except Exception as exc:  # noqa: BLE001
+                    except Exception as exc:
                         self._record_backoff(planned.cell_id, now)
                         err_tag = f"{planned.cell_id}:{_sanitize_err(exc)}"
                         errors.append(err_tag)

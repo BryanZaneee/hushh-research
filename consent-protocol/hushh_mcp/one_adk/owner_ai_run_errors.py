@@ -35,7 +35,7 @@ _QUOTA_MARKERS = ("credit balance is too low",)
 
 
 def _selection_provider() -> Optional[str]:
-    from hushh_mcp.services.pod_ai_selection import current_ai_selection  # noqa: PLC0415
+    from hushh_mcp.services.pod_ai_selection import current_ai_selection
 
     selection = current_ai_selection()
     return selection.provider if selection is not None else None
@@ -45,7 +45,7 @@ def _event(code: Optional[str], provider: str) -> Optional[RunErrorEvent]:
     """The authored event for a refusal code, noted for the owner's status read."""
     if code is None:
         return None
-    from hushh_mcp.services.pod_ai_selection import note_ai_selection_failure  # noqa: PLC0415
+    from hushh_mcp.services.pod_ai_selection import note_ai_selection_failure
 
     note_ai_selection_failure(code)
     typed = f"OWNER_AI_{code}"
@@ -59,7 +59,7 @@ def owner_ai_error_for_exception(exc: BaseException) -> Optional[RunErrorEvent]:
     provider = _selection_provider()
     if provider is None:
         return None
-    from hushh_mcp.services.pod_ai_selection_check import provider_refusal  # noqa: PLC0415
+    from hushh_mcp.services.pod_ai_selection_check import provider_refusal
 
     return _event(provider_refusal(exc), provider)
 

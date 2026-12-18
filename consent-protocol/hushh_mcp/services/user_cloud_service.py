@@ -287,7 +287,7 @@ async def resolve_user_cloud(
         # (founder-hit, 2026-09-02), and provisioning refuses rather than defaulting.
         try:
             parked = await _parked_user_cloud(user_id)
-        except Exception:  # noqa: BLE001 - a failed PARKED read is not an unknown cloud
+        except Exception:
             # Deliberately not allowed to reach the handler below. That one answers
             # "unknown" and provisioning refuses, which is right when the REGISTRY
             # could not be read -- there is genuinely no answer then. Here the registry
@@ -297,7 +297,7 @@ async def resolve_user_cloud(
             logger.warning("user_cloud.parked_lookup_failed", exc_info=True)
             parked = None
         return parked if parked is not None else cloud
-    except Exception:  # noqa: BLE001 - still no raise; the answer is "unknown", not an outage
+    except Exception:
         logger.warning("user_cloud.lookup_failed", exc_info=True)
         # NOT None. None means "this person has no cloud", and the caller that builds
         # infrastructure acts on that by using the deployment default -- which for a

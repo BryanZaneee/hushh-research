@@ -143,7 +143,7 @@ def active_directory_user_ids(
                     publish_connection_account_visibility_changes(changed, connection=connection)
                 else:
                     publish_connection_account_visibility_changes(changed)
-            except Exception as exc:  # noqa: BLE001 - a lost hint cannot change provider authority
+            except Exception as exc:
                 logger.warning(
                     "directory.connection_visibility_event_failed error=%s", type(exc).__name__
                 )

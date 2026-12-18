@@ -154,7 +154,7 @@ def _html_to_text(markup: str, *, preserve_tables: bool = False) -> str:
     try:
         parser.feed(markup)
         parser.close()
-    except Exception:  # noqa: BLE001 - malformed provider HTML is just unreadable text
+    except Exception:
         return ""
     return parser.text()
 
@@ -167,7 +167,7 @@ def _html_to_text_and_links(
     try:
         parser.feed(markup)
         parser.close()
-    except Exception:  # noqa: BLE001 - malformed provider HTML is unreadable text
+    except Exception:
         return "", []
     return parser.text(), parser.links
 

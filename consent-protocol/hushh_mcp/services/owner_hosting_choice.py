@@ -33,7 +33,7 @@ async def write_cloud_setup_marker(user_id: str) -> None:
                 user_id=user_id,
                 setup_capability_ids=normalize_setup_capability_ids([*current, "cloud"]),
             )
-    except Exception:  # noqa: BLE001 - the placement is recorded; the marker can be retried
+    except Exception:
         logger.warning("one_cloud_choice.marker_write_failed", exc_info=True)
 
 

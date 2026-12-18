@@ -269,7 +269,7 @@ async def _publish_user_state_event(user_id: str, data: Dict[str, Any]) -> bool:
             serialized,
         )
         return True
-    except Exception as exc:  # noqa: BLE001 - realtime delivery is best-effort
+    except Exception as exc:
         logger.warning("user_state.notify_publish_failed type=%s error=%s", event_type, exc)
         await _push_to_consent_queue(normalized_user_id, payload)
         return False
@@ -296,12 +296,12 @@ def publish_user_state_event_threadsafe(user_id: str, data: Dict[str, Any]) -> b
             with contextlib.suppress(asyncio.CancelledError):
                 try:
                     done.result()
-                except Exception as exc:  # noqa: BLE001 - delivery is best-effort
+                except Exception as exc:
                     logger.warning("user_state.notify_task_failed error=%s", exc)
 
         future.add_done_callback(_log_failure)
         return True
-    except Exception as exc:  # noqa: BLE001 - delivery is best-effort, never fatal
+    except Exception as exc:
         logger.warning("user_state.notify_schedule_failed error=%s", exc)
         return False
 
@@ -406,7 +406,7 @@ def push_to_consent_queue_threadsafe(user_id: str, data: Dict[str, Any]) -> bool
     try:
         asyncio.run_coroutine_threadsafe(_push_to_consent_queue(user_id, data), loop)
         return True
-    except Exception as exc:  # noqa: BLE001 - delivery is best-effort, never fatal
+    except Exception as exc:
         logger.warning("consent.sse_threadsafe_enqueue_failed error=%s", exc)
         return False
 
@@ -555,7 +555,7 @@ def _user_state_notify_callback(connection, pid, channel, payload: str) -> None:
             loop.call_soon_threadsafe(_schedule)
     except json.JSONDecodeError:
         logger.warning("user_state.notify_invalid_json")
-    except Exception as exc:  # noqa: BLE001 - listener callbacks must never raise
+    except Exception as exc:
         logger.warning("user_state.notify_dispatch_failed error=%s", exc)
 
 
@@ -719,7 +719,7 @@ async def _information_requester_doorbell(
             return list(result.data or [])
 
         rows = await asyncio.to_thread(lookup)
-    except Exception as exc:  # noqa: BLE001 - never unwind the consent event
+    except Exception as exc:
         logger.warning("information_request.requester_lookup_failed error=%s", type(exc).__name__)
         return None
     row = rows[0] if rows else {}
@@ -760,7 +760,7 @@ async def _with_bundle_outcome(requester_user_id: str, payload: Dict[str, Any]) 
             requester_user_id=requester_user_id, bundle_id=str(payload["bundle_id"])
         )
         outcome = str(((bundle.get("progress") or {}).get("outcome")) or "").strip()
-    except Exception as exc:  # noqa: BLE001 - the doorbell still rings without it
+    except Exception as exc:
         logger.warning("information_request.outcome_read_failed error=%s", type(exc).__name__)
         return payload
     return {**payload, "outcome": outcome} if outcome else payload
@@ -1302,7 +1302,7 @@ async def run_consent_listener():
                     await _probe_listen_connection(conn)
             except asyncio.CancelledError:
                 raise
-            except Exception as exc:  # noqa: BLE001 - listener must self-heal
+            except Exception as exc:
                 logger.warning(
                     "Consent listener unavailable; retrying in %ss: %s",
                     JOB_DB_RECOVERY_DELAY_SECONDS,
@@ -1317,11 +1317,11 @@ async def run_consent_listener():
                         await conn.remove_listener("system_push_ready", _system_push_ready_callback)
                         await conn.execute("UNLISTEN consent_audit_new")
                         await conn.execute(f"UNLISTEN {USER_STATE_CHANNEL}")
-                    except Exception as exc:  # noqa: BLE001 - best-effort cleanup
+                    except Exception as exc:
                         logger.debug("Consent listener cleanup failed: %s", exc)
                     try:
                         await listener_transport.release_listener_connection(pool, conn)
-                    except Exception as exc:  # noqa: BLE001 - retry must survive cleanup
+                    except Exception as exc:
                         logger.debug("Consent listener release failed: %s", exc)
 
             await asyncio.sleep(JOB_DB_RECOVERY_DELAY_SECONDS)

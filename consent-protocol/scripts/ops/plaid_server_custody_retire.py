@@ -147,7 +147,7 @@ def _key_from_configured(configured: str) -> bytes | None:
         decoded = base64.urlsafe_b64decode(configured.encode("utf-8"))
         if len(decoded) in {16, 24, 32}:
             return decoded
-    except Exception:  # noqa: BLE001, S110 - mirrors the retired services exactly
+    except Exception:
         pass
     if len(configured.encode("utf-8")) in {16, 24, 32}:
         return configured.encode("utf-8")
@@ -257,17 +257,16 @@ def inventory(db: Any) -> dict[str, Any]:
             continue
         counts[table] = {
             "present": True,
-            "rows": _count(db, f"SELECT COUNT(*) AS n FROM {table}"),  # noqa: S608
+            "rows": _count(db, f"SELECT COUNT(*) AS n FROM {table}"),
             "live": _count(
                 db,
-                f"SELECT COUNT(*) AS n FROM {table} "  # noqa: S608
-                "WHERE COALESCE(status, 'active') <> 'removed'",
+                f"SELECT COUNT(*) AS n FROM {table} WHERE COALESCE(status, 'active') <> 'removed'",
             ),
         }
     for table in REGULATED_FUNDING_TABLES:
         counts[table] = {
             "present": _table_present(db, table),
-            "rows": _count(db, f"SELECT COUNT(*) AS n FROM {table}")  # noqa: S608
+            "rows": _count(db, f"SELECT COUNT(*) AS n FROM {table}")
             if _table_present(db, table)
             else 0,
         }
@@ -276,7 +275,7 @@ def inventory(db: Any) -> dict[str, Any]:
             "present": True,
             "processor_tokens": _count(
                 db,
-                f"SELECT COUNT(*) AS n FROM {PROCESSOR_TABLE} "  # noqa: S608
+                f"SELECT COUNT(*) AS n FROM {PROCESSOR_TABLE} "
                 "WHERE processor_token_ciphertext IS NOT NULL",
             ),
         }
@@ -292,7 +291,7 @@ def _item_rows(db: Any, table: str) -> list[dict[str, Any]]:
                plaid_env, COALESCE(status, 'active') AS status
         FROM {table}
         ORDER BY item_id
-        """  # noqa: S608
+        """
     )
     return list(result.data or [])
 
@@ -385,7 +384,7 @@ async def _retire_table(
         if _clean_text(row.get("status")).lower() != "removed":
             try:
                 access_token = decrypt_envelope(row, key)
-            except Exception as exc:  # noqa: BLE001 - counted per type, row kept for retry
+            except Exception as exc:
                 outcome["failed_kept"] += 1
                 outcome["local_error_types"][type(exc).__name__] += 1
                 continue
@@ -405,7 +404,7 @@ async def _retire_table(
                     outcome["failed_kept"] += 1
                     continue
                 outcome["already_gone_at_plaid"] += 1
-            except Exception as exc:  # noqa: BLE001 - counted per type, row kept for retry
+            except Exception as exc:
                 outcome["failed_kept"] += 1
                 outcome["local_error_types"][type(exc).__name__] += 1
                 continue
@@ -413,7 +412,7 @@ async def _retire_table(
             outcome["already_removed_rows_deleted"] += 1
         try:
             action = delete_row(db, item_id)
-        except Exception as exc:  # noqa: BLE001 - driver messages can carry bound ids
+        except Exception as exc:
             outcome["failed_kept"] += 1
             outcome["local_error_types"][f"delete:{type(exc).__name__}"] += 1
             continue
@@ -443,7 +442,7 @@ def _token_environment_counts(db: Any, table: str, key: bytes) -> dict[str, int]
             continue
         try:
             counts[token_environment(decrypt_envelope(row, key)) or "unrecognized"] += 1
-        except Exception:  # noqa: BLE001 - counted, never printed
+        except Exception:
             counts["undecryptable"] += 1
     return dict(counts)
 

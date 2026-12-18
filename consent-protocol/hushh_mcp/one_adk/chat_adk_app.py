@@ -190,7 +190,7 @@ def build_native_visual_chat_app(
                 held = installed_revocation_list()
                 if held is not None and held.revoked:
                     return tuple(held.revoked)
-            except Exception:  # noqa: BLE001
+            except Exception:
                 pass
             return ()
 

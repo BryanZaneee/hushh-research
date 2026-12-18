@@ -1135,7 +1135,7 @@ class PersonalAgentRegistryRepo(HostedFilesRegistryMixin):
         # segment; a narrative row describing a write that failed would be a story
         # about something that never happened. Fail-safe by contract: `append` cannot
         # raise into a provisioning path.
-        from hushh_mcp.services.pod_lifecycle_log import (  # noqa: PLC0415
+        from hushh_mcp.services.pod_lifecycle_log import (
             STAGE_BY_REGISTRY_STATUS,
             append,
         )
@@ -1957,7 +1957,7 @@ class PersonalAgentRegistryRepo(HostedFilesRegistryMixin):
             return False
         # Same funnel as upsert: the journey trace must record the terminal verdict,
         # and `append` cannot raise into this path by contract.
-        from hushh_mcp.services.pod_lifecycle_log import append  # noqa: PLC0415
+        from hushh_mcp.services.pod_lifecycle_log import append
 
         await append(
             normalized,
@@ -1978,7 +1978,7 @@ class PersonalAgentRegistryRepo(HostedFilesRegistryMixin):
         observation, not an atomic join. Retained snapshots are expanded by the
         classifier; this read grants no deletion authority.
         """
-        from hushh_mcp.services.pod_fleet_claims import FLEET_CLAIMS_SQL  # noqa: PLC0415
+        from hushh_mcp.services.pod_fleet_claims import FLEET_CLAIMS_SQL
 
         response = await asyncio.to_thread(self._db().execute_raw, FLEET_CLAIMS_SQL, {})
         if not isinstance(response.data, list):

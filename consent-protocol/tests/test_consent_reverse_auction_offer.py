@@ -94,9 +94,7 @@ class _CapturingClient:
     async def __aexit__(self, *exc):
         return False
 
-    async def post(  # noqa: A002
-        self, url, params=None, headers=None, json=None, timeout=None
-    ):
+    async def post(self, url, params=None, headers=None, json=None, timeout=None):
         _CapturingClient.captured = {"url": url, "headers": headers, "json": json}
         # Echo a pending reply that includes the offer the API would surface.
         offer = (json or {}).get("offer")

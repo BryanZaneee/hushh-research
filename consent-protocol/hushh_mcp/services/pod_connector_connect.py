@@ -116,7 +116,7 @@ async def _mark_grant_lost(
     """After revocation, verify exact siblings; a fresh grant may already exist."""
     try:
         held, _floors = await store.read_connector_credentials(log, hushh_id=hushh_id)
-    except Exception as exc:  # noqa: BLE001 - a revocation already happened; never mask it
+    except Exception as exc:
         logger.warning("pod_connector_connect.sibling_read_failed reason=%s", type(exc).__name__)
         return
     siblings = _live_on_grant(held, client_id, subject, excluding=excluding)
@@ -129,7 +129,7 @@ async def _mark_grant_lost(
         except ConnectorTokenError as exc:
             if exc.code != NEEDS_REAUTH:
                 logger.warning("pod_connector_connect.sibling_validation_unavailable")
-        except Exception as exc:  # noqa: BLE001 - its next refresh flips it anyway
+        except Exception as exc:
             logger.warning(
                 "pod_connector_connect.sibling_mark_failed reason=%s", type(exc).__name__
             )
@@ -156,7 +156,7 @@ async def _revoke_unless_shared(
     excluded = tuple(excluding)
     try:
         held, _floors = await store.read_connector_credentials(log, hushh_id=hushh_id)
-    except Exception as exc:  # noqa: BLE001 - unknown siblings: do not revoke on a guess
+    except Exception as exc:
         logger.warning("pod_connector_connect.grant_check_failed reason=%s", type(exc).__name__)
         return False
     if _live_on_grant(held, client_id, subject, excluding=excluded):
@@ -411,7 +411,7 @@ async def revoke_fenced(
         if not hushh_id or owner_id != hushh_id:
             raise ValueError("connector owner mismatch")
         await log.fold_fenced(owner_id=owner_id, attempt_id=attempt_id, visit_reverse=collect)
-    except Exception as exc:  # noqa: BLE001 - erasure receipts never expose sealed history
+    except Exception as exc:
         logger.warning(
             "pod_connector_connect.erasure_inventory_unavailable reason=%s", type(exc).__name__
         )

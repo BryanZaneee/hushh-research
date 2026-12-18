@@ -44,6 +44,6 @@ def revoke_firebase_refresh_tokens_for_uid(uid: str) -> bool:
 
         firebase_admin_auth.revoke_refresh_tokens(clean_uid, app=firebase_app)
         return True
-    except Exception as exc:  # noqa: BLE001 - best-effort revocation alongside DB token invalidation
+    except Exception as exc:
         logger.warning("session.logout.firebase_revoke_skipped error=%s", type(exc).__name__)
         return False

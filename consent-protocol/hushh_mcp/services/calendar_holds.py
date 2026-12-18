@@ -586,7 +586,7 @@ async def drain_due_holds(
             await CalendarHoldService(calendar=calendar, db=db, clock=clock).reconcile(
                 user_id=row["user_id"]
             )
-        except Exception:  # noqa: BLE001 - isolate owners; the row stays for the next run
+        except Exception:
             counts["failed"] += 1
             logger.warning("calendar.holds.drain_owner_failed")
     return counts

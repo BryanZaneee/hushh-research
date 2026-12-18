@@ -64,7 +64,7 @@ def ingress_for_provision(deployment_target: Any, observed: Optional[dict]) -> O
 
 def widening_lane() -> bool:
     """Existing hub-only agents are widened on the dev lane only, until dev proves it."""
-    from hushh_mcp.services.gcp_backend import _deploy_env_label  # noqa: PLC0415
+    from hushh_mcp.services.gcp_backend import _deploy_env_label
 
     return _deploy_env_label() == "dev"
 

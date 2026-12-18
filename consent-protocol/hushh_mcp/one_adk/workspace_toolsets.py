@@ -91,18 +91,18 @@ async def _pod_provider_connected(provider: WorkspaceDomain, state: Any) -> bool
 
     try:
         states = credentials.connector_states()
-    except Exception:  # noqa: BLE001 - fail closed when credential log is unreadable
+    except Exception:
         return False
     if states is None:
         try:
             loaded = await credentials.ensure_loaded()
-        except Exception:  # noqa: BLE001
+        except Exception:
             loaded = False
         if not loaded:
             return False
         try:
             states = credentials.connector_states()
-        except Exception:  # noqa: BLE001
+        except Exception:
             return False
         if states is None:
             return False
@@ -114,7 +114,7 @@ async def _pod_provider_connected(provider: WorkspaceDomain, state: Any) -> bool
             for cred in credentials.connector_account_credentials(provider)
         ):
             return True
-    except Exception:  # noqa: BLE001
+    except Exception:
         return False
 
     if not hosted_ace_runtime() or owner_cloud_agent() or not _is_verified_live_pod_turn(state):
@@ -126,7 +126,7 @@ async def _pod_provider_connected(provider: WorkspaceDomain, state: Any) -> bool
         return False
     try:
         bridged = await asyncio.to_thread(credentials.active_connector_credential, provider)
-    except Exception:  # noqa: BLE001 - fail closed to avoid leaking unreachable schemas
+    except Exception:
         return False
     return bool(bridged is not None and bridged.status == credentials.STATUS_CONNECTED)
 

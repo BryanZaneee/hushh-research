@@ -490,7 +490,7 @@ class ConsentSafeEventSummarizer(BaseEventsSummarizer):
                             summary_text = scrub_sensitive_text("\n".join(texts))
                             summary_usage_metadata = getattr(llm_response, "usage_metadata", None)
                             break
-            except Exception as exc:  # noqa: BLE001 - fall back deterministically
+            except Exception as exc:
                 logger.warning(
                     "one.compaction.llm_fallback error=%s",
                     type(exc).__name__,

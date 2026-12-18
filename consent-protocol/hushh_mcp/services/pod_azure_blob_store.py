@@ -70,7 +70,7 @@ class AzureBlobLocation:
 
 def parse_blob_container_url(url: str) -> AzureBlobLocation:
     """``https://<account>.blob.core.windows.net/<container>[/<prefix>]``, validated."""
-    from hushh_mcp.services.pod_emulator_endpoints import (  # noqa: PLC0415
+    from hushh_mcp.services.pod_emulator_endpoints import (
         PodEmulatorEndpointError,
         resolve_azure_emulator_origin,
     )
@@ -216,7 +216,7 @@ class AzureBlobObjectStore:
                     allow_redirects=False,
                     **kwargs,
                 )
-            except Exception:  # noqa: BLE001 - transport errors can echo URLs and headers
+            except Exception:
                 raise PodBlobStorageError("pod storage unreachable") from None
 
         response = attempt()

@@ -37,7 +37,7 @@ class OwnerFeedUnavailable(RuntimeError):
 
 def owner_feed_enabled() -> bool:
     """True when this agent can verify owner feeds (the hub gave it the public key)."""
-    from hushh_mcp.consent.token_signing import OWNER_FEED, known_kids  # noqa: PLC0415
+    from hushh_mcp.consent.token_signing import OWNER_FEED, known_kids
 
     try:
         return bool(known_kids(OWNER_FEED))
@@ -77,7 +77,7 @@ class PodOwnerFeedClient:
     def _fetch(self, kind: str, params: dict[str, Any], command: Optional[dict]) -> Any:
         hub = self._hub
         if hub is None:
-            from hushh_mcp.services.pod_hub_client import PodHubClient  # noqa: PLC0415
+            from hushh_mcp.services.pod_hub_client import PodHubClient
 
             hub = PodHubClient(timeout_seconds=_TIMEOUT_SECONDS)
         if command is not None:
@@ -85,11 +85,11 @@ class PodOwnerFeedClient:
         return hub.get(f"{_FEED_PATH}/{kind}", params=params or None)
 
     def _open(self, envelope: Any, kind: str, owner_id: str) -> dict:
-        from hushh_mcp.services.pod_owner_feed_envelope import open_feed  # noqa: PLC0415
+        from hushh_mcp.services.pod_owner_feed_envelope import open_feed
 
         keypair = self._keypair
         if keypair is None:
-            from hushh_mcp.services.pod_self_registration import pod_keypair  # noqa: PLC0415
+            from hushh_mcp.services.pod_self_registration import pod_keypair
 
             keypair = pod_keypair()
         feed = open_feed(
@@ -170,7 +170,7 @@ class PodOwnerFeedClient:
                 )
             except OwnerFeedUnavailable:
                 raise
-            except Exception as exc:  # noqa: BLE001 - every failure is one typed state
+            except Exception as exc:
                 raise OwnerFeedUnavailable(
                     f"owner feed unavailable: {type(exc).__name__}"
                 ) from None

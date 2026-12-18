@@ -1099,7 +1099,7 @@ def _durable_state_env(hushh_id: str, bucket: str) -> list[dict[str, str]]:
     identity token, so the pod needs object access on the bucket and no credential
     of its own.
     """
-    from hushh_mcp.services.pod_key_custody import (  # noqa: PLC0415
+    from hushh_mcp.services.pod_key_custody import (
         custody_configured,
         pod_log_key_b64,
         pod_memory_key_b64,
@@ -1209,10 +1209,10 @@ def _resolve_pod_project() -> tuple[Optional[str], str]:
         return explicit, "HUSSH_POD_PROJECT"
 
     try:
-        from hushh_mcp.services.gcp_run_client import resolve_admin_project  # noqa: PLC0415
+        from hushh_mcp.services.gcp_run_client import resolve_admin_project
 
         credentialed = resolve_admin_project()
-    except Exception:  # noqa: BLE001 - resolution must never break construction
+    except Exception:
         credentialed = None
     if credentialed:
         return credentialed, "credentials"
@@ -1264,7 +1264,7 @@ def _hub_caller_email(invoker_member: str) -> str:
     prefixed for IAM, bare for a token's email claim), and a second copy of that
     fix is a second thing that can drift.
     """
-    from hushh_mcp.services.user_gcp_backend import _bare_service_account  # noqa: PLC0415
+    from hushh_mcp.services.user_gcp_backend import _bare_service_account
 
     return str(_bare_service_account(invoker_member))
 

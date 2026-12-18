@@ -92,7 +92,7 @@ class EmptyReplyRetryPlugin(BasePlugin):
                 if not response.partial:
                     final = response
             return final
-        except Exception as exc:  # noqa: BLE001 - the first empty answer stands
+        except Exception as exc:
             logger.warning("one.empty_reply_retry outcome=failed err=%s", type(exc).__name__)
             return None
 

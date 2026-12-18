@@ -86,7 +86,7 @@ async def _owner_setup_step(store: DriveShareNotificationStore, job: dict[str, A
         step = await store.owner_setup_step(
             request_id=str(job["request_id"]), user_id=str(job["user_id"])
         )
-    except Exception as error:  # noqa: BLE001 - never hold a push for its tap target.
+    except Exception as error:
         logger.warning("drive_notify.setup_unavailable %s", type(error).__name__)
         return None
     return step if isinstance(step, str) and step in DOCUMENT_REQUEST_SETUP_STEPS else None
@@ -218,7 +218,7 @@ class DriveShareNotificationWorker:
                     # Drive-sharing payload.
                     include_user_id=False,
                 )
-        except Exception:  # noqa: BLE001 - no provider detail belongs in logs or state.
+        except Exception:
             return cast(str, await store.retry(job))
         # The generic FCM adapter is deliberately best-effort and reports zero
         # when Firebase is unavailable, the owner has no device token, or all
@@ -265,7 +265,7 @@ class DriveShareNotificationWorker:
                         attempted += 1
                         try:
                             outcome = await self._dispatch(job)
-                        except Exception:  # noqa: BLE001 - durable retry state is authoritative.
+                        except Exception:
                             outcome = "unavailable"
                         counts[
                             outcome

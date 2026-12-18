@@ -72,7 +72,7 @@ class EmailDeliveryQueueService:
             try:
                 self._active_job = job
                 result = await asyncio.to_thread(job.send_callable)
-            except Exception as exc:  # noqa: BLE001
+            except Exception as exc:
                 logger.error(
                     "email_delivery.job_failed job_id=%s kind=%s error_class=%s",
                     job.job_id,
@@ -82,7 +82,7 @@ class EmailDeliveryQueueService:
                 if job.on_failure is not None:
                     try:
                         await job.on_failure(exc)
-                    except Exception:  # noqa: BLE001
+                    except Exception:
                         logger.exception(
                             "email_delivery.failure_callback_failed job_id=%s kind=%s",
                             job.job_id,
@@ -92,7 +92,7 @@ class EmailDeliveryQueueService:
                 if job.on_success is not None:
                     try:
                         await job.on_success(result)
-                    except Exception:  # noqa: BLE001
+                    except Exception:
                         logger.exception(
                             "email_delivery.success_callback_failed job_id=%s kind=%s",
                             job.job_id,

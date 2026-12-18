@@ -320,7 +320,7 @@ def _compact_old_function_response_part(part: Any) -> Any:
         return part.model_copy(
             update={"function_response": fn_resp.model_copy(update={"response": compact_payload})}
         )
-    except Exception:  # noqa: BLE001
+    except Exception:
         return part
 
 

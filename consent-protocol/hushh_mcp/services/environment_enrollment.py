@@ -35,5 +35,5 @@ async def stamp_environment_enrollment(user_id: str) -> None:
         return
     try:
         await asyncio.to_thread(_stamp_sync, user_id)
-    except Exception as exc:  # noqa: BLE001 - visibility stamp, never an unlock gate
+    except Exception as exc:
         logger.warning("environment_enrollment.stamp_failed err=%s", type(exc).__name__)

@@ -232,14 +232,14 @@ async def broker_specialist_read(
 
     check = validator
     if check is None:
-        from hushh_mcp.consent.token import validate_token_with_db  # noqa: PLC0415
+        from hushh_mcp.consent.token import validate_token_with_db
 
         check = validate_token_with_db
 
     scope_token = payload.scope_token
     try:
         valid, reason, parsed = await _run(check, scope_token, required_scope)
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         # The DB is the authority on revocation. Unreachable -> "I do not know",
         # surfaced as 503, never a read on an unverifiable scope.
         logger.warning("pod_specialist.authority_unavailable %s", type(exc).__name__)
@@ -301,7 +301,7 @@ async def broker_specialist_read(
 
     run_read = reader
     if run_read is None:
-        from hushh_mcp.services.pod_data_door import run_pod_data_door_read  # noqa: PLC0415
+        from hushh_mcp.services.pod_data_door import run_pod_data_door_read
 
         run_read = run_pod_data_door_read
 
@@ -334,7 +334,7 @@ async def broker_specialist_read(
             projection = await projection
     except KeyError as exc:
         raise HTTPException(status_code=404, detail="no such specialist read") from exc
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         logger.warning("pod_specialist.read_failed name=%s %s", name, type(exc).__name__)
         raise HTTPException(status_code=502, detail="specialist read failed") from exc
 
@@ -362,7 +362,7 @@ async def broker_specialist_read(
 
 async def _run(check: Any, token: str, scope: str):
     """Call the validator whether it is sync or async, without guessing a wrapper."""
-    import inspect  # noqa: PLC0415
+    import inspect
 
     result = check(token, expected_scope=scope)
     if inspect.isawaitable(result):

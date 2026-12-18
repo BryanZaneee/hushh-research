@@ -96,7 +96,7 @@ class PodGmailDoorbell:
     def _log(self) -> Any:
         if self._log_resolver is not None:
             return self._log_resolver()
-        from hushh_mcp.services.pod_memory_service import _resolve_log  # noqa: PLC0415
+        from hushh_mcp.services.pod_memory_service import _resolve_log
 
         return _resolve_log()
 
@@ -438,7 +438,7 @@ class PodGmailDoorbell:
                 outcome = await self._renew_one_if_due(account_id=slot)
                 if outcome.get("status") == "watching":
                     any_watching = True
-            except Exception as exc:  # noqa: BLE001 - continue renewing other connected accounts
+            except Exception as exc:
                 if first_error is None:
                     first_error = exc
         if first_error is not None:
@@ -475,7 +475,7 @@ class PodGmailDoorbell:
         for slot in slots:
             try:
                 await self.renew_watch(account_id=slot)
-            except Exception as exc:  # noqa: BLE001 - continue renewing other connected accounts
+            except Exception as exc:
                 if first_error is None:
                     first_error = exc
         if first_error is not None:
@@ -495,7 +495,7 @@ class PodGmailDoorbell:
                 outcome = await self.catch_up(account_id=slot)
                 total_new += int(outcome.get("new") or 0)
                 statuses.append(str(outcome.get("status") or ""))
-            except Exception as exc:  # noqa: BLE001 - continue catching up other connected accounts
+            except Exception as exc:
                 if first_error is None:
                     first_error = exc
         if first_error is not None:
@@ -526,11 +526,11 @@ def start_mail_poller() -> Optional["asyncio.Task[None]"]:
 
 async def arm_watch_after_connect(*, account_id: str | None = None) -> None:
     """Call after a Gmail login is recorded: arm watches now rather than at 04:00 UTC."""
-    from hushh_mcp.services.compute_backend import (  # noqa: PLC0415
+    from hushh_mcp.services.compute_backend import (
         BACKEND_USER_AZURE,
         BACKEND_USER_GCP,
     )
-    from hushh_mcp.services.pod_owner_cloud import (  # noqa: PLC0415
+    from hushh_mcp.services.pod_owner_cloud import (
         hosted_ace_runtime,
         owner_cloud_provider,
     )
@@ -546,13 +546,13 @@ async def arm_watch_after_connect(*, account_id: str | None = None) -> None:
             await bell.renew_watch(account_id=account_id)
         else:
             await bell.renew_all_watches()
-    except Exception as exc:  # noqa: BLE001 - the daily renewal retries
+    except Exception as exc:
         logger.warning("pod_gmail_doorbell.arm_failed reason=%s", type(exc).__name__)
 
 
 def decode_push(body: Any) -> Optional[Any]:
     """A Pub/Sub push body's message: ``RENEW_WATCH``, a notification dict, or None."""
-    import base64  # noqa: PLC0415
+    import base64
 
     message = body.get("message") if isinstance(body, dict) else None
     data = message.get("data") if isinstance(message, dict) else None

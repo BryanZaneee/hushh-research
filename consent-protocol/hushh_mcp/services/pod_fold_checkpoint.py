@@ -134,7 +134,7 @@ async def save(
         return None  # The log remains the recovery source at capacity.
     try:
         written = await log._store.put_if_generation(key, blob, generation)
-    except Exception:  # noqa: BLE001 - an optimization write never fails the read
+    except Exception:
         logger.warning("pod.fold_checkpoint_write_unconfirmed")
         written = None
     await log.require_open()

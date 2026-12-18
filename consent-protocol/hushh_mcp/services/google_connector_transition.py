@@ -59,7 +59,7 @@ class TransitionMutation(BaseModel):
 
 
 async def _revoke(records: list[LegacyCredential], post: Any = None) -> bool:
-    from hushh_mcp.services import pod_google_oauth as oauth  # noqa: PLC0415
+    from hushh_mcp.services import pod_google_oauth as oauth
 
     try:
         tokens = [_legacy_token(record) for record in records if has_credential(record.row)]
@@ -69,16 +69,16 @@ async def _revoke(records: list[LegacyCredential], post: Any = None) -> bool:
             return all(
                 await asyncio.gather(*(oauth.revoke(token, post=post) for token in set(tokens)))
             )
-    except Exception:  # noqa: BLE001 - provider diagnostics never carry to the owner
+    except Exception:
         return False
 
 
 def _legacy_token(record: LegacyCredential) -> str:
     from hushh_mcp.services.gmail_receipts_service import (
-        get_gmail_receipts_service,  # noqa: PLC0415
+        get_gmail_receipts_service,
     )
     from hushh_mcp.services.google_connection_service import (
-        get_google_connection_service,  # noqa: PLC0415
+        get_google_connection_service,
     )
 
     row = record.row
@@ -153,13 +153,13 @@ class GoogleConnectorTransitionService:
     @property
     def db(self) -> Any:
         if self._db is None:
-            from db.db_client import get_db  # noqa: PLC0415
+            from db.db_client import get_db
 
             self._db = get_db()
         return self._db
 
     def _begin(self, owner: str, profile: str, confirmed: bool) -> tuple[dict, list, dict]:
-        from hushh_mcp.services.pod_google_oauth import (  # noqa: PLC0415
+        from hushh_mcp.services.pod_google_oauth import (
             GoogleOAuthError,
             native_client_id,
             validate_native_client,
@@ -290,10 +290,10 @@ class GoogleConnectorTransitionService:
 def _validate_mutation(
     principal: VerifiedPod, body: TransitionMutation, row: dict, state: dict, now: int
 ) -> None:
-    from hushh_mcp.services.pod_connector_credential_seal import (  # noqa: PLC0415
+    from hushh_mcp.services.pod_connector_credential_seal import (
         HOSTED_WEB_GOOGLE_CONNECTORS,
     )
-    from hushh_mcp.services.pod_placement_fence import row_epoch  # noqa: PLC0415
+    from hushh_mcp.services.pod_placement_fence import row_epoch
 
     if (
         (body.clientProfile == "hussh_uat_mail_web" and body.connectorId != "gmail")
@@ -398,7 +398,7 @@ async def pod_transition(
     client: Any = None,
 ) -> dict:
     """Only metadata uses the signed control plane; no OAuth code or token goes there."""
-    from hushh_mcp.services.pod_hub_client import (  # noqa: PLC0415
+    from hushh_mcp.services.pod_hub_client import (
         PodHubClient,
         _resolve_request_signing_epoch,
     )
@@ -445,14 +445,14 @@ async def pod_transition(
             ):
                 raise ValueError
         return payload
-    except Exception:  # noqa: BLE001 - receipt or transport diagnostics reveal nothing
+    except Exception:
         raise TransitionRefused("GOOGLE_TRANSITION_UNAVAILABLE", 503) from None
 
 
 async def invalidate_pod_grants(log: Any, *, hushh_id: str, admission: dict) -> None:
     """Verify affected grants against Google; only invalid_grant retires an exact generation."""
-    from hushh_mcp.services import pod_connector_credentials as credentials  # noqa: PLC0415
-    from hushh_mcp.services.pod_connector_tokens import (  # noqa: PLC0415
+    from hushh_mcp.services import pod_connector_credentials as credentials
+    from hushh_mcp.services.pod_connector_tokens import (
         NEEDS_REAUTH,
         ConnectorTokenError,
         google_token_source,

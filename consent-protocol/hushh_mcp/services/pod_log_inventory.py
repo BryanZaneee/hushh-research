@@ -49,7 +49,7 @@ def read_erasure_fence(
                 raise ValueError("predecessor")
             read_head(canonical(prior))
         return fence
-    except Exception:  # noqa: BLE001 - encrypted lifecycle metadata stays private
+    except Exception:
         raise PodLogTampered("the log erasure fence did not verify") from None
 
 

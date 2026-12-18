@@ -178,12 +178,12 @@ def _generate_access_token(
     liveness probe classifies. Factored out so those two readings cannot drift.
     """
     if session is None:
-        import requests as session  # noqa: PLC0415
+        import requests as session
 
     if source_token is None:
-        from google.auth.transport.requests import Request  # noqa: PLC0415
+        from google.auth.transport.requests import Request
 
-        from hushh_mcp.services.gcp_run_client import load_operator_credentials  # noqa: PLC0415
+        from hushh_mcp.services.gcp_run_client import load_operator_credentials
 
         creds = load_operator_credentials()
         if guard is not None:
@@ -285,7 +285,7 @@ def probe_project_liveness(
     except BootstrapError:
         # hushh has no caller credential -> our fault, not the user's project being gone.
         return LivenessVerdict("unknown", 0, "hushh-side: no caller credential")
-    except Exception:  # noqa: BLE001 - the impersonation endpoint was unreachable
+    except Exception:
         return LivenessVerdict("unknown", 0, "impersonation endpoint unreachable")
     if status == 200:
         return LivenessVerdict("live", 200)
@@ -325,7 +325,7 @@ class UserGcpBootstrap:
         self._bootstrap_sa = bootstrap_sa
         self._oauth_credentials = oauth_credentials
         if session is None:
-            import requests as session  # noqa: PLC0415
+            import requests as session
         self._session = session
         # Injected so a test can prove the wait happens without spending the wait.
         self._sleep = sleep or time.sleep
@@ -1274,7 +1274,7 @@ class UserGcpBootstrap:
                 return
             try:
                 on_step(step, ok)
-            except Exception:  # noqa: BLE001 - narrative must not break the applier
+            except Exception:
                 logger.warning("byoc_bootstrap.on_step_failed step=%s", step)
 
         calls = self.plan_calls(plan)
@@ -1667,7 +1667,7 @@ class UserGcpBootstrap:
                     timeout=request_timeout,
                     allow_redirects=False,
                 )
-            except Exception:  # noqa: BLE001 -- provider diagnostics may contain credentials
+            except Exception:
                 return {"ok": False, "detail": "operation status unavailable"}
             if getattr(poll, "status_code", 0) != 200:
                 return {"ok": False, "detail": "operation status unavailable"}
@@ -1700,7 +1700,7 @@ class UserGcpBootstrap:
         pod had already written. Existing versions are therefore checked first, and a
         secret that already has one is a no-op rather than a fresh write.
         """
-        import secrets  # noqa: PLC0415
+        import secrets
 
         listing = self._session.request(
             "GET",
@@ -2004,7 +2004,7 @@ def _json_or_empty(response: Any) -> dict[str, Any]:
     """A body we could not parse is not a completed operation. Treat it as empty."""
     try:
         parsed = response.json()
-    except Exception:  # noqa: BLE001 -- any parse failure means "no usable body"
+    except Exception:
         return {}
     return parsed if isinstance(parsed, dict) else {}
 

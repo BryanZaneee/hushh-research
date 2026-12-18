@@ -718,7 +718,7 @@ async def _retry_transient_gemini(
             last_error = error
             if attempt >= max_attempts or not _is_retryable_gemini_error(error):
                 raise
-        except Exception as error:  # noqa: BLE001 - bounded to provider errors below
+        except Exception as error:
             last_error = error
             if (
                 attempt >= max_attempts

@@ -156,7 +156,7 @@ def _recorded_key(row: Optional[dict]) -> tuple[str, str]:
 async def _read_row(registry: Any, hushh_id: str) -> Optional[dict]:
     try:
         row = await registry.get_by_hushh_id(hushh_id)
-    except Exception as exc:  # noqa: BLE001 - an unreadable registry is not a pod
+    except Exception as exc:
         logger.warning("pod_request_auth.registry_read_failed %s", type(exc).__name__)
         return None
     return row if isinstance(row, dict) else None
@@ -180,7 +180,7 @@ async def _pull_then_reread(
         claimed = await store.claim_key_pull(
             hushh_id=hushh_id, interval_ms=PULL_INTERVAL_MS, now_ms=now_ms
         )
-    except Exception as exc:  # noqa: BLE001 - no stamp, no pull
+    except Exception as exc:
         logger.info("pod_request_auth.pull_claim_failed %s", type(exc).__name__)
         return None
     if not claimed:
@@ -190,7 +190,7 @@ async def _pull_then_reread(
         return None
     try:
         await refresh(row)
-    except Exception as exc:  # noqa: BLE001 - the collector is best-effort by design
+    except Exception as exc:
         logger.info("pod_request_auth.pull_failed %s", type(exc).__name__)
         return None
     return await _read_row(registry, hushh_id)
@@ -205,7 +205,7 @@ async def _consume_nonce(store: Any, signed: SignedRequestHeaders) -> bool:
                 expires_at_ms=signed.ts_ms + NONCE_RETENTION_MS,
             )
         )
-    except Exception as exc:  # noqa: BLE001 - unable to prove single use: refuse
+    except Exception as exc:
         logger.warning("pod_request_auth.nonce_unavailable %s", type(exc).__name__)
         return False
 
@@ -215,7 +215,7 @@ async def _latch(store: Any, row: dict, kid: str) -> None:
         return
     try:
         await store.latch_signed(hushh_id=str(row.get("hushh_id") or ""), kid=kid)
-    except Exception as exc:  # noqa: BLE001 - the next signed request latches it
+    except Exception as exc:
         logger.warning("pod_request_auth.latch_failed %s", type(exc).__name__)
 
 

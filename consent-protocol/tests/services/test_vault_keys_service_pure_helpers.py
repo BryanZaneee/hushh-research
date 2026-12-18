@@ -137,7 +137,7 @@ class TestCleanBase64ish:
         assert _b64("abc def\tghi\njkl") == "abcdefghijkl"
 
     def test_normal_base64_string_unchanged(self):
-        token = "dGVzdF90b2tlbl92YWx1ZQ=="  # noqa: S105
+        token = "dGVzdF90b2tlbl92YWx1ZQ=="
         assert _b64(token) == token
 
     def test_none_returns_empty_string_by_default(self):

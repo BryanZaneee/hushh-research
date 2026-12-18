@@ -95,13 +95,13 @@ class PodConversationCloseRequest(BaseModel):
 
 def _memory_service() -> Any:
     """The pod's memory service, or None when this pod holds no memory."""
-    from hushh_mcp.one_adk.text_runtime import _resolve_pod_memory_service  # noqa: PLC0415
+    from hushh_mcp.one_adk.text_runtime import _resolve_pod_memory_service
 
     return _resolve_pod_memory_service()
 
 
 def _pod_own_id() -> str:
-    import os  # noqa: PLC0415
+    import os
 
     return (os.environ.get("HUSSH_ID") or "").strip()
 
@@ -132,8 +132,8 @@ def review_policy_for_session(session: Optional[dict]) -> "MemoryReviewPolicy":
     place in the memory lane that reads ``scopes`` for this question; the reviewer
     and the model runtime receive the finding and never re-derive it.
     """
-    from hushh_mcp.one_adk.memory_review import MemoryReviewPolicy  # noqa: PLC0415
-    from hushh_mcp.services.pod_session_authority import SCOPE_POD_REVOKE  # noqa: PLC0415
+    from hushh_mcp.one_adk.memory_review import MemoryReviewPolicy
+    from hushh_mcp.services.pod_session_authority import SCOPE_POD_REVOKE
 
     if session is None:
         return MemoryReviewPolicy(may_retire=True, authority="hub_consent")
@@ -157,7 +157,7 @@ def _require_local_session(consent_token: str, session: Optional[dict], *, scope
     token and the local verifier but omits ``session`` would otherwise reach the
     core with no role or scope question asked at all.
     """
-    from hushh_mcp.services.pod_session_authority import (  # noqa: PLC0415
+    from hushh_mcp.services.pod_session_authority import (
         LOCAL_TOKEN_PREFIX,
         ROLE_APP,
     )
@@ -208,8 +208,8 @@ def _owner_door(
     if str(consent_token or "").strip():
         return {"consent_token": consent_token or ""}
 
-    from api.routes.one.pod_session import bearer, verified_session  # noqa: PLC0415
-    from hushh_mcp.services.pod_session_authority import ROLE_APP  # noqa: PLC0415
+    from api.routes.one.pod_session import bearer, verified_session
+    from hushh_mcp.services.pod_session_authority import ROLE_APP
 
     if not bearer(authorization):
         return {"consent_token": ""}
@@ -277,7 +277,7 @@ async def run_conversation_close(
     """
     claims = await _admit_owner(consent_token, verifier=verifier, session=session)
 
-    from hushh_mcp.services.pod_config import active_pod_config  # noqa: PLC0415
+    from hushh_mcp.services.pod_config import active_pod_config
 
     config = active_pod_config()
     conversation = str(conversation_id or "").strip()[:128]
@@ -304,7 +304,7 @@ async def run_conversation_close(
         else _turn._resolve_model()
     )
     payload, (provider, model, runtime_mode) = _turn._resolve_owner_target(payload, provider, model)
-    from hushh_mcp.one_adk.text_runtime import _runtime_model  # noqa: PLC0415
+    from hushh_mcp.one_adk.text_runtime import _runtime_model
 
     build: Any = model_builder or _runtime_model
     try:
@@ -323,7 +323,7 @@ async def run_conversation_close(
 
     review = review_fn
     if review is None:
-        from hushh_mcp.one_adk.memory_review import run_memory_review  # noqa: PLC0415
+        from hushh_mcp.one_adk.memory_review import run_memory_review
 
         review = run_memory_review
     try:
@@ -338,7 +338,7 @@ async def run_conversation_close(
             session_owner_id=_pod_own_id() or str(claims.get("user_id") or ""),
             policy=review_policy_for_session(session),
         )
-    except Exception as exc:  # noqa: BLE001 - a close never surfaces as a 500
+    except Exception as exc:
         logger.warning("pod_memory.close_failed reason=%s", type(exc).__name__)
         refusal = _turn.owner_ai_refusal(exc, provider)  # typed, as on the turn itself
         raise HTTPException(
@@ -480,11 +480,11 @@ async def run_memory_revoke(
     session: Optional[dict] = None,
 ) -> dict:
     """Tombstone the named facts. Ids only in and out; never content."""
-    from hushh_mcp.services.pod_memory_service import (  # noqa: PLC0415
+    from hushh_mcp.services.pod_memory_service import (
         MEMORY_REVOKE_REASON_CODES,
         PodMemoryError,
     )
-    from hushh_mcp.services.pod_session_authority import SCOPE_POD_REVOKE  # noqa: PLC0415
+    from hushh_mcp.services.pod_session_authority import SCOPE_POD_REVOKE
 
     await _admit_owner(consent_token, verifier=verifier, session=session, scope=SCOPE_POD_REVOKE)
     service = _require_memory(memory_service)
@@ -544,7 +544,7 @@ async def run_memory_provider_consent(
 
     ``provider_verifier`` is the injection seam for this second question alone.
     """
-    from hushh_mcp.constants import ConsentScope  # noqa: PLC0415
+    from hushh_mcp.constants import ConsentScope
 
     await _admit_owner(consent_token, verifier=verifier, session=session)
     service = _require_memory(memory_service)
@@ -557,7 +557,7 @@ async def run_memory_provider_consent(
             # The hub door's single verifier answers both questions, unchanged.
             check = verifier
         if check is None:
-            from hushh_mcp.services.pod_consent_client import verify_consent  # noqa: PLC0415
+            from hushh_mcp.services.pod_consent_client import verify_consent
 
             check = verify_consent
         verdict = await check(token, expected_scope=ConsentScope.CAP_MEMORY_PROVIDER_PROCESS.value)
@@ -597,7 +597,7 @@ async def pod_memory_revoke_route(
     x_consent_token: Optional[str] = Header(default=None, alias="X-Consent-Token"),
     authorization: Optional[str] = Header(default=None),
 ) -> dict:
-    from hushh_mcp.services.pod_session_authority import SCOPE_POD_REVOKE  # noqa: PLC0415
+    from hushh_mcp.services.pod_session_authority import SCOPE_POD_REVOKE
 
     return await run_memory_revoke(
         payload=payload, **_owner_door(x_consent_token, authorization, scope=SCOPE_POD_REVOKE)

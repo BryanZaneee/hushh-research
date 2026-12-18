@@ -173,7 +173,7 @@ async def purge_pooled_ace_storage_prefixes_best_effort(hushh_ids: list[str]) ->
                 if await store.delete(f"{base}{rel}"):
                     deleted += 1
         return deleted
-    except Exception:  # noqa: BLE001 - post-commit object purge is best-effort; tombstone already blocks reads
+    except Exception:
         return 0
 
 

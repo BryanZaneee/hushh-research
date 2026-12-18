@@ -42,9 +42,9 @@ async def pod_tick(
     refuses everything, so a pod deployed without the wake wiring simply
     declines ticks rather than doing unauthenticated work.
     """
-    from fastapi import HTTPException  # noqa: PLC0415
+    from fastapi import HTTPException
 
-    from hushh_mcp.services.scheduler_identity import (  # noqa: PLC0415
+    from hushh_mcp.services.scheduler_identity import (
         SchedulerIdentityError,
         verify_scheduler_request,
     )
@@ -80,7 +80,7 @@ async def pod_tick(
             parsed = await request.json()
             if isinstance(parsed, dict):
                 wake_payload = parsed
-        except Exception:  # noqa: BLE001 - empty or bodyless scheduler ticks are normal
+        except Exception:
             wake_payload = None
     background = await background_prep_job(wake_payload=wake_payload)
     logger.info(
@@ -105,11 +105,11 @@ async def pod_tick(
 
 async def background_prep_job(*, wake_payload: dict[str, Any] | None = None) -> dict[str, Any]:
     """Run bounded, quarantined Stage 2a background preparation when woken."""
-    from hushh_mcp.services.pod_background_prep import run_pod_background_prep  # noqa: PLC0415
+    from hushh_mcp.services.pod_background_prep import run_pod_background_prep
 
     try:
         return dict(await run_pod_background_prep(wake_payload=wake_payload))
-    except Exception as exc:  # noqa: BLE001 - tick never fails closed past auth on prep error
+    except Exception as exc:
         logger.warning("pod_maintenance.background_prep_failed reason=%s", type(exc).__name__)
         return {"status": "failed", "reason": type(exc).__name__, "quarantineActive": True}
 
@@ -139,7 +139,7 @@ async def gmail_notification_job(
             result: dict[str, Any] = await catch_up_all()
             return result
         return await bell.catch_up()
-    except Exception as exc:  # noqa: BLE001 - failed work remains durable for bounded retry
+    except Exception as exc:
         logger.info("pod_maintenance.gmail_deferred reason=%s", type(exc).__name__)
         return {"status": "deferred", "code": "GMAIL_NOTIFICATION_UNAVAILABLE"}
 
@@ -159,7 +159,7 @@ async def memory_bank_rebuild_job(
     Outcomes (shape only): ``disabled``, ``no_memory``, ``no_bank``, ``no_consent``,
     ``not_needed``, ``deferred_pending``, ``failed``, ``rebuilt``.
     """
-    from hushh_mcp.services.pod_config import active_pod_config  # noqa: PLC0415
+    from hushh_mcp.services.pod_config import active_pod_config
 
     cfg = config if config is not None else active_pod_config()
     report: dict[str, Any] = {"job": "memory_bank_rebuild"}
@@ -167,14 +167,14 @@ async def memory_bank_rebuild_job(
         return {**report, "outcome": "disabled"}
     service = memory_service
     if service is None:
-        from hushh_mcp.one_adk.text_runtime import _resolve_pod_memory_service  # noqa: PLC0415
+        from hushh_mcp.one_adk.text_runtime import _resolve_pod_memory_service
 
         service = _resolve_pod_memory_service()
     if service is None:
         return {**report, "outcome": "no_memory"}
     try:
         status = await service.memory_status()
-    except Exception as exc:  # noqa: BLE001 - a tick reports, never raises past auth
+    except Exception as exc:
         return {**report, "outcome": "failed", "reason": type(exc).__name__}
     provider = dict(status.get("provider") or {})
     report.update(
@@ -192,7 +192,7 @@ async def memory_bank_rebuild_job(
         return {**report, "outcome": "not_needed"}
 
     do = rebuild if rebuild is not None else _rebuild_memory_bank_engine
-    from hushh_mcp.services.pod_memory_bank import (  # noqa: PLC0415
+    from hushh_mcp.services.pod_memory_bank import (
         MemoryBankGenerationPending,
         MemoryBankUnavailable,
     )
@@ -206,19 +206,19 @@ async def memory_bank_rebuild_job(
     except MemoryBankUnavailable as exc:
         logger.warning("pod_maintenance.memory_bank_rebuild_failed reason=%s", type(exc).__name__)
         return {**report, "outcome": "failed", "reason": type(exc).__name__}
-    except Exception as exc:  # noqa: BLE001 - provider details stay private
+    except Exception as exc:
         logger.warning("pod_maintenance.memory_bank_rebuild_failed reason=%s", type(exc).__name__)
         return {**report, "outcome": "failed", "reason": type(exc).__name__}
     try:
         seq = await service.record_provider_rebuild(through_seq=int(status.get("lastSeq") or 0))
-    except Exception as exc:  # noqa: BLE001 - the engine is rebuilt; the marker retries next tick
+    except Exception as exc:
         logger.warning("pod_maintenance.memory_bank_marker_failed reason=%s", type(exc).__name__)
         return {**report, "outcome": "failed", "reason": "marker_" + type(exc).__name__}
     return {**report, "outcome": "rebuilt", "markerSeq": seq}
 
 
 async def _rebuild_memory_bank_engine(*, log: Any = None) -> str:
-    from hushh_mcp.services.pod_memory_bank import rebuild_memory_bank  # noqa: PLC0415
+    from hushh_mcp.services.pod_memory_bank import rebuild_memory_bank
 
     rebuilt: str = await rebuild_memory_bank(store=getattr(log, "_store", None), log=log)
     return rebuilt

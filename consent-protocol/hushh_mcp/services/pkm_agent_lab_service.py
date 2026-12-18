@@ -658,7 +658,7 @@ def _manifest_model_name(manifest: Any) -> str:
     if callable(resolver):
         try:
             return str(resolver().name or "")
-        except Exception:  # noqa: BLE001 - fall back to the raw field
+        except Exception:
             pass
     raw = getattr(manifest, "model", None)
     name = getattr(raw, "name", raw)

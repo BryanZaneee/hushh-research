@@ -113,7 +113,7 @@ async def _warm_planner() -> None:
         raise
     except TimeoutError:
         outcome = "timeout"
-    except Exception:  # noqa: BLE001 - warm-up never decides readiness.
+    except Exception:
         outcome = "failed"
     finally:
         # A failed warm-up is a latency regression, so it is a warning, not info.

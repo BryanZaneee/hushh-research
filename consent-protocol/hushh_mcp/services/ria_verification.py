@@ -276,7 +276,7 @@ class RIAIntelligenceVerificationAdapter:
                     request_url,
                     json={"query": query},
                 )
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             logger.warning("ria.intelligence_verification_request_failed: %s", exc)
             return VerificationResult(
                 verified=False,
@@ -551,7 +551,7 @@ class RIAIntelligenceStage1LookupAdapter:
                     request_url,
                     json=request_body,
                 )
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             logger.warning("ria.intelligence_stage1_request_failed: %s", exc)
             return None, NameVerificationResult(
                 status="provider_unavailable",
@@ -588,7 +588,7 @@ class RIAIntelligenceStage1LookupAdapter:
 
         try:
             payload = response.json() if response.content else {}
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             return None, NameVerificationResult(
                 status="provider_unavailable",
                 reason="RIA intelligence verification returned invalid JSON",
@@ -811,7 +811,7 @@ class IapdVerificationAdapter:
                         metadata={"provider": "iapd", "status_code": response.status_code},
                     )
                 data = response.json() if response.content else {}
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             logger.warning("ria.iapd_verification_request_failed: %s", exc)
             return VerificationResult(
                 verified=False,
@@ -923,7 +923,7 @@ class BrokerVerificationAdapter:
                         metadata={"provider": "broker", "status_code": response.status_code},
                     )
                 data = response.json() if response.content else {}
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             logger.warning("ria.broker_verification_request_failed: %s", exc)
             return VerificationResult(
                 verified=False,

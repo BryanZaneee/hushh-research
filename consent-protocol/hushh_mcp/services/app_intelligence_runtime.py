@@ -970,7 +970,7 @@ def _safe_runtime_action_id(action_id: str | None) -> str | None:
         return None
     try:
         return clean if isinstance(get_capability(clean), Mapping) else None
-    except Exception:  # noqa: BLE001 - telemetry must never affect an action result
+    except Exception:
         return None
 
 
@@ -1018,7 +1018,7 @@ def record_runtime_milestone(
         span = trace.get_current_span()
         if span.is_recording():
             span.add_event(f"one.voice_telemetry.v2.{metric}", attributes=attributes)
-    except Exception:  # noqa: BLE001 - telemetry must never change an action result
+    except Exception:
         pass
     logger.info(
         "one_voice_telemetry_v2 metric=%s outcome=%s status=%s has_session=%s "
@@ -1430,7 +1430,7 @@ def _discover_service_api_endpoints_cached(service_id: str) -> tuple[dict[str, A
         discovered = _discover_service_api_endpoints_from_router(clean_service_id, router)
         if discovered:
             return tuple(discovered)
-    except Exception:  # noqa: BLE001 - optional service modules must not block graph compile
+    except Exception:
         pass
     return tuple(_discover_service_api_endpoints_from_source(clean_service_id))
 
@@ -1839,7 +1839,7 @@ def _persisted_service_id(service_id: str) -> str:
         normalized = normalize_setup_capability_ids(candidates)
         if normalized:
             return str(normalized[0])
-    except Exception:  # noqa: BLE001 - compiler remains available during partial startup
+    except Exception:
         pass
     return clean
 
@@ -5058,7 +5058,7 @@ def _embed_location_brain_texts(
             ),
         )
         vectors = _location_brain_embedding_values(response, expected_count=len(texts))
-    except Exception as exc:  # noqa: BLE001 - provider details never reach a turn or telemetry
+    except Exception as exc:
         _record_location_brain_embedding_failure()
         raise LocationBrainEmbeddingUnavailable("managed embedding is unavailable") from exc
     finally:
@@ -5769,7 +5769,7 @@ def retrieve_location_brain_candidates(
             ),
             key=lambda item: (-item[0], str(item[1].get("candidate_id") or "")),
         )
-    except Exception:  # noqa: BLE001 - never disclose provider/model internals to a turn
+    except Exception:
         logger.info("location_brain_semantic_retrieval_unavailable")
         return {
             **empty_projection,
@@ -6089,7 +6089,7 @@ async def load_capability_run_resume_summaries(user_id: str | None) -> list[dict
             graph_revision=graph_revision,
             limit=CAPABILITY_RUN_RESUME_SUMMARY_LIMIT,
         )
-    except Exception:  # noqa: BLE001 - outage must not expose a stale/client task
+    except Exception:
         logger.info("app_intelligence_capability_run_resume_unavailable")
         return []
 
@@ -6308,7 +6308,7 @@ async def load_persisted_onboarding_context(user_id: str | None) -> dict[str, An
         from hushh_mcp.services.vault_keys_service import VaultKeysService
 
         state = await VaultKeysService().get_pre_vault_state(clean_user_id)
-    except Exception:  # noqa: BLE001 - no storage error reaches the voice/model path
+    except Exception:
         logger.info("app_intelligence_onboarding_state_unavailable")
         return {
             "schema_version": PERSISTED_ONBOARDING_CONTEXT_SCHEMA_VERSION,
@@ -6398,7 +6398,7 @@ async def load_service_runtime_state(
         from starlette.concurrency import run_in_threadpool
 
         raw_state = await run_in_threadpool(list_state, user_id=clean_user_id)
-    except Exception:  # noqa: BLE001 - never turn a service read outage into client authority
+    except Exception:
         logger.info("app_intelligence_service_state_unavailable service=%s", clean_service_id)
         return {
             "schema_version": SERVICE_RUNTIME_STATE_SCHEMA_VERSION,
@@ -6942,7 +6942,7 @@ async def _transition_location_onboarding_to_verified(
                 step_cursor=_LOCATION_ONBOARDING_VERIFIED_STEP,
                 pending_interaction=None,
             )
-    except Exception:  # noqa: BLE001 - a durable-store outage must fail closed
+    except Exception:
         # A retry reads the durable row again.  Do not infer a success from a
         # partially applied CAS sequence or a lost database response.
         logger.info("app_intelligence_location_onboarding_settlement_transition_unavailable")
@@ -7012,7 +7012,7 @@ async def settle_location_onboarding_run(
             run=run,
             user_id=clean_user_id,
         )
-    except Exception:  # noqa: BLE001 - a durable-store outage must fail closed
+    except Exception:
         logger.info("app_intelligence_location_onboarding_settlement_unavailable")
         return _location_onboarding_result(
             decision=decision,
@@ -7084,7 +7084,7 @@ async def advance_location_onboarding_run(
                 run_id=str(run_id or "").strip()[:96] or None,
                 include_slots=True,
             )
-        except Exception:  # noqa: BLE001 - a durable-store outage must fail closed
+        except Exception:
             logger.info("app_intelligence_location_onboarding_resume_lookup_unavailable")
             return _location_onboarding_result(
                 decision=decision,
@@ -7156,7 +7156,7 @@ async def advance_location_onboarding_run(
                 expected_context_revision=str(context_revision or "")[:192],
                 pending_interaction=_LOCATION_ONBOARDING_INTERACTION,
             )
-    except Exception:  # noqa: BLE001 - a durable-store outage must fail closed
+    except Exception:
         # Do not send the person into a flow we could not make resumable.
         logger.info("app_intelligence_location_onboarding_durability_unavailable")
         return _location_onboarding_result(
@@ -7262,7 +7262,7 @@ def retrieve_capability_candidates(
             ordered_ids = [
                 (hit.action_id, float(hit.score), str(hit.retrieval_branch)) for hit in hits
             ]
-        except Exception:  # noqa: BLE001 - lexical fallback preserves an available runtime
+        except Exception:
             logger.info("app_intelligence_candidate_retrieval_degraded")
     if not ordered_ids:
         ranked = sorted(

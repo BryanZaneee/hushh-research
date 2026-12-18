@@ -55,7 +55,7 @@ def sync_proof_audience(hushh_id: str, purpose: str, body: Mapping[str, Any]) ->
         raise ValueError("a sync proof is bound to a HusshID")
     if not isinstance(body, Mapping):
         raise ValueError("a sync proof binds a JSON object body")
-    from api.routes.one.pod_migration import hub_proof_audience  # noqa: PLC0415
+    from api.routes.one.pod_migration import hub_proof_audience
 
     return f"{hub_proof_audience(hushh_id)}:{purpose}:{body_digest(body)}"
 

@@ -516,7 +516,7 @@ async def append_consent_receipt_safe(
         # level as a dropped connection would make a total outage of the ledger look
         # like noise.
         logger.error("consent_audit_chain_unsigned subject=%s reason=%s", subject_id, exc)
-    except Exception:  # noqa: BLE001 -- fail-safe: the audit mirror must never break the consent write
+    except Exception:
         logger.exception(
             "consent_audit_chain_append_failed subject=%s event=%s ledger=%s",
             subject_id,

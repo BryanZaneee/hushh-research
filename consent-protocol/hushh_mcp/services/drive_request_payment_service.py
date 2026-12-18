@@ -266,7 +266,7 @@ class DriveRequestPaymentService(DriveRequestPaymentStore):
         verdict: str | None = None
         try:
             verdict = classify(self.stripe_api.checkout.Session.expire(session_id, api_key=key))
-        except Exception:  # noqa: BLE001 - every failure mode is "not proven dead"
+        except Exception:
             logger.info("drive_request.checkout_expire_unconfirmed")
         if verdict is None:
             # Expire also fails for a session that already expired or completed.
@@ -275,7 +275,7 @@ class DriveRequestPaymentService(DriveRequestPaymentStore):
                 verdict = classify(
                     self.stripe_api.checkout.Session.retrieve(session_id, api_key=key)
                 )
-            except Exception:  # noqa: BLE001
+            except Exception:
                 logger.info("drive_request.checkout_state_unreadable")
         return verdict or "unknown"
 
@@ -370,7 +370,7 @@ class DriveRequestPaymentService(DriveRequestPaymentStore):
                 return await asyncio.to_thread(
                     self._retire_session, order["stripe_checkout_session_id"], key
                 )
-        except Exception as error:  # noqa: BLE001 - never fail the withdrawal
+        except Exception as error:
             logger.info("drive_request.checkout_retire_unknown error=%s", type(error).__name__)
             return "unknown"
 

@@ -346,7 +346,7 @@ def _decrypt(envelope: Any, private_key: X25519PrivateKey) -> tuple[bytes, Mappi
         shared = private_key.exchange(X25519PublicKey.from_public_bytes(epk))
         key = _key(shared, epk, _raw_public(private_key.public_key()))
         return AESGCM(key).decrypt(iv, ct, canonical_json(aad).encode("utf-8")), aad
-    except Exception:  # noqa: BLE001 - one code for every failure: no oracle
+    except Exception:
         raise OwnerFeedRefused("BAD_ENVELOPE") from None
 
 

@@ -195,7 +195,7 @@ class OpenAIResponsesTransport(ProviderTransport):
         http_client: Any = None,
         client: Any = None,
     ):
-        from openai import AsyncOpenAI  # noqa: PLC0415 - only needed when this runs
+        from openai import AsyncOpenAI
 
         self.provider = provider
         client_kwargs: dict[str, Any] = {"api_key": _credential(api_key, token_provider)}

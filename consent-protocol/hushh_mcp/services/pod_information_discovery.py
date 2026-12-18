@@ -284,7 +284,7 @@ async def read_information_discovery(owner: str, options: InformationDiscoveryOp
         async def _safe_tariffs() -> list[Any]:
             try:
                 return list(await ScopeCommerceService().list_tariffs(owner_user_id=owner))
-            except Exception:  # noqa: BLE001 - paid tariff lookup is additive protection
+            except Exception:
                 return []
 
         rows, tariffs = await asyncio.gather(

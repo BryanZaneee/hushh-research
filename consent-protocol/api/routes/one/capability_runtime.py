@@ -345,7 +345,7 @@ async def start_or_resume_location_onboarding_run(
             rejected_graph_revisions=graph_policy.rejected_revisions,
         )
         return _location_result(result)
-    except Exception as exc:  # noqa: BLE001 - bounded public errors only
+    except Exception as exc:
         raise _location_http_error(exc) from None
 
 
@@ -380,7 +380,7 @@ async def find_active_location_onboarding_run(
                 headers={"Cache-Control": "private, no-store"},
             )
         return _location_result(result)
-    except Exception as exc:  # noqa: BLE001 - bounded public errors only
+    except Exception as exc:
         raise _location_http_error(exc) from None
 
 
@@ -411,7 +411,7 @@ async def get_location_onboarding_run(
             rejected_graph_revisions=graph_policy.rejected_revisions,
         )
         return _location_result(result)
-    except Exception as exc:  # noqa: BLE001 - bounded public errors only
+    except Exception as exc:
         raise _location_http_error(exc) from None
 
 
@@ -444,7 +444,7 @@ async def cancel_location_onboarding_run(
             expected_revision=payload.expected_revision,
         )
         return _location_result(result)
-    except Exception as exc:  # noqa: BLE001 - bounded public errors only
+    except Exception as exc:
         raise _location_http_error(exc) from None
 
 
@@ -496,7 +496,7 @@ async def settle_location_onboarding_interaction(
             rejected_graph_revisions=graph_policy.rejected_revisions,
         )
         return _location_result(result)
-    except Exception as exc:  # noqa: BLE001 - bounded public errors only
+    except Exception as exc:
         raise _location_http_error(exc) from None
 
 
@@ -534,7 +534,7 @@ async def find_active_location_circle_name_form(
                 headers={"Cache-Control": "private, no-store"},
             )
         return LocationCircleNameDirectiveResponse.model_validate(directive.wire_projection())
-    except Exception as exc:  # noqa: BLE001 - only typed public failure categories
+    except Exception as exc:
         raise _circle_name_http_error(exc) from None
 
 
@@ -578,7 +578,7 @@ async def submit_location_circle_name_form(
             name=payload.name,
         )
         return LocationCircleNameSubmitResponse.model_validate(result.wire_projection())
-    except Exception as exc:  # noqa: BLE001 - never reflect name/adapter/backend details
+    except Exception as exc:
         raise _circle_name_http_error(exc) from None
 
 
@@ -637,7 +637,7 @@ async def dispatch_server_direct_capability_route(
                 invocation_id=payload.invocation_id,
             ),
         )
-    except Exception:  # noqa: BLE001 - never reflect service/provider details to Siri
+    except Exception:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Agent One could not safely run that action. Try again in a moment.",

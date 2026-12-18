@@ -112,7 +112,7 @@ async def erase_reserved_never_hosted(
         return False
     try:
         backend = service._reserved_cleanup_backend(snapshot, grant_release=True)
-    except Exception:  # noqa: BLE001 - an unresolvable backend is the existing chain's to refuse
+    except Exception:
         return False
     if not callable(getattr(backend, "erase_bootstrap_grant", None)):
         return False
@@ -127,7 +127,7 @@ async def erase_reserved_never_hosted(
         await _retain_receipt(service, user_id=user_id, reservation=reservation)
     await service._erase_reserved_bootstrap_grants(user_id=user_id)
     logger.info("personal_agent.never_hosted_erased hub_access_released=true deleted=0")
-    from hushh_mcp.services.account_service import AccountService  # noqa: PLC0415
+    from hushh_mcp.services.account_service import AccountService
 
     await asyncio.to_thread(
         AccountService().assert_personal_agent_external_resources_absent, user_id

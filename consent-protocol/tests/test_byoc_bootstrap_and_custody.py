@@ -18,7 +18,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from hushh_mcp.services.byoc_key_custody import (  # noqa: E402
+from hushh_mcp.services.byoc_key_custody import (
     KMS_KEY_ENV,
     WRAPPED_KEY_OBJECT_ENV,
     ByocKeyCustodyError,
@@ -29,9 +29,9 @@ from hushh_mcp.services.byoc_key_custody import (  # noqa: E402
     unwrap_dek,
     wrap_dek,
 )
-from hushh_mcp.services.compute_backend import PodBootFailedError, PodSpec  # noqa: E402
-from hushh_mcp.services.user_gcp_backend import UserGcpBackend  # noqa: E402
-from hushh_mcp.services.user_gcp_bootstrap import (  # noqa: E402
+from hushh_mcp.services.compute_backend import PodBootFailedError, PodSpec
+from hushh_mcp.services.user_gcp_backend import UserGcpBackend
+from hushh_mcp.services.user_gcp_bootstrap import (
     BOOTSTRAP_ROLES,
     REQUIRED_SERVICES,
     BootstrapError,
@@ -48,8 +48,8 @@ KMS_KEY = f"projects/{USER_PROJECT}/locations/us-central1/keyRings/hushh-one/cry
 # Bearer strings for the fakes. Named constants rather than inline literals so the
 # lint that flags hardcoded credentials stays useful instead of being suppressed --
 # a per-line noqa here would train the eye to skip exactly the rule worth reading.
-BORROWED = "fake-bearer-for-tests"  # noqa: S105 - not a credential; there is no service
-HUSHH_OWN = "fake-hushh-identity-bearer"  # noqa: S105 - same
+BORROWED = "fake-bearer-for-tests"
+HUSHH_OWN = "fake-hushh-identity-bearer"
 
 
 @pytest.fixture(autouse=True)
@@ -1451,17 +1451,17 @@ async def test_a_pod_that_fails_its_startup_probe_is_not_reported_live() -> None
             return ((svc or {}).get("status") or {}).get("url")
 
     backend = UserGcpBackend(user_project=USER_PROJECT, image="img", live=True)
-    backend._client = lambda: _Client()  # noqa: SLF001
+    backend._client = lambda: _Client()
     # The image copy is exercised by its own suite; here it is stubbed so this test stays
     # about the wait_ready unpacking. Returns a digest, as the real copy does.
-    backend._ensure_pod_image = lambda _spec, _recorded=None: "sha256:" + "a" * 64  # noqa: SLF001
+    backend._ensure_pod_image = lambda _spec, _recorded=None: "sha256:" + "a" * 64
     # The contract has since tightened: Ready=='False' is the platform's DEFINITIVE
     # verdict, so _execute_live now raises rather than returning any handle at all --
     # provision()'s except-path records 'provisioning_failed' with its own reason.
     # (A verdict-less timeout still returns a 'deploying' handle; that case is pinned
     # by test_a_slow_boot_still_returns_a_deploying_handle.)
     with pytest.raises(PodBootFailedError):
-        await backend._execute_live(_spec())  # noqa: SLF001
+        await backend._execute_live(_spec())
 
 
 @pytest.mark.parametrize("case", ["created", "adopted", "foreign", "missing_generation"])

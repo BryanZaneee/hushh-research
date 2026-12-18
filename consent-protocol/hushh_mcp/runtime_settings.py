@@ -32,7 +32,7 @@ KMS_KEK_RESOURCE_ENV = "KMS_KEK_RESOURCE"
 # Connector-credential encryption password (PBKDF2 input) for the MuleSoft
 # PBKDF2-AES256-CBC scheme. Separate trust domain from VAULT_DATA_KEY (user
 # data). Falls back to VAULT_DATA_KEY until a dedicated key is provisioned.
-CONNECTOR_SECRETS_KEY_ENV = "CONNECTOR_SECRETS_KEY"  # noqa: S105
+CONNECTOR_SECRETS_KEY_ENV = "CONNECTOR_SECRETS_KEY"
 # Constant KDF parameters for the MuleSoft PBKDF2-AES256-CBC connector scheme.
 # These are identical across every MuleSoft-published CRM, so they live in config
 # rather than being repeated on each registry row. A row MAY still override them
@@ -71,8 +71,8 @@ _WALLET_PASS_TYPE_IDENTIFIER_DEFAULT = "pass.com.hushh.app.one"  # noqa: S105
 # certificate. Defaults to ``local`` so an unconfigured deployment keeps the
 # behaviour it already had.
 WALLET_PASS_PROVIDER_ENV = "WALLET_PASS_PROVIDER"  # noqa: S105
-WALLET_API_BASE_URL_ENV = "WALLET_API_BASE_URL"  # noqa: S105
-WALLET_API_KEY_ENV = "WALLET_API_KEY"  # noqa: S105
+WALLET_API_BASE_URL_ENV = "WALLET_API_BASE_URL"
+WALLET_API_KEY_ENV = "WALLET_API_KEY"
 _WALLET_API_BASE_URL_DEFAULT = "https://hushh-wallet-api-fro3hygenq-uc.a.run.app"
 
 BACKEND_RUNTIME_CONFIG_JSON_ENV = "BACKEND_RUNTIME_CONFIG_JSON"
@@ -823,7 +823,7 @@ def umbrella_cell_replenisher_enabled() -> bool:
     and local/test harnesses never mutate cloud cell inventory unless explicitly
     running under Dev lane control alongside ``PERSONAL_AGENT_ENABLED``.
     """
-    from hushh_mcp.services.dev_simulation_guard import deploy_lane  # noqa: PLC0415
+    from hushh_mcp.services.dev_simulation_guard import deploy_lane
 
     if deploy_lane() != "dev":
         return False
@@ -841,7 +841,7 @@ def umbrella_cell_auto_scaleout_enabled() -> bool:
 
 def source_pod_retirement_sweep_enabled() -> bool:
     """Enable the 3-day two-key source-pod retirement sweep in ``dev`` only."""
-    from hushh_mcp.services.dev_simulation_guard import deploy_lane  # noqa: PLC0415
+    from hushh_mcp.services.dev_simulation_guard import deploy_lane
 
     if deploy_lane() != "dev":
         return False
@@ -1068,7 +1068,7 @@ def is_dark_stage_hub_host(
     )
     if not stage_url or not raw_host:
         return False
-    from urllib.parse import urlsplit  # noqa: PLC0415
+    from urllib.parse import urlsplit
 
     stage_host = (urlsplit(stage_url).hostname or "").strip().lower()
     if not stage_host:
@@ -1394,7 +1394,7 @@ def clear_runtime_settings_caches() -> None:
 
 def ensure_pod_sandbox_signing_key() -> str:
     """Provision an isolated per-sandbox signing key during virgin lease activation."""
-    import secrets  # noqa: PLC0415
+    import secrets
 
     existing = _clean_env(APP_SIGNING_KEY_ENV)
     if len(existing) >= 32:

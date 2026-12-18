@@ -167,12 +167,12 @@ async def resolve_pod_config(log: Any, *, hushh_id: str) -> PodConfig:
     """Read the effective configuration from the log; ``None`` log means defaults."""
     if log is None:
         return _DEFAULT
-    from hushh_mcp.services.pod_session_authority import active_session_authority  # noqa: PLC0415
+    from hushh_mcp.services.pod_session_authority import active_session_authority
 
     authority = active_session_authority()
     projection = getattr(authority, "recovery_projection", None)
     if projection is not None and getattr(getattr(authority, "store", None), "_log", None) is log:
-        from hushh_mcp.services.pod_recovery_projection import (  # noqa: PLC0415
+        from hushh_mcp.services.pod_recovery_projection import (
             replay_owner_records,
         )
 
@@ -262,7 +262,7 @@ async def load_active_pod_config(log: Any = None, *, records: Any = None) -> Pod
     """
     hushh_id = (os.environ.get("HUSSH_ID") or "").strip()
     try:
-        from hushh_mcp.services.pod_memory_service import _resolve_log  # noqa: PLC0415
+        from hushh_mcp.services.pod_memory_service import _resolve_log
 
         if log is None and hushh_id:
             log = _resolve_log()
@@ -273,7 +273,7 @@ async def load_active_pod_config(log: Any = None, *, records: Any = None) -> Pod
                 if records is not None
                 else await resolve_pod_config(log, hushh_id=hushh_id)
             )
-    except Exception as exc:  # noqa: BLE001 - configuration must never block startup
+    except Exception as exc:
         logger.warning("pod_config.load_failed reason=%s", type(exc).__name__)
         config = _DEFAULT
     set_active_pod_config(config)

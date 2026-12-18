@@ -60,11 +60,11 @@ _SNAPSHOT_KINDS = frozenset(
 
 async def _resolve_owner(verified: Any, registry: Any) -> tuple[str, bytes, str, str]:
     """The owner, and the agent key to seal to, from the row this signer holds."""
-    from hushh_mcp.services.compute_backend import is_private_pod_row  # noqa: PLC0415
-    from hushh_mcp.services.pod_access_audit import (  # noqa: PLC0415
+    from hushh_mcp.services.compute_backend import is_private_pod_row
+    from hushh_mcp.services.pod_access_audit import (
         resolve_serving_owner_hushh_id,
     )
-    from hushh_mcp.services.pod_connector_keypair_service import (  # noqa: PLC0415
+    from hushh_mcp.services.pod_connector_keypair_service import (
         parse_pod_public_key,
     )
 
@@ -72,7 +72,7 @@ async def _resolve_owner(verified: Any, registry: Any) -> tuple[str, bytes, str,
         row = await registry.get_by_hushh_id(verified.hushh_id)
         owner_id = str((row or {}).get("user_id") or "")
         serving = await resolve_serving_owner_hushh_id(owner_id, registry=registry)
-    except Exception:  # noqa: BLE001 - never disclose database details
+    except Exception:
         raise HTTPException(503, detail="owner feed is unavailable") from None
     if (
         not row
@@ -116,7 +116,7 @@ async def _read_projection(
             raise ValueError("consent feed requires current read binding")
         return await read_consent_feed(owner_id, consent)
     if kind == "command":
-        from hushh_mcp.services.pod_command_reads import (  # noqa: PLC0415
+        from hushh_mcp.services.pod_command_reads import (
             read_metadata_command_projection,
         )
 
@@ -124,12 +124,12 @@ async def _read_projection(
             raise ValueError("command feed needs its read options")
         return await read_metadata_command_projection(owner_id, command)
     if kind == "marketplace" and marketplace is not None:
-        from hushh_mcp.services.pod_marketplace_read import (  # noqa: PLC0415
+        from hushh_mcp.services.pod_marketplace_read import (
             read_marketplace_metadata,
         )
 
         return await read_marketplace_metadata(owner_id, marketplace)
-    from hushh_mcp.services.pod_data_door import run_pod_data_door_read  # noqa: PLC0415
+    from hushh_mcp.services.pod_data_door import run_pod_data_door_read
 
     return await run_pod_data_door_read(kind, owner_id=owner_id)
 
@@ -158,7 +158,7 @@ async def serve_owner_feed(
     if verified is None or not getattr(verified, "signed", False) or verified.standby:
         raise HTTPException(401, detail="signed agent identity required")
     if registry is None:
-        from hushh_mcp.services.personal_agent_registry_repo import (  # noqa: PLC0415
+        from hushh_mcp.services.personal_agent_registry_repo import (
             PersonalAgentRegistryRepo,
         )
 
@@ -175,7 +175,7 @@ async def serve_owner_feed(
         )
         if inspect.isawaitable(projection):
             projection = await projection
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         logger.warning("pod_owner_feed.read_failed kind=%s %s", kind, type(exc).__name__)
         raise HTTPException(502, detail="owner feed read failed") from None
     if not isinstance(projection, dict):
@@ -185,7 +185,7 @@ async def serve_owner_feed(
     if binding_after != (owner_id, pod_public, pod_key_id, placement):
         raise HTTPException(403, detail="owner feed is not available to this agent")
 
-    from hushh_mcp.services.pod_owner_feed_envelope import seal_feed, sign_feed  # noqa: PLC0415
+    from hushh_mcp.services.pod_owner_feed_envelope import seal_feed, sign_feed
 
     try:
         signed = sign_feed(
@@ -196,7 +196,7 @@ async def serve_owner_feed(
             issued_at_ms=int(time.time() * 1000) if now_ms is None else now_ms,
         )
         envelope = seal_feed(signed, pod_public_key_raw=pod_public, pod_key_id=pod_key_id)
-    except Exception as exc:  # noqa: BLE001 - an unsignable feed is unavailable, never unsigned
+    except Exception as exc:
         logger.warning("pod_owner_feed.sign_failed %s", type(exc).__name__)
         raise HTTPException(503, detail="owner feed is unavailable") from None
     logger.info("pod_owner_feed.served pod=%s kind=%s", verified.hushh_id, kind)

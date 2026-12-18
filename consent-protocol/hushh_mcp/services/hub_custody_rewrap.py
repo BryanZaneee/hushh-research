@@ -84,7 +84,7 @@ class RewrapReport:
 def _envelope_backend(raw: bytes) -> str:
     try:
         parsed = json.loads(raw.decode("utf-8"))
-    except Exception:  # noqa: BLE001
+    except Exception:
         return ""
     return str(parsed.get("backend") or "") if isinstance(parsed, dict) else ""
 
@@ -214,7 +214,7 @@ async def rewrap_hub_custody_envelopes(
                     http_session=http_session,
                     gcp_token=gcp_token,
                 )
-            except Exception as exc:  # noqa: BLE001 - one pod never stops the fleet
+            except Exception as exc:
                 report._error(type(exc).__name__)
             cursor = str(row.get("hushh_id") or cursor)
         report.next_cursor = cursor

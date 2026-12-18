@@ -188,5 +188,5 @@ async def calendar_evidence_check(
             "reason_code": "calendar_evidence_required",
             "message": "Sign in to check meeting notes.",
         }
-    except Exception:  # noqa: BLE001 - never let a malformed item end the turn
+    except Exception:
         return {"status": "failed", "message": "The notes could not be checked. Read them again."}

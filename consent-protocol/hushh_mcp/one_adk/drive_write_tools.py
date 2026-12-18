@@ -168,7 +168,7 @@ async def _direct_write(
         )
     except (DriveWriteError, DriveOAuthError) as error:
         return _failure(error)
-    except Exception:  # noqa: BLE001 - provider diagnostics may contain private content
+    except Exception:
         return {"status": "unavailable", "message": "Drive could not make that change right now."}
     if await _owner(tool_context) != owner:
         return {"status": "blocked", "message": "The Drive session changed. Check Drive."}
@@ -375,7 +375,7 @@ async def _propose(
         return {"status": "unavailable", "message": "Drive review could not be prepared right now."}
     except (DriveWriteError, DriveOAuthError) as error:
         return _failure(error)
-    except Exception:  # noqa: BLE001 - provider diagnostics may contain private content
+    except Exception:
         return {"status": "unavailable", "message": "Drive review could not be prepared right now."}
     if await _owner(tool_context) != owner:
         return {"status": "blocked", "message": "The Drive session changed. Try again."}

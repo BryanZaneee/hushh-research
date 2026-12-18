@@ -224,7 +224,7 @@ def test_module_exposes_record_and_replay_entry_points() -> None:
     assert callable(harness.replay_case)
     assert callable(harness.replay_case_async)
     parser = harness.build_parser()
-    commands = parser._subparsers._group_actions[0].choices  # noqa: SLF001 - argparse has no public accessor
+    commands = parser._subparsers._group_actions[0].choices
     assert set(commands) == {"record", "replay"}
 
 

@@ -255,7 +255,7 @@ class EnterpriseSsoService:
             return
         try:
             await self._firebase.set_display_name(user.uid, display_name)
-        except Exception as exc:  # noqa: BLE001 - provider SDK errors are opaque; the name is optional
+        except Exception as exc:
             logger.warning("enterprise_sso.display_name_not_set error=%s", type(exc).__name__)
 
     @staticmethod

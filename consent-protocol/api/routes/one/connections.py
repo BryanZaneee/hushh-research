@@ -151,7 +151,7 @@ def connections_directory(
             typed_search=typed_search,
             **kwargs,
         )
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _handle(exc) from exc
 
 
@@ -175,7 +175,7 @@ def list_mutual_connections(
             page=page,
             limit=limit,
         )
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _handle(exc) from exc
 
 
@@ -185,7 +185,7 @@ def network_visibility(response: Response, firebase_uid: str = Depends(require_f
     try:
         with ConnectionNetworkService(_service()) as network:
             return network.preference(firebase_uid)
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _handle(exc) from exc
 
 
@@ -199,7 +199,7 @@ def update_network_visibility(
     try:
         with ConnectionNetworkService(_service()) as network:
             return network.set_preference(firebase_uid, body.share_connection_list)
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _handle(exc) from exc
 
 
@@ -216,7 +216,7 @@ def network_summary(
     try:
         with ConnectionNetworkService(_service()) as network:
             return network.summary(firebase_uid, str(person_ref))
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _handle(exc) from exc
 
 
@@ -251,7 +251,7 @@ def browse_network(
                 limit=limit,
                 include_suggestions=include_suggestions,
             )
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _handle(exc) from exc
 
 
@@ -280,7 +280,7 @@ def list_connections(
             audience=audience or "all",
             **({"account_check": account_check} if account_check else {}),
         )
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _handle(exc) from exc
 
 
@@ -288,7 +288,7 @@ def list_connections(
 def get_connect_voice_preferences(firebase_uid: str = Depends(require_firebase_auth)):
     try:
         return {"preferences": _service().get_voice_preferences(user_id=firebase_uid)}
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _handle(exc) from exc
 
 
@@ -304,7 +304,7 @@ def update_connect_voice_preferences(
                 share_scopes_from_last_request=body.share_scopes_from_last_request,
             )
         }
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _handle(exc) from exc
 
 
@@ -402,7 +402,7 @@ async def sync_contacts(
         DirectoryIdentityUnavailableError,
     ) as exc:
         raise _handle(exc) from None
-    except Exception as exc:  # noqa: BLE001 - SQL exceptions can contain submitted phone proofs
+    except Exception as exc:
         # SQLAlchemy includes bound parameters in exception text/tracebacks.
         # Even a failed proof query must not persist lookup ids, hashes, or
         # phone digits through the generic connections exception logger.
@@ -417,7 +417,7 @@ def connection_scope_catalog(
 ):
     try:
         return _service().get_scope_catalog(firebase_uid, counterpart_user_id)
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _handle(exc) from exc
 
 
@@ -430,7 +430,7 @@ def connection_person_context(
     response.headers["Cache-Control"] = "private, no-store"
     try:
         return _service().get_person_context(firebase_uid, counterpart_user_id)
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _handle(exc) from exc
 
 
@@ -454,7 +454,7 @@ def connection_information_scope_catalog(
             limit=limit,
             catalog_revision=catalog_revision,
         )
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _handle(exc) from exc
 
 
@@ -465,7 +465,7 @@ def list_connection_requests(
 ):
     try:
         return {"items": _service().list_requests(firebase_uid, direction=direction)}
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _handle(exc) from exc
 
 
@@ -485,7 +485,7 @@ def create_connection_request(
                 offered_scope_handles=body.offered_scope_handles,
             )
         }
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _handle(exc) from exc
 
 
@@ -496,7 +496,7 @@ def connection_scope_proposal_history(
 ):
     try:
         return _service().get_scope_proposal_history(firebase_uid, request_id)
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _handle(exc) from exc
 
 
@@ -509,7 +509,7 @@ def link_circle_invite(
         return {
             "result": _service().link_circle_invite(firebase_uid, peer_user_id=body.peer_user_id)
         }
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _handle(exc) from exc
 
 
@@ -532,7 +532,7 @@ def accept_connection_request(
                 ),
             )
         }
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _handle(exc) from exc
 
 
@@ -564,7 +564,7 @@ def reject_connection_request(
                 report_reason=payload.report_reason if payload else None,
             )
         }
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _handle(exc) from exc
 
 
@@ -575,7 +575,7 @@ def cancel_connection_request(
 ):
     try:
         return {"result": _service().cancel_request(firebase_uid, request_id)}
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _handle(exc) from exc
 
 
@@ -586,5 +586,5 @@ def remove_connection(
 ):
     try:
         return {"result": _service().remove_connection(firebase_uid, connection_id)}
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _handle(exc) from exc

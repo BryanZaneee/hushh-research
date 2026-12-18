@@ -229,8 +229,8 @@ def _seal_key(pod_key: bytes) -> bytes:
     index from it -- so giving the cipher its own key via a distinct ``info`` label
     means the two uses can never interact.
     """
-    from cryptography.hazmat.primitives import hashes  # noqa: PLC0415
-    from cryptography.hazmat.primitives.kdf.hkdf import HKDF  # noqa: PLC0415
+    from cryptography.hazmat.primitives import hashes
+    from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 
     return HKDF(algorithm=hashes.SHA256(), length=32, salt=None, info=_SEAL_KEY_INFO).derive(
         pod_key
@@ -277,7 +277,7 @@ def _seal(pod_key: bytes, plaintext: str, *, owner: str = "") -> str:
     unversioned blobs outright rather than attempting a fallback, because a silent
     fallback would quietly reinstate the malleability.
     """
-    from cryptography.hazmat.primitives.ciphers.aead import AESGCM  # noqa: PLC0415
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
     nonce = os.urandom(_AES_GCM_NONCE_BYTES)
     ciphertext = AESGCM(_seal_key(pod_key)).encrypt(nonce, plaintext.encode("utf-8"), _aad(owner))
@@ -292,8 +292,8 @@ def _unseal(pod_key: bytes, blob: str, *, owner: str = "") -> str:
     must surface, because the alternative is an agent confidently reciting a memory
     that is not what its owner actually said.
     """
-    from cryptography.exceptions import InvalidTag  # noqa: PLC0415
-    from cryptography.hazmat.primitives.ciphers.aead import AESGCM  # noqa: PLC0415
+    from cryptography.exceptions import InvalidTag
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
     text = str(blob or "")
     if not text.startswith(f"{_SEAL_V2}."):
@@ -651,7 +651,7 @@ def resolve_pod_memory_service(*, replay_projection: Any = None) -> Optional[Any
 
     import os
 
-    from hushh_mcp.services.byoc_key_custody import (  # noqa: PLC0415
+    from hushh_mcp.services.byoc_key_custody import (
         byoc_custody_configured,
         derive_memory_key,
         resolve_pod_log_key,
@@ -680,14 +680,14 @@ def resolve_pod_memory_service(*, replay_projection: Any = None) -> Optional[Any
         # Memory Bank on the person's own Vertex, when this pod has one ready. None
         # until the engine is known, so a turn before it exists (or after it failed)
         # recalls from the sealed log and says so in its logs.
-        from hushh_mcp.services.pod_memory_bank import (  # noqa: PLC0415
+        from hushh_mcp.services.pod_memory_bank import (
             resolve_memory_bank_service,
         )
 
         resolved_log = _resolve_log(log_key=log_key) if log_key is not None else _resolve_log()
         effective_projection = replay_projection
         if effective_projection is None and resolved_log is not None:
-            from hushh_mcp.services.pod_session_authority import (  # noqa: PLC0415
+            from hushh_mcp.services.pod_session_authority import (
                 active_session_authority,
             )
 
@@ -709,7 +709,7 @@ def resolve_pod_memory_service(*, replay_projection: Any = None) -> Optional[Any
             bank=resolve_memory_bank_service(),
             replay_projection=effective_projection,
         )
-    except Exception as exc:  # noqa: BLE001 -- preserve startup, never log custody details
+    except Exception as exc:
         logger.warning("pod_memory.build_failed reason=%s", type(exc).__name__)
         return None
 
@@ -1304,7 +1304,7 @@ def build_pod_memory_service(
                 try:
                     await self.bank.add_session_to_memory(session)
                     self.provider_report["generate"] = "completed"
-                except Exception as exc:  # noqa: BLE001 - the sealed log already has it
+                except Exception as exc:
                     self.provider_report["generate"] = "failed"
                     logger.warning(
                         "pod_memory_bank.add_failed reason=%s",
@@ -1347,7 +1347,7 @@ def build_pod_memory_service(
                         )
                         return banked
                     self.provider_report["recall"] = "filtered_revoked" if dropped else "empty"
-                except Exception as exc:  # noqa: BLE001 - fall back to the sealed log
+                except Exception as exc:
                     self.provider_report["recall"] = "failed"
                     logger.warning(
                         "pod_memory_bank.search_failed reason=%s",

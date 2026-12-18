@@ -34,28 +34,28 @@ from typing import Any, Optional
 # A pod is a pod: assert pod-mode BEFORE importing app code that may read it.
 os.environ.setdefault("HUSSH_POD_MODE", "1")
 
-from fastapi import FastAPI, HTTPException, Request  # noqa: E402
-from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
-from fastapi.responses import JSONResponse  # noqa: E402
-from slowapi import _rate_limit_exceeded_handler  # noqa: E402
-from slowapi.errors import RateLimitExceeded  # noqa: E402
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from slowapi import _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
 
-from api.middlewares.agent_chat_drain import (  # noqa: E402
+from api.middlewares.agent_chat_drain import (
     POD_AGENT_CHAT_STREAM_PATHS,
     AgentChatDrainMiddleware,
 )
-from api.middlewares.chat_key import ChatKeyMiddleware, chat_key_error_handler  # noqa: E402
-from api.middlewares.observability import (  # noqa: E402
+from api.middlewares.chat_key import ChatKeyMiddleware, chat_key_error_handler
+from api.middlewares.observability import (
     configure_opentelemetry,
     observability_middleware,
 )
-from api.middlewares.pod_ingress import PodIngressPolicy  # noqa: E402
-from api.middlewares.pod_role_guard import PodRoleGuard  # noqa: E402
-from api.middlewares.rate_limit import limiter  # noqa: E402
-from api.routes import health  # noqa: E402
-from api.routes.one.a2a import router as a2a_router  # noqa: E402
-from api.routes.one.a2a import well_known_router as a2a_well_known_router  # noqa: E402
-from api.routes.one.agent_prompt import router as agent_prompt_router  # noqa: E402
+from api.middlewares.pod_ingress import PodIngressPolicy
+from api.middlewares.pod_role_guard import PodRoleGuard
+from api.middlewares.rate_limit import limiter
+from api.routes import health
+from api.routes.one.a2a import router as a2a_router
+from api.routes.one.a2a import well_known_router as a2a_well_known_router
+from api.routes.one.agent_prompt import router as agent_prompt_router
 from api.routes.one.pod_actions import router as pod_actions_router
 from api.routes.one.pod_agent_chat import router as pod_agent_chat_router
 from api.routes.one.pod_ai_selection import router as pod_ai_selection_router
@@ -82,37 +82,37 @@ from api.routes.one.pod_goals_plan import router as pod_goals_plan_router
 from api.routes.one.pod_information_exchange import router as pod_information_exchange_router
 from api.routes.one.pod_live_direct import router as pod_live_direct_router
 from api.routes.one.pod_mail_followups import router as pod_mail_followups_router
-from api.routes.one.pod_maintenance import router as pod_maintenance_router  # noqa: E402
+from api.routes.one.pod_maintenance import router as pod_maintenance_router
 from api.routes.one.pod_maintenance import (
-    scheduled_router as pod_scheduled_maintenance_router,  # noqa: E402
+    scheduled_router as pod_scheduled_maintenance_router,
 )
-from api.routes.one.pod_memory import router as pod_memory_router  # noqa: E402
-from api.routes.one.pod_migration import router as pod_migration_router  # noqa: E402
+from api.routes.one.pod_memory import router as pod_memory_router
+from api.routes.one.pod_migration import router as pod_migration_router
 from api.routes.one.pod_pkm_preparation import router as pod_pkm_preparation_router
 from api.routes.one.pod_plaid_vault import router as pod_plaid_vault_router
-from api.routes.one.pod_puppy_relay import router as pod_puppy_relay_router  # noqa: E402
+from api.routes.one.pod_puppy_relay import router as pod_puppy_relay_router
 from api.routes.one.pod_scheduled_tasks import router as pod_scheduled_tasks_router
-from api.routes.one.pod_session import router as pod_session_router  # noqa: E402
-from api.routes.one.pod_sync import router as pod_sync_router  # noqa: E402
+from api.routes.one.pod_session import router as pod_session_router
+from api.routes.one.pod_sync import router as pod_sync_router
 from api.routes.one.pod_todo_sources import router as pod_todo_sources_router
-from api.routes.one.pod_turn import router as pod_turn_router  # noqa: E402
-from db.connection import DatabaseUnavailableError  # noqa: E402
-from db.db_client import DatabaseExecutionError  # noqa: E402
-from hushh_mcp.runtime_providers.azure_openai import model_probe  # noqa: E402
-from hushh_mcp.runtime_settings import pod_heartbeat_interval_seconds, pod_mode  # noqa: E402
-from hushh_mcp.services.chat_key import CHAT_KEY_ERRORS  # noqa: E402
-from hushh_mcp.services.pod_hub_client import (  # noqa: E402
+from api.routes.one.pod_turn import router as pod_turn_router
+from db.connection import DatabaseUnavailableError
+from db.db_client import DatabaseExecutionError
+from hushh_mcp.runtime_providers.azure_openai import model_probe
+from hushh_mcp.runtime_settings import pod_heartbeat_interval_seconds, pod_mode
+from hushh_mcp.services.chat_key import CHAT_KEY_ERRORS
+from hushh_mcp.services.pod_hub_client import (
     PodHubClient,
     PodHubUnavailable,
     hub_base_url,
 )
-from hushh_mcp.services.pod_platform import pod_revision_name  # noqa: E402
-from hushh_mcp.services.pod_self_registration import (  # noqa: E402
+from hushh_mcp.services.pod_platform import pod_revision_name
+from hushh_mcp.services.pod_self_registration import (
     pod_key_is_durable,
     pod_public_key_payload,
     pod_signing_public_payload,
 )
-from hushh_mcp.services.pod_session_authority import (  # noqa: E402
+from hushh_mcp.services.pod_session_authority import (
     PodSessionRefused,
     schedule_fenced_pod_retirement,
 )
@@ -135,7 +135,7 @@ from hushh_mcp.services.pod_session_authority import (  # noqa: E402
 # incidentally safe because `install_sensitive_log_filter` catches the HusshID shape.
 # Turning the pod's log stream on without the filter would convert silence into a
 # per-pod stream of raw owner identifiers -- trading one defect for a worse one.
-from mcp_modules.log_redaction import (  # noqa: E402,PLC0415
+from mcp_modules.log_redaction import (
     install_sensitive_log_filter as _install_pod_log_redaction,
 )
 
@@ -409,8 +409,8 @@ def _memory_join() -> dict:
     """
     join: dict = {"write": False, "review": False, "tombstones": False, "schema": 0}
     try:
-        from hushh_mcp.one_adk import text_runtime  # noqa: PLC0415
-        from hushh_mcp.services import pod_memory_service as memory  # noqa: PLC0415
+        from hushh_mcp.one_adk import text_runtime
+        from hushh_mcp.services import pod_memory_service as memory
 
         join["write"] = callable(getattr(text_runtime, "_memory_digest", None)) and callable(
             getattr(text_runtime, "_catch_up_memory_review", None)
@@ -418,13 +418,13 @@ def _memory_join() -> dict:
         join["schema"] = int(getattr(memory, "MEMORY_SCHEMA_VERSION", 0) or 0)
         kinds = getattr(memory, "MEMORY_RECORD_KINDS", frozenset())
         join["tombstones"] = {"agent_memory_revoke", "agent_memory_supersede"} <= set(kinds)
-    except Exception:  # noqa: BLE001 - an absent join reports as absent
+    except Exception:
         return join
     try:
-        from hushh_mcp.one_adk import memory_review  # noqa: PLC0415
+        from hushh_mcp.one_adk import memory_review
 
         join["review"] = callable(getattr(memory_review, "run_memory_review", None))
-    except Exception:  # noqa: BLE001
+    except Exception:
         join["review"] = False
     return join
 
@@ -448,7 +448,7 @@ def probe_model_reachability(
     existence; a bidi-only live model answers with a typed error that still proves
     it exists (a 404 is the one answer that says it does not).
     """
-    import requests  # type: ignore[import-untyped]  # noqa: PLC0415
+    import requests  # type: ignore[import-untyped]
 
     project = (os.getenv("GOOGLE_CLOUD_PROJECT") or "").strip()
     location = (location or os.getenv("GOOGLE_CLOUD_LOCATION") or "us-central1").strip()
@@ -464,8 +464,8 @@ def probe_model_reachability(
         f"/publishers/google/models/{model}:countTokens"
     )
     if token is None:
-        import google.auth  # noqa: PLC0415
-        from google.auth.transport.requests import Request  # noqa: PLC0415
+        import google.auth
+        from google.auth.transport.requests import Request
 
         credentials, _ = google.auth.default(
             scopes=["https://www.googleapis.com/auth/cloud-platform"]
@@ -480,7 +480,7 @@ def probe_model_reachability(
             json={"contents": [{"role": "user", "parts": [{"text": "hi"}]}]},
             timeout=20,
         )
-    except Exception as exc:  # noqa: BLE001 - a probe reports, never raises
+    except Exception as exc:
         return {
             "model": model,
             "location": location,
@@ -490,7 +490,7 @@ def probe_model_reachability(
     status = int(getattr(response, "status_code", 0) or 0)
     try:
         body = response.json() or {}
-    except Exception:  # noqa: BLE001
+    except Exception:
         body = {}
     message = str((body.get("error") or {}).get("message") or "")[:160]
     # 200: exists and this identity may use it. 400 "not supported": exists (bidi-only).
@@ -535,7 +535,7 @@ def _self_report() -> dict:
         report["revision"] = revision[:128]
     # The Memory Bank engine this pod created for itself, once known: the hub cannot
     # reach it and needs the id on the row for the day the account is deleted.
-    from hushh_mcp.services.pod_memory_bank import memory_bank_status  # noqa: PLC0415
+    from hushh_mcp.services.pod_memory_bank import memory_bank_status
 
     engine = memory_bank_status().get("memoryBankEngine")
     if engine:
@@ -613,12 +613,12 @@ async def _pod_startup() -> None:
     # unset. Required durable recovery fails startup; only legacy non-durable
     # deployments retain the hub-relayed path without local authority.
     try:
-        from hushh_mcp.services.pod_session_authority import (  # noqa: PLC0415
+        from hushh_mcp.services.pod_session_authority import (
             build_pod_session_authority,
         )
 
         await build_pod_session_authority(log=boot_log, dek=boot_dek, recover_owner_state=True)
-    except Exception as exc:  # noqa: BLE001 - legacy non-durable pods retain the hub path
+    except Exception as exc:
         logger.warning("pod.local_authority_unavailable reason=%s", type(exc).__name__)
         if durable_identity_enabled():
             # Without recovered authority, relayed turns must not bypass the
@@ -708,9 +708,9 @@ async def _stop_files_queue() -> None:
         cleanup.close()
         app.state.browser_session_cleanup = None
 
-    import contextlib  # noqa: PLC0415
+    import contextlib
 
-    from hushh_mcp.services.pod_session_authority import active_session_authority  # noqa: PLC0415
+    from hushh_mcp.services.pod_session_authority import active_session_authority
 
     authority = active_session_authority()
     projection = getattr(authority, "recovery_projection", None)
@@ -754,16 +754,16 @@ async def _continue_gmail_notifications() -> None:
 async def _ensure_memory_bank_task() -> None:
     """Initialize memory or observe an acknowledged erasure after restart. Never raises."""
     try:
-        from hushh_mcp.services.pod_memory_bank import ensure_memory_bank  # noqa: PLC0415
-        from hushh_mcp.services.pod_memory_service import _resolve_log  # noqa: PLC0415
+        from hushh_mcp.services.pod_memory_bank import ensure_memory_bank
+        from hushh_mcp.services.pod_memory_service import _resolve_log
 
         log = None
         try:
             log = _resolve_log()
-        except Exception:  # noqa: BLE001 - no durable record means sealed-log fallback
+        except Exception:
             logger.info("pod_memory_bank.no_durable_store")
         await ensure_memory_bank(store=getattr(log, "_store", None), log=log)
-    except Exception:  # noqa: BLE001
+    except Exception:
         logger.warning("pod_memory_bank.ensure_failed")
 
 
@@ -790,7 +790,7 @@ async def _heartbeat_once(client: Any) -> bool:
         if exc.code == "fenced":
             schedule_fenced_pod_retirement("heartbeat_fenced")
         logger.info("pod.consent_binding_unavailable reason=%s", type(exc).__name__)
-    except Exception as exc:  # noqa: BLE001 - unavailable lease is never a claimed incarnation
+    except Exception as exc:
         logger.info("pod.consent_binding_unavailable reason=%s", type(exc).__name__)
     if _APPLIED_TOMBSTONES:
         body["appliedTombstones"] = list(_APPLIED_TOMBSTONES)
@@ -813,7 +813,7 @@ async def _heartbeat_once(client: Any) -> bool:
         # said why. `PodHubUnavailable` carries no endpoint, token or owner data.
         logger.info("pod.heartbeat_unavailable %s", exc)
         return False
-    except Exception as exc:  # noqa: BLE001 - a heartbeat must never take the pod down
+    except Exception as exc:
         logger.info("pod.heartbeat_failed %s", type(exc).__name__)
         return False
     status = getattr(response, "status_code", 0)
@@ -831,7 +831,7 @@ async def _heartbeat_once(client: Any) -> bool:
     try:
         payload = response.json() if callable(getattr(response, "json", None)) else None
         if isinstance(payload, dict) and payload.get("pendingTombstones"):
-            from hushh_mcp.services.pod_session_authority import (  # noqa: PLC0415
+            from hushh_mcp.services.pod_session_authority import (
                 apply_pending_tombstones,
             )
 
@@ -848,7 +848,7 @@ async def _heartbeat_once(client: Any) -> bool:
         if exc.code == "fenced":
             schedule_fenced_pod_retirement("heartbeat_fenced")
         logger.warning("pod.tombstone_courier_failed %s", type(exc).__name__)
-    except Exception as exc:  # noqa: BLE001 - the beat was recorded; courier work is best effort
+    except Exception as exc:
         logger.warning("pod.tombstone_courier_failed %s", type(exc).__name__)
     return True
 

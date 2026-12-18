@@ -128,7 +128,7 @@ def mds_verified_aaguid(
     resolve = source or _default_source
     try:
         verdict = evaluate_entry(resolve(aid))
-    except Exception as exc:  # noqa: BLE001 -- fail-safe: an MDS error must never grant AAL3
+    except Exception as exc:
         logger.warning("webauthn MDS verify failed for %s: %s", aid, exc)
         return False
     return bool(verdict["verified"])

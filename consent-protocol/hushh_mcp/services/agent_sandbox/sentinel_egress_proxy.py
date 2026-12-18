@@ -139,7 +139,7 @@ class SentinelEgressGatekeeper:
                 payload=payload,
             )
             return entry.seq
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             # NIST AU-5: audit failure must fence outbound egress rather than proceed unlogged.
             raise SentinelEgressError(
                 AUDIT_UNAVAILABLE, "Audit ledger unavailable", status=503

@@ -529,5 +529,5 @@ async def probe_mcp_server(
                         return await _probe_one(client, client_factory, sibling, requested)
                     except Exception:
                         raise error from None
-    except Exception as error:  # noqa: BLE001 - every fault becomes a plain reason
+    except Exception as error:
         return ProbeResult("failed", requested, requested, failure=_failure_reason(error))

@@ -302,7 +302,7 @@ def _prepare_handoff(
     """
     if not spec.upgrade_operation_id:
         return None
-    from hushh_mcp.services.pod_upgrade_handoff import PodUpgradeHandoffClient  # noqa: PLC0415
+    from hushh_mcp.services.pod_upgrade_handoff import PodUpgradeHandoffClient
 
     properties = app.get("properties") or {}
     fqdn = str(((properties.get("configuration") or {}).get("ingress") or {}).get("fqdn") or "")
@@ -330,7 +330,7 @@ def _release_handoff(handoff: Any, spec: PodSpec) -> None:
     client, revision = handoff
     try:
         client.release(operation_id=spec.upgrade_operation_id, incarnation=revision)
-    except Exception:  # noqa: BLE001 - the original failure is the one to report
+    except Exception:
         logger.info("user_azure_backend.handoff_release_failed", exc_info=True)
 
 

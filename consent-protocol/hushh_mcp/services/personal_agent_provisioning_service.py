@@ -510,7 +510,7 @@ def _attempted_recently(marker: Any, *, now: Optional[datetime] = None) -> bool:
 
 def hub_revision() -> str:
     """This process's Cloud Run revision name (``consent-protocol-00061-9p2``), or ''."""
-    import os  # noqa: PLC0415
+    import os
 
     return (os.getenv("K_REVISION") or "").strip()
 
@@ -544,7 +544,7 @@ def _lease_is_fresh(value: Any) -> bool:
     text = str(value or "")
     if not text:
         return False
-    from datetime import datetime, timezone  # noqa: PLC0415
+    from datetime import datetime, timezone
 
     try:
         taken = datetime.fromisoformat(text.split("|", 1)[0])
@@ -600,7 +600,7 @@ class PersonalAgentProvisioningService:
         """
         if self._substrate is not None:
             return self._substrate
-        from hushh_mcp.services.byoc_substrate import resolve_substrate_ensurer  # noqa: PLC0415
+        from hushh_mcp.services.byoc_substrate import resolve_substrate_ensurer
 
         return resolve_substrate_ensurer(spec)
 
@@ -674,7 +674,7 @@ class PersonalAgentProvisioningService:
             return self._backend
         # Deferred: importing the resolver at module scope would pull every backend
         # implementation into any module that touches this service.
-        from hushh_mcp.services.compute_backend import (  # noqa: PLC0415
+        from hushh_mcp.services.compute_backend import (
             resolve_compute_backend_for_spec,
         )
 
@@ -841,9 +841,9 @@ class PersonalAgentProvisioningService:
                 "pod_key_wrapping_alg": pod_key.wrapping_alg if pod_key else None,
             }
             intent = {key: value for key, value in intent.items() if value is not None}
-            from hushh_mcp.services.pod_files.contracts import FilesRefused  # noqa: PLC0415
+            from hushh_mcp.services.pod_files.contracts import FilesRefused
             from hushh_mcp.services.shared_files.registry import (
-                protect_placement_change,  # noqa: PLC0415
+                protect_placement_change,
             )
 
             try:
@@ -1022,11 +1022,11 @@ class PersonalAgentProvisioningService:
             row = await self._registry.get(user_id)
             if not row:
                 return None
-            from hushh_mcp.services.pod_key_collector import refresh_pod_key  # noqa: PLC0415
+            from hushh_mcp.services.pod_key_collector import refresh_pod_key
 
             status = await refresh_pod_key(row, service=self)
             return status if isinstance(status, str) else None
-        except Exception as exc:  # noqa: BLE001 - the heartbeat path finishes what this could not
+        except Exception as exc:
             logger.info("personal_agent.immediate_key_pull_deferred %s", type(exc).__name__)
             return None
 
@@ -1251,7 +1251,7 @@ class PersonalAgentProvisioningService:
             # again. Retried here, and only when the row does not already name a cloud,
             # so the common re-fire costs nothing.
             if not str(existing.get("user_cloud_project") or "").strip():
-                from hushh_mcp.services.byoc_setup_job_service import (  # noqa: PLC0415
+                from hushh_mcp.services.byoc_setup_job_service import (
                     attach_parked_cloud,
                 )
 
@@ -1285,7 +1285,7 @@ class PersonalAgentProvisioningService:
         # A cloud the person proved BEFORE this row existed (the cloud step comes
         # first) is waiting on their setup record; attach it now. Best-effort and
         # never a reason for registration to fail.
-        from hushh_mcp.services.byoc_setup_job_service import (  # noqa: PLC0415
+        from hushh_mcp.services.byoc_setup_job_service import (
             attach_parked_cloud,
         )
 
@@ -2216,7 +2216,7 @@ class PersonalAgentProvisioningService:
             model_credential_mode=cloud.model_credential_mode,
         )
         row2 = await self._registry.get(user_id)
-        from hushh_mcp.services.pod_key_collector import refresh_pod_key  # noqa: PLC0415
+        from hushh_mcp.services.pod_key_collector import refresh_pod_key
 
         # allow_rotation via refresh_pod_key is safe: the key is PULLED from the URL
         # Cloud Run just returned, never accepted from a caller. A pod that restarted
@@ -3271,7 +3271,7 @@ class PersonalAgentProvisioningService:
         are released, so concurrent provisioning cannot be deleted by this call.
         Legacy keyword arguments remain accepted for call compatibility.
         """
-        from hushh_mcp.services.account_service import AccountService  # noqa: PLC0415
+        from hushh_mcp.services.account_service import AccountService
 
         if not user_id:
             raise ValueError("user_id is required")
@@ -3361,7 +3361,7 @@ class PersonalAgentProvisioningService:
             return False
         try:
             live = int(await counter(exclude_user_id=user_id))
-        except Exception:  # noqa: BLE001 -- see docstring: an unknown count fails open
+        except Exception:
             logger.exception("personal_agent.fleet_cap_count_failed")
             return False
         return live >= personal_agent_max_pods()

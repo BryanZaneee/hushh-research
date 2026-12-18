@@ -150,7 +150,7 @@ async def stream_turn_events(
             if not emitted and result.get("text"):
                 await queue.put(("token", {"text": result["text"]}))
             await queue.put(("done", {key: result[key] for key in _METADATA if key in result}))
-        except Exception as exc:  # noqa: BLE001 - private details stay off the wire
+        except Exception as exc:
             logger.warning("pod_turn.stream_failed reason=%s", type(exc).__name__)
             await queue.put(("error", public_error(exc)))
 

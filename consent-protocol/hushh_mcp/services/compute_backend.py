@@ -345,7 +345,7 @@ class PodSpec:
             return
         try:
             self.on_stage(stage)
-        except Exception:  # noqa: BLE001 - a listener's bug is not the pod's problem
+        except Exception:
             pass
 
 

@@ -155,7 +155,7 @@ async def check_content_dates(
                 text = await read_text(file["id"])
             except asyncio.CancelledError:
                 raise
-            except Exception:  # noqa: BLE001 - an unreadable file keeps its metadata date
+            except Exception:
                 text = None
             # Revoked access between the read and this point discards the text.
             await fenced()

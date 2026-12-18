@@ -1458,7 +1458,7 @@ class OneLocationAgentService:
                 key = future_to_key[future]
                 try:
                     results[key] = future.result()
-                except Exception as exc:  # noqa: BLE001 - only optional sections degrade
+                except Exception as exc:
                     if key in required_sections:
                         # An unavailable private-key backup must never look
                         # absent: bootstrap could replace the account key.
@@ -2088,7 +2088,7 @@ class OneLocationAgentService:
                     **data,
                 },
             )
-        except Exception as exc:  # noqa: BLE001 - sync delivery is best-effort
+        except Exception as exc:
             logger.warning("one.location.settings_sse_skipped setting=%s error=%s", setting, exc)
         self._send_metadata_notification(
             user_id=user_id,
@@ -6144,7 +6144,7 @@ class OneLocationAgentService:
                     "contact_user_id": contact_user_id,
                 },
             )
-        except Exception as exc:  # noqa: BLE001 - safety path must fail closed
+        except Exception as exc:
             logger.warning(
                 "one_location.sms_contact_lookup_failed owner=%s contact=%s error=%s",
                 redact_log_field("owner_user_id", owner_user_id),
@@ -6422,7 +6422,7 @@ class OneLocationAgentService:
                     "owner_display_label": owner_label,
                 },
             )
-        except Exception:  # noqa: BLE001 - announcement must never fail the change
+        except Exception:
             logger.exception("one_location.sms_contact_notification_failed")
 
     def _send_location_share_created_notification(
@@ -10427,7 +10427,7 @@ class OneLocationAgentService:
         if not read_only_state:
             try:
                 self._expire_stale_requests(user_id)
-            except Exception as exc:  # noqa: BLE001 - compatibility housekeeping
+            except Exception as exc:
                 logger.warning(
                     "one_location.list_state.expire_stale_requests_failed user=%s error=%s",
                     user_id,
@@ -10435,7 +10435,7 @@ class OneLocationAgentService:
                 )
             try:
                 self._expire_stale_grants(user_id)
-            except Exception as exc:  # noqa: BLE001 - compatibility housekeeping
+            except Exception as exc:
                 logger.warning(
                     "one_location.list_state.expire_stale_failed user=%s error=%s",
                     user_id,
@@ -10447,7 +10447,7 @@ class OneLocationAgentService:
         if not consent_only:
             try:
                 recipients = self.list_verified_recipients(owner_user_id=user_id)
-            except Exception as exc:  # noqa: BLE001
+            except Exception as exc:
                 if require_complete:
                     raise
                 logger.warning(
@@ -10464,7 +10464,7 @@ class OneLocationAgentService:
 
                 circle_service = OneLocationCircleService()
                 named_circles = circle_service.list_circles(user_id=user_id)
-            except Exception as exc:  # noqa: BLE001 - additive schema rollout
+            except Exception as exc:
                 if require_complete:
                     raise
                 logger.warning(
@@ -10484,7 +10484,7 @@ class OneLocationAgentService:
                 expire_stale=not read_only_state,
                 **({"require_complete": True} if require_complete else {}),
             )
-        except Exception as exc:  # noqa: BLE001 - additive schema rollout
+        except Exception as exc:
             if getattr(exc, "code", None) == "DIRECTORY_IDENTITY_UNAVAILABLE":
                 raise OneLocationAgentError(
                     "DIRECTORY_IDENTITY_UNAVAILABLE",
@@ -13249,7 +13249,7 @@ class OneLocationAgentService:
                             **{k: v for k, v in wakeup_data.items() if v is not None},
                         },
                     )
-                except Exception as exc:  # noqa: BLE001 - best-effort owner wake-up
+                except Exception as exc:
                     logger.warning("one.location.auto_approve_owner_sse_skipped error=%s", exc)
 
             if _notification_outbox is None:
@@ -13749,7 +13749,7 @@ class OneLocationAgentService:
                     metadata={"blocked_user_id": blocked_user_id},
                     required=False,
                 )
-            except Exception:  # noqa: BLE001
+            except Exception:
                 logger.warning("one_location.peer_unblock.audit_failed")
         return {"blockedUserId": blocked_user_id, "blocked": False, "changed": bool(removed)}
 
@@ -13827,7 +13827,7 @@ class OneLocationAgentService:
                     },
                     required=False,
                 )
-            except Exception:  # noqa: BLE001
+            except Exception:
                 logger.warning("one_location.revoke_all.audit_failed")
         return {
             "revokedCount": len(revoked_ids),
@@ -13862,7 +13862,7 @@ class OneLocationAgentService:
 
             settings = OneLocationAccountSettingsService(self).get(user_id=owner_user_id)
             priority_ids = list(settings.sos_priority_user_ids or ())
-        except Exception:  # noqa: BLE001
+        except Exception:
             priority_ids = []
         sms_ids = self.list_sms_contact_ids(owner_user_id=owner_user_id)
         recipients = self.list_verified_recipients(owner_user_id=owner_user_id)
@@ -13921,7 +13921,7 @@ class OneLocationAgentService:
                         grant_id=str(grant["id"]),
                         envelope=env,
                     )
-                except Exception:  # noqa: BLE001 - publisher bridge sends next fix
+                except Exception:
                     logger.warning("one_location.emergency_override.envelope_store_failed")
             grants.append(grant)
 
@@ -13937,7 +13937,7 @@ class OneLocationAgentService:
                 },
                 required=False,
             )
-        except Exception:  # noqa: BLE001
+        except Exception:
             logger.warning("one_location.emergency_override.audit_failed")
 
         return {
@@ -14131,7 +14131,7 @@ class OneLocationAgentService:
                         names = member_circles.setdefault(muid, [])
                         if matched_cname not in names:
                             names.append(matched_cname)
-            except Exception:  # noqa: BLE001 - fallback for unit stubs without raw SQL table
+            except Exception:
                 for fallback_cid, fallback_cname in circle_name_by_id.items():
                     try:
                         if hasattr(circle_svc, "list_circle_members"):
@@ -14151,7 +14151,7 @@ class OneLocationAgentService:
                                 names = member_circles.setdefault(muid, [])
                                 if fallback_cname not in names:
                                     names.append(fallback_cname)
-                    except Exception:  # noqa: BLE001
+                    except Exception:
                         pass
         people: list[dict[str, Any]] = []
         for item in recipients:
@@ -14202,7 +14202,7 @@ class OneLocationAgentService:
         if recipient_ids:
             try:
                 owner_label = _identity_notification_label(self._identity_row(owner_user_id))
-            except Exception:  # noqa: BLE001
+            except Exception:
                 owner_label = "Someone"
         notified_count = 0
         push_queued_count = 0
@@ -14234,7 +14234,7 @@ class OneLocationAgentService:
                     },
                 )
                 sse_sent = True
-            except Exception:  # noqa: BLE001
+            except Exception:
                 logger.warning("one_location.sos.safe_stop_sse_failed")
             push_queued = False
             try:
@@ -14248,7 +14248,7 @@ class OneLocationAgentService:
                     data=event_data,
                     show_alert=True,
                 )
-            except Exception:  # noqa: BLE001
+            except Exception:
                 logger.warning("one_location.sos.safe_stop_push_failed")
             if push_queued:
                 push_queued_count += 1
@@ -14266,7 +14266,7 @@ class OneLocationAgentService:
                 },
                 required=False,
             )
-        except Exception:  # noqa: BLE001
+        except Exception:
             logger.warning("one_location.sos.safe_stop_audit_failed")
         return {
             "status": "sos_stopped",
@@ -14315,7 +14315,7 @@ class OneLocationAgentService:
                 },
                 required=False,
             )
-        except Exception:  # noqa: BLE001
+        except Exception:
             logger.warning("one_location.sos.test_audit_failed")
         if ordered_names:
             summary = (
@@ -14447,7 +14447,7 @@ class OneLocationAgentService:
                             "status": "active",
                         },
                     )
-        except Exception:  # noqa: BLE001 - nearby check-in lookup is additive and fault-isolated
+        except Exception:
             logger.debug("location.checkin_history.nearby_lookup_skipped", exc_info=False)
         return {
             "days": bounded_days,
@@ -14562,7 +14562,7 @@ class OneLocationAgentService:
                             if mins
                             else f"{hrs} hour{'s' if hrs != 1 else ''} left"
                         )
-                except Exception:  # noqa: BLE001
+                except Exception:
                     remaining_label = "active"
             links.append(
                 {
@@ -14605,7 +14605,7 @@ class OneLocationAgentService:
                 try:
                     if _parse_datetime(exp_raw, field_name="expiresAt") <= now:
                         continue
-                except Exception:  # noqa: BLE001
+                except Exception:
                     pass
             active.append(
                 {

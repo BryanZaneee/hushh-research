@@ -70,7 +70,7 @@ async def _read_mode(user_id: str, resolve_mode: ModeResolver | None) -> str:
     resolver = resolve_mode or get_owner_hosting_mode
     try:
         mode = await resolver(user_id)
-    except Exception as exc:  # noqa: BLE001 - an unreadable placement is never permission
+    except Exception as exc:
         logger.warning("hub_content_admission.placement_unreadable reason=%s", type(exc).__name__)
         return "unknown"
     return mode if isinstance(mode, str) else "unknown"

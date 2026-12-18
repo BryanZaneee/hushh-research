@@ -270,7 +270,7 @@ async def _fetch_pdf_bytes(url: str) -> tuple[bytes, str]:
     except httpx.HTTPError as exc:
         logger.info("ria.brochure_fetch_failed error=%s", type(exc).__name__)
         return b"", f"fetch_failed:{type(exc).__name__}"
-    except Exception as exc:  # noqa: BLE001 - enrichment never raises
+    except Exception as exc:
         logger.info("ria.brochure_fetch_error error=%s", type(exc).__name__)
         return b"", f"fetch_error:{type(exc).__name__}"
 
@@ -304,7 +304,7 @@ def _extract_pdf_text(data: bytes) -> str:
         for page in pdf.pages[:MAX_PAGES]:
             try:
                 pages.append(page.extract_text() or "")
-            except Exception:  # noqa: BLE001 - one bad page is not a failed read
+            except Exception:
                 continue
     return "\n".join(pages)
 
@@ -312,7 +312,7 @@ def _extract_pdf_text(data: bytes) -> str:
 async def _brochure_text(data: bytes) -> tuple[str, str]:
     try:
         raw = await asyncio.to_thread(_extract_pdf_text, data)
-    except Exception as exc:  # noqa: BLE001 - a corrupt filing is an empty result
+    except Exception as exc:
         logger.info("ria.brochure_parse_failed error=%s", type(exc).__name__)
         return "", f"parse_failed:{type(exc).__name__}"
     text = strip_table_of_contents(raw).strip()
@@ -334,7 +334,7 @@ async def _run_model(prompt: str) -> tuple[dict[str, Any], str]:
         from hushh_mcp.runtime_providers import build_managed_runtime_client
 
         client = build_managed_runtime_client("gemini")
-    except Exception as exc:  # noqa: BLE001 - no brain is an empty result
+    except Exception as exc:
         logger.info("ria.brochure_model_unavailable error=%s", type(exc).__name__)
         return {}, f"model_unavailable:{type(exc).__name__}"
     if client is None:
@@ -360,7 +360,7 @@ async def _run_model(prompt: str) -> tuple[dict[str, Any], str]:
                 consent_token=_RIA_BROCHURE_CONSENT_TOKEN,
                 timeout_seconds=max(30.0, gene.performance.latency_p95_ms / 1000),
             )
-        except Exception as exc:  # noqa: BLE001 - enrichment never raises
+        except Exception as exc:
             logger.info("ria.brochure_model_failed error=%s", type(exc).__name__)
             return {}, f"model_failed:{type(exc).__name__}"
         if not isinstance(parsed, dict):
@@ -384,7 +384,7 @@ async def _run_model(prompt: str) -> tuple[dict[str, Any], str]:
             contents=prompt,
             config=config,
         )
-    except Exception as exc:  # noqa: BLE001 - enrichment never raises
+    except Exception as exc:
         logger.info("ria.brochure_model_failed error=%s", type(exc).__name__)
         return {}, f"model_failed:{type(exc).__name__}"
     try:
@@ -541,12 +541,12 @@ async def enrich_claimed_profile(
             firm.get("brochures") or [],
             firm_name=_clean_text(firm.get("name")),
         )
-    except Exception:  # noqa: BLE001 - extraction is contractually non-raising
+    except Exception:
         logger.warning("ria.brochure_extract_unexpected_error", exc_info=True)
 
     try:
         bio = build_factual_bio(metadata)
-    except Exception:  # noqa: BLE001 - a missing bio is not a failed claim
+    except Exception:
         logger.warning("ria.brochure_bio_failed", exc_info=True)
         bio = ""
 
@@ -580,7 +580,7 @@ async def enrich_claimed_profile(
                 _clean_text(extracted.get("source_filed_on")) if has_brochure_values else ""
             ),
         )
-    except Exception:  # noqa: BLE001 - the profile write can never fail a claim
+    except Exception:
         logger.warning("ria.brochure_profile_write_failed", exc_info=True)
         return {"status": "write_failed"}
 

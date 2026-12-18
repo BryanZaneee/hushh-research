@@ -73,7 +73,7 @@ def _notify_callback(_conn, _pid, _channel, payload: str) -> None:
         parsed = json.loads(payload or "{}")
         user_id = str(parsed.get("user_id") or "")
         seq = int(parsed.get("seq") or 0)
-    except Exception:  # noqa: BLE001 - a malformed doorbell is just no doorbell
+    except Exception:
         return
     if not user_id:
         return
@@ -101,7 +101,7 @@ async def run_pod_lifecycle_listener() -> None:
         from db.connection import get_pool
 
         pool = await get_pool()
-    except Exception as exc:  # noqa: BLE001 - no pool means degrade, not crash
+    except Exception as exc:
         logger.warning("pod_lifecycle_listener.pool_unavailable err=%s", type(exc).__name__)
         return
     while True:

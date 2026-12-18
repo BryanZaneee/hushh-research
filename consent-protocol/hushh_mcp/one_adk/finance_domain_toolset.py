@@ -341,7 +341,7 @@ async def _load_in_pod_financial_mirror(
             )
             if isinstance(loaded, dict):
                 return _normalize_financial_mirror(loaded)
-    except Exception:  # noqa: BLE001 - fail closed when mirror unavailable
+    except Exception:
         return None
     return None
 

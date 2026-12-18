@@ -503,7 +503,7 @@ def _maybe_stage_optimizer_surface(
         )
         stage_ephemeral_optimizer_surface(call_id, surface)
         return call_id
-    except Exception:  # noqa: BLE001 - fall back to normal SavedPortfolio card on any error
+    except Exception:
         return None
 
 

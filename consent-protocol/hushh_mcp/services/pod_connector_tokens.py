@@ -138,7 +138,7 @@ class PodGoogleTokenSource:
     def _log(self) -> Any:
         if self._log_resolver is not None:
             return self._log_resolver()
-        from hushh_mcp.services.pod_memory_service import _resolve_log  # noqa: PLC0415
+        from hushh_mcp.services.pod_memory_service import _resolve_log
 
         return _resolve_log()
 
@@ -326,7 +326,7 @@ async def _advance_or_false(
     **changes: Any,
 ) -> bool:
     """Write the next generation; False (logged by type only) when it could not land."""
-    from hushh_mcp.services.pod_commit_log import PodLogConflict, PodLogFenced  # noqa: PLC0415
+    from hushh_mcp.services.pod_commit_log import PodLogConflict, PodLogFenced
 
     try:
         advanced = await store.advance_credential(

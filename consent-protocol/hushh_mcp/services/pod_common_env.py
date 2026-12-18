@@ -18,8 +18,8 @@ _GOOGLE_MODEL_ENV = frozenset({"GOOGLE_GENAI_USE_VERTEXAI"})
 
 def shared_non_gcp_pod_env(spec: PodSpec, region: str) -> list[dict[str, str]]:
     """Return the shared pod env entries stripped of hub/managed/Vertex-only keys."""
-    from hushh_mcp.services.gcp_backend import GcpBackend  # noqa: PLC0415
-    from hushh_mcp.services.user_gcp_backend import _MANAGED_ONLY_ENV  # noqa: PLC0415
+    from hushh_mcp.services.gcp_backend import GcpBackend
+    from hushh_mcp.services.user_gcp_backend import _MANAGED_ONLY_ENV
 
     rendered = GcpBackend(project="", region=region, image="", live=False).render_deploy_config(
         spec

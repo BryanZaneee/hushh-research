@@ -85,7 +85,7 @@ class PuppyLocalBrokerTransport(PuppyRelayTransport):
         if not self._owner or not self._device_id:
             raise ValueError("Puppy local transport needs the owner and the device")
         if broker is None:
-            from hushh_mcp.services.puppy_broker import BROKER  # noqa: PLC0415
+            from hushh_mcp.services.puppy_broker import BROKER
 
             broker = BROKER
         self._broker = broker
@@ -98,7 +98,7 @@ class PuppyLocalBrokerTransport(PuppyRelayTransport):
     async def _frames(
         self, request: NeutralRequest, *, model: str
     ) -> AsyncGenerator[dict[str, Any], None]:
-        from hushh_mcp.services.puppy_broker import (  # noqa: PLC0415
+        from hushh_mcp.services.puppy_broker import (
             PuppyBrokerFenced,
             PuppyBrokerOffline,
         )
@@ -164,26 +164,26 @@ def select_puppy_transport(
     signed BYOC device binding and owner/pod identity. A missing direct link is a
     refusal; it never falls back to a hub relay or another inference target.
     """
-    from hushh_mcp.runtime_settings import pod_mode  # noqa: PLC0415
-    from hushh_mcp.services.pod_config import active_pod_config  # noqa: PLC0415
+    from hushh_mcp.runtime_settings import pod_mode
+    from hushh_mcp.services.pod_config import active_pod_config
 
     device = str(device_id or "").strip()
     owner = str(os.getenv("HUSSH_ID") or "").strip()
     if not pod_mode() or not device or not owner or not active_pod_config().puppy_broker:
         return None
-    from hushh_mcp.services.puppy_broker import BROKER  # noqa: PLC0415
+    from hushh_mcp.services.puppy_broker import BROKER
 
     if not BROKER.is_linked((owner, device)):
         return None
     incarnation = None
     try:
-        from hushh_mcp.services.pod_session_authority import (  # noqa: PLC0415
+        from hushh_mcp.services.pod_session_authority import (
             active_session_authority,
         )
 
         authority = active_session_authority()
         incarnation = authority.lease if authority is not None else None
-    except Exception:  # noqa: BLE001 - no authority means no fence to consult
+    except Exception:
         incarnation = None
     return PuppyLocalBrokerTransport(
         hushh_id=owner,

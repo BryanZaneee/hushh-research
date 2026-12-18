@@ -101,7 +101,7 @@ def put_blob(name, data, content_type="text/plain"):
             with _open(request, 120) as response:
                 response.read()
             return
-        except Exception:  # noqa: BLE001 - retried, then raised
+        except Exception:
             if attempt == 3:
                 raise
             time.sleep(2**attempt)

@@ -1751,7 +1751,7 @@ class GmailLiveReceiptsService:
                     buf.extend(chunk[: _MAX_ERROR_BODY_BYTES - len(buf)])
                     if len(buf) >= _MAX_ERROR_BODY_BYTES:
                         break
-        except Exception:  # noqa: BLE001
+        except Exception:
             return False
         try:
             payload = json.loads(buf)

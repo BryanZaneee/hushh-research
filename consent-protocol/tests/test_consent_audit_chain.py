@@ -232,7 +232,7 @@ class _StubChain(ConsentAuditChainService):
     def __init__(self, receipts):
         self._receipts = receipts
 
-    async def list_receipts(self, subject_id, limit=5000, ledger=cac.LEDGER_CONSENT):  # noqa: ARG002
+    async def list_receipts(self, subject_id, limit=5000, ledger=cac.LEDGER_CONSENT):
         return self._receipts
 
 

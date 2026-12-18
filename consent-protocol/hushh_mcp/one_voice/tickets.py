@@ -151,7 +151,7 @@ async def consume_ticket(ticket: str | None, *, registry: Any | None = None) -> 
     store = registry or NonceRegistry()
     try:
         registered = await store.register(claims.nonce, claims.expires_at)
-    except Exception:  # noqa: BLE001 - never fail open
+    except Exception:
         raise TicketError("ticket_registry_unavailable") from None
     if not registered:
         raise TicketError("ticket_replayed")

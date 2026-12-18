@@ -352,7 +352,7 @@ def _wire_connecting_pass(monkeypatch, *, row, advanced=None, mark_returns=True)
     """One sweep pass over `row`: canned registry read, canned key collection, and
     recorders in place of the failure write and the feed projection."""
 
-    async def _get(self, user_id):  # noqa: ARG001 - the class-method signature
+    async def _get(self, user_id):
         return row
 
     monkeypatch.setattr(
@@ -367,7 +367,7 @@ def _wire_connecting_pass(monkeypatch, *, row, advanced=None, mark_returns=True)
 
     marked: list[dict] = []
 
-    async def _mark(self, *, user_id, reason, detail=""):  # noqa: ARG001
+    async def _mark(self, *, user_id, reason, detail=""):
         marked.append({"user_id": user_id, "reason": reason, "detail": detail})
         return mark_returns
 
@@ -473,7 +473,7 @@ async def test_a_handshake_failed_row_is_never_auto_reprovisioned(wired, monkeyp
         },
     }
 
-    async def _get(self, user_id):  # noqa: ARG001
+    async def _get(self, user_id):
         return row
 
     monkeypatch.setattr(
@@ -487,7 +487,7 @@ async def test_a_handshake_failed_row_is_never_auto_reprovisioned(wired, monkeyp
         def __init__(self):
             consulted.append("constructed")
 
-        async def get_many(self, user_ids):  # noqa: ARG002
+        async def get_many(self, user_ids):
             consulted.append("read")
             return {}
 
@@ -616,7 +616,7 @@ async def test_owner_exists_resolves_reenrolled_generation_owner_to_firebase_uid
     )
     monkeypatch.setattr("api.utils.firebase_admin.get_firebase_auth_app", lambda: "app")
 
-    def _get_user(uid, *, app=None):  # noqa: ARG001
+    def _get_user(uid, *, app=None):
         looked_up.append(uid)
         if uid != firebase_uid:
             raise firebase_auth.UserNotFoundError("no such user")

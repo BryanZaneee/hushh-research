@@ -140,7 +140,7 @@ async def require_hosted_pilot_selection(
         elif not _pending_hosted_choice(row, owner_id, hushh_id):
             raise ValueError
         return HostedPilotSelection(owner_id, hushh_id, deepcopy(row))
-    except Exception as exc:  # noqa: BLE001 - missing policy/schema/read authority must deny
+    except Exception as exc:
         if deploy_lane() == "dev":
             from hushh_mcp.services.hosted_dev_pilot_extension import select_extension_slot
 
@@ -155,7 +155,7 @@ async def require_hosted_pilot_selection(
                 )
                 if extension is not None:
                     return extension
-            except Exception:  # noqa: BLE001 - fall through to canonical denial
+            except Exception:
                 pass
         raise HostedTierNotPermittedError("Hosted pilot selection is unavailable") from exc
 

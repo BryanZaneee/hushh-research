@@ -1048,7 +1048,7 @@ async def test_consent_center_summary_uses_surface_loaders_without_get_center(mo
     service = ConsentCenterService()
     contributor_calls = {"location": 0, "marketplace": 0, "connections": 0}
 
-    async def _unexpected_get_center(*_args, **_kwargs):  # noqa: ANN002,ANN003
+    async def _unexpected_get_center(*_args, **_kwargs):
         raise AssertionError("get_center should not be used for summary counts")
 
     async def _pending(_user_id: str):
@@ -1246,7 +1246,7 @@ async def test_consent_center_summary_explicit_opt_out_uses_legacy_surface_count
         calls.append((user_id, actor, surface))
         return {"pending": 3, "active": 2, "previous": 1}[surface]
 
-    async def _unexpected(*_args, **_kwargs):  # noqa: ANN002, ANN003
+    async def _unexpected(*_args, **_kwargs):
         raise AssertionError("V2 loaders must not run while explicitly disabled")
 
     monkeypatch.setattr(service, "_get_surface_count", _surface_count)
@@ -1299,7 +1299,7 @@ async def test_consent_center_summary_connections_mode_fetches_entries_once(monk
 async def test_consent_center_list_investor_pending_avoids_monolithic_center(monkeypatch):
     service = ConsentCenterService()
 
-    async def _unexpected_get_center(*_args, **_kwargs):  # noqa: ANN002,ANN003
+    async def _unexpected_get_center(*_args, **_kwargs):
         raise AssertionError("get_center should not be used for paged list loading")
 
     async def _pending(_user_id: str):
@@ -1698,7 +1698,7 @@ async def test_queue_ria_invite_email_delivery_records_queue_and_success_metadat
             _ = target_email
             return "qa@example.com"
 
-        def send_ria_invite(self, **kwargs):  # noqa: ANN003
+        def send_ria_invite(self, **kwargs):
             captured["send_kwargs"] = kwargs
             return SimpleNamespace(
                 accepted=True,
@@ -1710,7 +1710,7 @@ async def test_queue_ria_invite_email_delivery_records_queue_and_success_metadat
             )
 
     class _FakeQueue:
-        async def enqueue(self, **kwargs):  # noqa: ANN003
+        async def enqueue(self, **kwargs):
             captured["enqueue_kwargs"] = kwargs
             return {
                 "accepted": True,

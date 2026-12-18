@@ -1861,7 +1861,7 @@ class GmailDeliveryService:
                 payload=sealed_fields,
                 version=seal_version,
             )
-        except Exception as exc:  # noqa: BLE001 - never persist what could not be sealed
+        except Exception as exc:
             logger.warning("gmail.schedule.seal_failed error=%s", type(exc).__name__)
             raise GmailDeliveryError(
                 "SCHEDULE_SEAL_FAILED",

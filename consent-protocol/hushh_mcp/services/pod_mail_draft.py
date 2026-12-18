@@ -497,7 +497,7 @@ def report(kind: str, **data: Any) -> None:
         return
     try:
         callback(kind, data)
-    except Exception:  # noqa: BLE001 - watching a draft never breaks it
+    except Exception:
         _logger.debug("mail_draft_progress_failed")
 
 

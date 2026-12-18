@@ -97,7 +97,7 @@ def current_jit_token() -> str:
 
 
 def _federation_configured() -> bool:
-    from hushh_mcp.services import azure_federation  # noqa: PLC0415
+    from hushh_mcp.services import azure_federation
 
     try:
         azure_federation.app_client_id()
@@ -111,9 +111,9 @@ def verified_handle(
     hushh_id: str, observation: AzureAgentObservation, *, placement: dict[str, str]
 ) -> BackendHandle:
     """The registry handle for an agent bound to THIS person, or a refusal."""
-    from hushh_mcp.services.azure_agent_setup import binding_is_valid  # noqa: PLC0415
-    from hushh_mcp.services.gcp_backend import A2A_ADDRESS_BASE  # noqa: PLC0415
-    from hushh_mcp.services.pod_release import image_digest  # noqa: PLC0415
+    from hushh_mcp.services.azure_agent_setup import binding_is_valid
+    from hushh_mcp.services.gcp_backend import A2A_ADDRESS_BASE
+    from hushh_mcp.services.pod_release import image_digest
 
     subscription, group = placement["subscriptionId"], placement["resourceGroup"]
     tags = observation.tags
@@ -205,7 +205,7 @@ class UserAzureBackend(RegistryPruneHook):
     def _observer(self) -> ArmClient:
         if self._observer_factory is not None:
             return self._observer_factory()
-        from hushh_mcp.services import azure_federation  # noqa: PLC0415
+        from hushh_mcp.services import azure_federation
 
         return ArmClient(lambda: azure_federation.app_token(self._tenant).access_token)
 
@@ -325,9 +325,9 @@ class UserAzureBackend(RegistryPruneHook):
 
     async def upgrade(self, spec: PodSpec) -> BackendHandle:
         """Move the agent to the approved digest. Needs ``jit_person_authority``."""
-        from hushh_mcp.services.azure_agent_upgrade import upgrade_agent  # noqa: PLC0415
+        from hushh_mcp.services.azure_agent_upgrade import upgrade_agent
         from hushh_mcp.services.azure_hosted_authority import upgrade_authority
-        from hushh_mcp.services.azure_setup_worker import run_setup_thread  # noqa: PLC0415
+        from hushh_mcp.services.azure_setup_worker import run_setup_thread
 
         token = current_jit_token()
 
@@ -365,7 +365,7 @@ class UserAzureBackend(RegistryPruneHook):
         self, spec: PodSpec, receipt: dict[str, Any]
     ) -> Optional[BackendHandle]:
         """Resolve a crashed update's lease on the observer's reads (no person token)."""
-        from hushh_mcp.services.azure_agent_upgrade import observe_upgrade  # noqa: PLC0415
+        from hushh_mcp.services.azure_agent_upgrade import observe_upgrade
 
         return await asyncio.to_thread(observe_upgrade, self, spec, receipt, self._observer())
 

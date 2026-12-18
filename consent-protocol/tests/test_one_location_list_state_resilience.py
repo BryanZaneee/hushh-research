@@ -30,7 +30,7 @@ def _isolate_list_state_dependencies(monkeypatch):
     monkeypatch.setattr(
         OneLocationAgentService,
         "get_auto_approve_preference",
-        lambda self, *, user_id: {  # noqa: ARG005
+        lambda self, *, user_id: {
             "enabled": False,
             "scope": None,
             "enabledAt": None,
@@ -40,7 +40,7 @@ def _isolate_list_state_dependencies(monkeypatch):
     monkeypatch.setattr(
         OneLocationAgentService,
         "get_nearby_check_in_defaults",
-        lambda self, *, user_id: {  # noqa: ARG005
+        lambda self, *, user_id: {
             "durationMinutes": 120,
             "savedAt": None,
         },
@@ -53,12 +53,12 @@ def _isolate_list_state_dependencies(monkeypatch):
     monkeypatch.setattr(
         OneLocationCircleService,
         "list_circles",
-        lambda self, *, user_id: [],  # noqa: ARG005
+        lambda self, *, user_id: [],
     )
     monkeypatch.setattr(
         OneLocationCircleService,
         "list_member_invites",
-        lambda self, **kwargs: [],  # noqa: ARG005
+        lambda self, **kwargs: [],
     )
 
 
@@ -69,13 +69,13 @@ class _PartialFailureService(OneLocationAgentService):
         self.section_calls: list[str] = []
 
     # Housekeeping + recommendations are no-ops / empty in this harness.
-    def _expire_stale_grants(self, user_id: str) -> None:  # noqa: ARG002
+    def _expire_stale_grants(self, user_id: str) -> None:
         return None
 
-    def list_verified_recipients(self, *, owner_user_id: str, limit: int = 50):  # noqa: ARG002
+    def list_verified_recipients(self, *, owner_user_id: str, limit: int = 50):
         return []
 
-    def _execute_many(self, sql: str, params=None):  # noqa: ARG002
+    def _execute_many(self, sql: str, params=None):
         # The received_grants section selects "o.display_name AS owner_display_name".
         if "owner_display_name" in sql:
             raise RuntimeError("simulated schema drift on received_grants join")
@@ -85,13 +85,13 @@ class _PartialFailureService(OneLocationAgentService):
 class _RecipientsFailureService(OneLocationAgentService):
     """Service whose recipients lookup raises; sections return empty."""
 
-    def _expire_stale_grants(self, user_id: str) -> None:  # noqa: ARG002
+    def _expire_stale_grants(self, user_id: str) -> None:
         return None
 
-    def list_verified_recipients(self, *, owner_user_id: str, limit: int = 50):  # noqa: ARG002
+    def list_verified_recipients(self, *, owner_user_id: str, limit: int = 50):
         raise RuntimeError("simulated recipients failure")
 
-    def _execute_many(self, sql: str, params=None):  # noqa: ARG002
+    def _execute_many(self, sql: str, params=None):
         return []
 
 
@@ -149,13 +149,13 @@ def test_list_state_degrades_when_recipients_fail():
 
 def test_list_state_raises_nothing_for_clean_empty_user():
     class _EmptyService(OneLocationAgentService):
-        def _expire_stale_grants(self, user_id: str) -> None:  # noqa: ARG002
+        def _expire_stale_grants(self, user_id: str) -> None:
             return None
 
-        def list_verified_recipients(self, *, owner_user_id: str, limit: int = 50):  # noqa: ARG002
+        def list_verified_recipients(self, *, owner_user_id: str, limit: int = 50):
             return []
 
-        def _execute_many(self, sql: str, params=None):  # noqa: ARG002
+        def _execute_many(self, sql: str, params=None):
             return []
 
     state = _EmptyService().list_state(user_id="user_a")
@@ -168,13 +168,13 @@ def test_list_state_network_connections_sourced_from_trusted():
     """networkConnections must be sourced from trusted_connections, not the legacy table."""
 
     class _TrustedConnectionsService(OneLocationAgentService):
-        def _expire_stale_grants(self, user_id: str) -> None:  # noqa: ARG002
+        def _expire_stale_grants(self, user_id: str) -> None:
             return None
 
-        def list_verified_recipients(self, *, owner_user_id: str, limit: int = 50):  # noqa: ARG002
+        def list_verified_recipients(self, *, owner_user_id: str, limit: int = 50):
             return []
 
-        def _execute_many(self, sql: str, params=None):  # noqa: ARG002
+        def _execute_many(self, sql: str, params=None):
             if "trusted_connections" in sql:
                 return [
                     {
@@ -201,10 +201,10 @@ def test_list_state_is_read_only_and_projects_expired_invites(monkeypatch):
     monkeypatch.setenv("ONE_LOCATION_READ_ONLY_STATE_ENABLED", "true")
 
     class _ReadOnlyService(OneLocationAgentService):
-        def list_verified_recipients(self, *, owner_user_id: str, limit: int = 50):  # noqa: ARG002
+        def list_verified_recipients(self, *, owner_user_id: str, limit: int = 50):
             return []
 
-        def _execute_many(self, sql: str, params=None):  # noqa: ARG002
+        def _execute_many(self, sql: str, params=None):
             normalized = sql.strip().upper()
             assert not normalized.startswith(("UPDATE", "INSERT", "DELETE", "WITH STALE"))
             if "FROM ONE_LOCATION_PUBLIC_INVITES" in normalized:
@@ -227,10 +227,10 @@ def test_list_state_is_read_only_and_projects_expired_grants(monkeypatch):
     monkeypatch.setenv("ONE_LOCATION_READ_ONLY_STATE_ENABLED", "true")
 
     class _ReadOnlyGrantService(OneLocationAgentService):
-        def list_verified_recipients(self, *, owner_user_id: str, limit: int = 50):  # noqa: ARG002
+        def list_verified_recipients(self, *, owner_user_id: str, limit: int = 50):
             return []
 
-        def _execute_many(self, sql: str, params=None):  # noqa: ARG002
+        def _execute_many(self, sql: str, params=None):
             normalized = sql.strip().upper()
             assert not normalized.startswith(("UPDATE", "INSERT", "DELETE", "WITH STALE"))
             if "FROM ONE_LOCATION_SHARE_GRANTS G" in normalized:
@@ -257,16 +257,16 @@ def test_list_state_defaults_to_read_only_without_effective_flag(monkeypatch, co
         monkeypatch.setenv("ONE_LOCATION_READ_ONLY_STATE_ENABLED", configured_value)
 
     class _DefaultReadOnlyService(OneLocationAgentService):
-        def _expire_stale_grants(self, user_id: str) -> None:  # noqa: ARG002
+        def _expire_stale_grants(self, user_id: str) -> None:
             raise AssertionError("GET state must not expire or notify by default")
 
-        def list_verified_recipients(self, *, owner_user_id: str, limit: int = 50):  # noqa: ARG002
+        def list_verified_recipients(self, *, owner_user_id: str, limit: int = 50):
             return []
 
-        def get_auto_approve_preference(self, *, user_id: str):  # noqa: ARG002
+        def get_auto_approve_preference(self, *, user_id: str):
             return {"enabled": False, "scope": None, "enabledAt": None, "ruleVersion": 0}
 
-        def _execute_many(self, sql: str, params=None):  # noqa: ARG002
+        def _execute_many(self, sql: str, params=None):
             return []
 
     state = _DefaultReadOnlyService().list_state(user_id="owner")
@@ -284,13 +284,13 @@ def test_list_state_explicit_false_retains_rollback_housekeeping(monkeypatch):
         def _expire_stale_grants(self, user_id: str) -> None:
             self.expire_calls.append(user_id)
 
-        def list_verified_recipients(self, *, owner_user_id: str, limit: int = 50):  # noqa: ARG002
+        def list_verified_recipients(self, *, owner_user_id: str, limit: int = 50):
             return []
 
-        def get_auto_approve_preference(self, *, user_id: str):  # noqa: ARG002
+        def get_auto_approve_preference(self, *, user_id: str):
             return {"enabled": False, "scope": None, "enabledAt": None, "ruleVersion": 0}
 
-        def _execute_many(self, sql: str, params=None):  # noqa: ARG002
+        def _execute_many(self, sql: str, params=None):
             return []
 
     service = _CompatibilityService()

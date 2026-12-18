@@ -104,7 +104,7 @@ class TestNotifyCallbackTaskManagement:
         async def _run():
             barrier = asyncio.Event()
 
-            async def _slow_handle(payload: str) -> None:  # noqa: ARG001
+            async def _slow_handle(payload: str) -> None:
                 await barrier.wait()  # block so we can inspect mid-flight
 
             with patch("api.consent_listener._handle_notify", side_effect=_slow_handle):
@@ -135,7 +135,7 @@ class TestNotifyCallbackTaskManagement:
         """After _handle_notify returns the task must be discarded from the set."""
 
         async def _run():
-            async def _fast_handle(payload: str) -> None:  # noqa: ARG001
+            async def _fast_handle(payload: str) -> None:
                 pass
 
             with patch("api.consent_listener._handle_notify", side_effect=_fast_handle):
@@ -156,7 +156,7 @@ class TestNotifyCallbackTaskManagement:
             barriers = [asyncio.Event() for _ in range(3)]
             call_count = 0
 
-            async def _counting_handle(payload: str) -> None:  # noqa: ARG001
+            async def _counting_handle(payload: str) -> None:
                 nonlocal call_count
                 await barriers[call_count].wait()
                 call_count += 1

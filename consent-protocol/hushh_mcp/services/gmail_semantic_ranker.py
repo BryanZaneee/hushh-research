@@ -244,7 +244,7 @@ def rerank_mail_candidates(
                 if len(sims) == count:
                     sem_ranks = _ranks_from_scores([float(s) for s in sims])
                     used_semantic = True
-        except Exception:  # noqa: BLE001 - ranking degrades cleanly to REST + lexical
+        except Exception:
             sem_ranks = {}
             used_semantic = False
 

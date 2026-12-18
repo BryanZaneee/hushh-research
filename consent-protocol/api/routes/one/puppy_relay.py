@@ -146,7 +146,7 @@ class PuppyRelayBroker:
             await client.set(
                 f"{self._key(key)}:presence", self._instance_id, ex=_RENDEZVOUS_TTL_SECONDS
             )
-        except Exception:  # noqa: BLE001 - rendezvous is a fail-closed transport aid
+        except Exception:
             logger.warning("puppy_relay.rendezvous_write_failed")
 
     async def touch(self, key: tuple[str, str]) -> None:
@@ -161,7 +161,7 @@ class PuppyRelayBroker:
             return False
         try:
             return bool(await client.exists(f"{self._key(key)}:presence"))
-        except Exception:  # noqa: BLE001 - unavailable is the safe answer
+        except Exception:
             return False
 
     async def publish(self, key: tuple[str, str], direction: str, frame: dict[str, Any]) -> bool:
@@ -173,7 +173,7 @@ class PuppyRelayBroker:
                 f"{self._key(key)}:{direction}", json.dumps(frame, separators=(",", ":"))
             )
             return True
-        except Exception:  # noqa: BLE001 - never log frame contents
+        except Exception:
             logger.warning("puppy_relay.rendezvous_publish_failed")
             return False
 
@@ -185,7 +185,7 @@ class PuppyRelayBroker:
             pubsub = client.pubsub()
             await pubsub.subscribe(f"{self._key(key)}:{direction}")
             return pubsub
-        except Exception:  # noqa: BLE001 - caller remains local-only if unavailable
+        except Exception:
             logger.warning("puppy_relay.rendezvous_subscribe_failed")
             return None
 
@@ -198,7 +198,7 @@ class PuppyRelayBroker:
             owner = await client.get(name)
             if owner == self._instance_id:
                 await client.delete(name)
-        except Exception:  # noqa: BLE001 - expiry remains the fallback
+        except Exception:
             logger.warning("puppy_relay.rendezvous_release_failed")
 
     async def acquire_busy(self, key: tuple[str, str], request_id: str) -> bool:
@@ -214,7 +214,7 @@ class PuppyRelayBroker:
                     nx=True,
                 )
             )
-        except Exception:  # noqa: BLE001 - no distributed admission on failed rendezvous
+        except Exception:
             logger.warning("puppy_relay.rendezvous_busy_failed")
             return False
 
@@ -226,7 +226,7 @@ class PuppyRelayBroker:
         try:
             if await client.get(name) == request_id:
                 await client.delete(name)
-        except Exception:  # noqa: BLE001 - expiry remains the fallback
+        except Exception:
             logger.warning("puppy_relay.rendezvous_busy_release_failed")
 
     async def register(
@@ -243,7 +243,7 @@ class PuppyRelayBroker:
             if prior is not None:
                 try:
                     await prior.websocket.close(code=1012, reason="replaced")
-                except Exception:  # noqa: BLE001
+                except Exception:
                     pass
             self._generation += 1
             link = _DeviceLink(
@@ -290,7 +290,7 @@ class PuppyRelayBroker:
             if client is not None:
                 try:
                     busy = busy or bool(await client.exists(f"{self._key(key)}:busy"))
-                except Exception:  # noqa: BLE001
+                except Exception:
                     busy = True
             return {
                 "connected": True,
@@ -310,7 +310,7 @@ class PuppyRelayBroker:
         if client is not None:
             try:
                 busy = bool(await client.exists(f"{self._key(key)}:busy"))
-            except Exception:  # noqa: BLE001
+            except Exception:
                 busy = False
         if await self.available(key):
             return {
@@ -395,7 +395,7 @@ async def _admit(websocket: WebSocket) -> tuple[str, str, str] | None:
 async def _puppy_eligible_byoc_owner(user_id: str, device_id: str) -> bool:
     """Recheck both owner device and current pod placement for legacy hub sockets."""
     try:
-        from hushh_mcp.services.personal_agent_registry_repo import (  # noqa: PLC0415
+        from hushh_mcp.services.personal_agent_registry_repo import (
             PersonalAgentRegistryRepo,
         )
 
@@ -416,7 +416,7 @@ async def _puppy_eligible_byoc_owner(user_id: str, device_id: str) -> bool:
             user_id=user_id,
             device_id=device_id,
         )
-    except Exception:  # noqa: BLE001 - placement or device uncertainty refuses inference
+    except Exception:
         logger.info("puppy_relay.byoc_admission_unavailable")
         return False
 
@@ -427,7 +427,7 @@ async def _close_pubsub(pubsub: Any | None) -> None:
     try:
         await pubsub.unsubscribe()
         await pubsub.close()
-    except Exception:  # noqa: BLE001 - socket teardown is best effort
+    except Exception:
         pass
 
 
@@ -727,11 +727,11 @@ async def puppy_relay(websocket: WebSocket) -> None:
             await websocket.close(code=1008, reason="Puppy relay role refused")
     except (WebSocketDisconnect, ValueError, json.JSONDecodeError):
         return
-    except Exception:  # noqa: BLE001 - no provider/device data in logs
+    except Exception:
         logger.warning("puppy_relay.connection_failed", exc_info=True)
         try:
             await websocket.close(code=1011, reason="Puppy relay unavailable")
-        except Exception:  # noqa: BLE001
+        except Exception:
             pass
 
 
@@ -743,7 +743,7 @@ async def puppy_status(
     try:
         service = TrustedDeviceService()
         device = service.device_status(user_id=firebase_uid, device_id=device_id)
-    except Exception:  # noqa: BLE001 - status must not expose database/provider details
+    except Exception:
         logger.debug("puppy_status.unavailable", exc_info=True)
         return {
             "device_id": device_id,

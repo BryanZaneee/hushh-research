@@ -36,7 +36,7 @@ def test_only_a_transient_provider_failure_gets_the_uat_repeat(monkeypatch, caps
         monkeypatch.setattr(planner, "probe_drive_activity_planner", probe)
         try:
             asyncio.run(runner._run(case))
-        except Exception as error:  # noqa: BLE001 - the last outcome is what surfaces
+        except Exception as error:
             assert error is outcomes[-1]
         assert len(ran) == calls
     capsys.readouterr()

@@ -92,8 +92,8 @@ def durable_identity_enabled() -> bool:
 
 
 def _seal_key(dek: bytes) -> bytes:
-    from cryptography.hazmat.primitives import hashes  # noqa: PLC0415
-    from cryptography.hazmat.primitives.kdf.hkdf import HKDF  # noqa: PLC0415
+    from cryptography.hazmat.primitives import hashes
+    from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 
     if len(dek) != _KEY_LEN:
         raise PodIdentityStoreError(f"the pod DEK must be exactly {_KEY_LEN} bytes")
@@ -104,7 +104,7 @@ def _seal_key(dek: bytes) -> bytes:
 
 def seal_private_key(dek: bytes, private_raw: bytes) -> bytes:
     """Seal a raw 32-byte X25519 private key for storage in the pod's bucket."""
-    from cryptography.hazmat.primitives.ciphers.aead import AESGCM  # noqa: PLC0415
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
     if len(private_raw) != _X25519_RAW_LEN:
         raise PodIdentityStoreError("an X25519 private key is exactly 32 bytes")
@@ -120,13 +120,13 @@ def open_private_key(dek: bytes, blob: bytes) -> bytes:
     identity would present a public key nobody recognises and fail every call it
     makes, which is a far more confusing failure than declining to start with it.
     """
-    from cryptography.hazmat.primitives.ciphers.aead import AESGCM  # noqa: PLC0415
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
     if len(blob) <= _NONCE_LEN:
         raise PodIdentityStoreError("the stored identity object is too short to be valid")
     try:
         raw = AESGCM(_seal_key(dek)).decrypt(blob[:_NONCE_LEN], blob[_NONCE_LEN:], _SEAL_KEY_INFO)
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise PodIdentityStoreError(
             "the stored identity key failed authenticated decryption"
         ) from exc
@@ -150,8 +150,8 @@ async def load_or_create_private_key(store: Any, dek: bytes) -> tuple[bytes, boo
     if existing:
         return open_private_key(dek, existing), False
 
-    from cryptography.hazmat.primitives import serialization  # noqa: PLC0415
-    from cryptography.hazmat.primitives.asymmetric.x25519 import (  # noqa: PLC0415
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.asymmetric.x25519 import (
         X25519PrivateKey,
     )
 
@@ -194,8 +194,8 @@ async def resolve_durable_private_key_b64(
     if not durable_identity_enabled():
         return None
     try:
-        from hushh_mcp.services.byoc_key_custody import resolve_pod_log_key  # noqa: PLC0415
-        from hushh_mcp.services.pod_storage import (  # noqa: PLC0415
+        from hushh_mcp.services.byoc_key_custody import resolve_pod_log_key
+        from hushh_mcp.services.pod_storage import (
             BACKEND_COMMIT_LOG,
             resolve_pod_storage,
         )
@@ -211,7 +211,7 @@ async def resolve_durable_private_key_b64(
             return None
         if dek is None:
             dek = resolve_pod_log_key()
-    except Exception:  # noqa: BLE001 - never let identity persistence break a boot
+    except Exception:
         logger.warning("pod_identity.custody_unavailable -- identity key stays ephemeral")
         return None
 
@@ -222,7 +222,7 @@ async def resolve_durable_private_key_b64(
             "pod_identity.stored_key_unreadable -- refusing to mint over it", exc_info=True
         )
         return None
-    except Exception:  # noqa: BLE001
+    except Exception:
         logger.warning("pod_identity.persist_failed -- identity key stays ephemeral", exc_info=True)
         return None
 
@@ -236,7 +236,7 @@ async def restore_durable_private_key(*, storage: Any, dek: Any, log: logging.Lo
         durable = await resolve_durable_private_key_b64(storage=storage, dek=dek)
         if durable and not os.getenv("HUSSH_POD_PRIVATE_KEY"):
             os.environ["HUSSH_POD_PRIVATE_KEY"] = durable
-    except Exception:  # noqa: BLE001 - preserve the existing explicit ephemeral boot state
+    except Exception:
         log.warning("pod.durable_identity_unavailable", exc_info=True)
 
 
@@ -248,7 +248,7 @@ async def initialize_pod_identity(*, storage: Any, dek: Any, log: logging.Logger
     pod_keypair()
     try:
         durable = pod_key_is_durable()
-    except Exception:  # noqa: BLE001 - an unreadable identity is never durable
+    except Exception:
         durable = False
     log.info("pod.identity durable=%s", durable)
     if durable_identity_enabled() and not durable:

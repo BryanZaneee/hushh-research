@@ -366,7 +366,7 @@ def invalidate_core_files_cache(owner_id: str, doc_id: str | None = None) -> int
         from hushh_mcp.one_adk import agent_tree
 
         agent_tree._INVOCATION_INSTRUCTION_CACHE.clear()
-    except Exception:  # noqa: BLE001
+    except Exception:
         pass
     return next_version
 

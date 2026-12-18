@@ -156,7 +156,7 @@ def _legacy_app_signing_secret() -> Optional[bytes]:
     """
     try:
         raw = (get_core_security_settings().app_signing_key or "").strip()
-    except Exception:  # noqa: BLE001 - absence is the normal case
+    except Exception:
         return None
     if len(raw) < 16:
         return None
@@ -197,7 +197,7 @@ def _derive_local_regional_kek(*, secret: Optional[bytes] = None) -> bytes:
     if explicit:
         try:
             decoded = _b64url_decode(explicit)
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             raise PodCapabilityBrokerUnavailable("HUSSH_HUB_REGIONAL_KEK is malformed") from exc
         if len(decoded) != 32:
             raise PodCapabilityBrokerUnavailable("HUSSH_HUB_REGIONAL_KEK must decode to 32 bytes")
@@ -273,7 +273,7 @@ def _resolve_hub_gcp_kms_token(gcp_token: Optional[str]) -> str:
     """
     if gcp_token:
         return gcp_token
-    from hushh_mcp.services.pod_emulator_endpoints import (  # noqa: PLC0415
+    from hushh_mcp.services.pod_emulator_endpoints import (
         PodEmulatorEndpointError,
         resolve_gcp_kms_origin,
     )
@@ -283,15 +283,15 @@ def _resolve_hub_gcp_kms_token(gcp_token: Optional[str]) -> str:
     except PodEmulatorEndpointError:
         raise PodCapabilityBrokerUnavailable("GCP KMS endpoint is misconfigured") from None
     if is_emulator:
-        return "floci-gcp-emulator-token"  # noqa: S105
+        return "floci-gcp-emulator-token"
     try:
-        import google.auth  # noqa: PLC0415
-        import google.auth.transport.requests  # noqa: PLC0415
+        import google.auth
+        import google.auth.transport.requests
 
         creds, _ = google.auth.default(scopes=[_GCP_KMS_SCOPE])
         creds.refresh(google.auth.transport.requests.Request())
         token = str(getattr(creds, "token", "") or "")
-    except Exception:  # noqa: BLE001 - credential errors can embed identity detail
+    except Exception:
         raise PodCapabilityBrokerUnavailable("GCP KMS credential unavailable") from None
     if not token:
         raise PodCapabilityBrokerUnavailable("GCP KMS credential unavailable")
@@ -321,7 +321,7 @@ def probe_hub_gcp_kms_key(*, http_session: Any = None, gcp_token: Optional[str] 
     Wraps and unwraps a throwaway random value under a probe-only AAD, so no owner
     key is touched. Raises ``RuntimeError`` (fail closed) on any failure.
     """
-    from hushh_mcp.services.byoc_key_custody import (  # noqa: PLC0415
+    from hushh_mcp.services.byoc_key_custody import (
         ByocKeyCustodyError,
         unwrap_dek,
         wrap_dek,
@@ -334,7 +334,7 @@ def probe_hub_gcp_kms_key(*, http_session: Any = None, gcp_token: Optional[str] 
         raise RuntimeError(f"hub custody KMS probe failed: {exc}") from None
     session = http_session
     if session is None:
-        import requests  # type: ignore[import-untyped]  # noqa: PLC0415
+        import requests  # type: ignore[import-untyped]
 
         session = requests
     probe = os.urandom(32)
@@ -435,7 +435,7 @@ def verify_prefix_gateway_token(
         payload_bytes = _b64url_decode(encoded_claims)
         provided_mac = _b64url_decode(encoded_mac)
         claims = json.loads(payload_bytes.decode("utf-8"))
-    except Exception:  # noqa: BLE001
+    except Exception:
         raise PodCapabilityBrokerForbidden("malformed prefix capability token") from None
 
     expected_mac = hmac.new(
@@ -622,7 +622,7 @@ def _hub_kms_aad(*, owner_id: str, hushh_id: str, cloud_provider: str) -> bytes:
 
 
 async def _default_is_owner_tombstoned(owner_id: str) -> bool:
-    from hushh_mcp.services.account_deletion_lifecycle_service import (  # noqa: PLC0415
+    from hushh_mcp.services.account_deletion_lifecycle_service import (
         AccountDeletionInProgressError,
         AccountDeletionLifecycleService,
     )
@@ -633,7 +633,7 @@ async def _default_is_owner_tombstoned(owner_id: str) -> bool:
         )
     except AccountDeletionInProgressError:
         return True
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         logger.warning("pod_capability_broker.tombstone_check_unavailable %s", type(exc).__name__)
         raise PodCapabilityBrokerUnavailable("account deletion authority unavailable") from None
 
@@ -663,7 +663,7 @@ async def _verify_active_primary_pod_fence(
 
     try:
         row = await registry.get_by_hushh_id(hushh_id)
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         logger.warning("pod_capability_broker.registry_unavailable %s", type(exc).__name__)
         raise PodCapabilityBrokerUnavailable("pod registry authority unavailable") from None
 
@@ -689,7 +689,7 @@ async def _verify_active_primary_pod_fence(
             return False
         try:
             return bool(await tombstone_check(hushh_id))
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             logger.warning("pod_capability_broker.pod_tombstone_unavailable %s", type(exc).__name__)
             raise PodCapabilityBrokerUnavailable("pod tombstone authority unavailable") from None
 
@@ -729,7 +729,7 @@ def _decode_pod_x25519_pubkey(row: dict[str, Any]) -> tuple[bytes, str]:
         if len(pub_bytes) != 32:
             raise ValueError("length")
         x25519.X25519PublicKey.from_public_bytes(pub_bytes)
-    except Exception:  # noqa: BLE001
+    except Exception:
         raise PodCapabilityBrokerForbidden("registered pod X25519 public key is invalid") from None
     return pub_bytes, pod_key_id
 
@@ -748,7 +748,7 @@ def _wrap_with_hub_kek(
 ) -> bytes:
     aad = _hub_kms_aad(owner_id=owner_id, hushh_id=hushh_id, cloud_provider=cloud_provider)
     if kms_backend == "gcp_kms":
-        from hushh_mcp.services.byoc_key_custody import (  # noqa: PLC0415
+        from hushh_mcp.services.byoc_key_custody import (
             ByocKeyCustodyError,
             unwrap_dek,
             wrap_dek,
@@ -757,7 +757,7 @@ def _wrap_with_hub_kek(
         kms_key = _configured_gcp_kms_key()
         session = http_session
         if session is None:
-            import requests  # type: ignore[import-untyped]  # noqa: PLC0415
+            import requests  # type: ignore[import-untyped]
 
             session = requests
         token = _resolve_hub_gcp_kms_token(gcp_token)
@@ -779,7 +779,7 @@ def _wrap_with_hub_kek(
         return str(canonical_json(envelope)).encode("utf-8")
 
     if kms_backend == "aws_kms":
-        from hushh_mcp.services.pod_s3_object_store import (  # noqa: PLC0415
+        from hushh_mcp.services.pod_s3_object_store import (
             resolve_aws_boto3_client_kwargs,
         )
 
@@ -788,7 +788,7 @@ def _wrap_with_hub_kek(
             raise PodCapabilityBrokerUnavailable(f"{HUB_AWS_KMS_KEY_ENV} is unconfigured")
         client = aws_kms_client
         if client is None:
-            import boto3  # type: ignore[import-not-found]  # noqa: PLC0415
+            import boto3  # type: ignore[import-not-found]
 
             client = boto3.client("kms", **resolve_aws_boto3_client_kwargs("kms"))
         context = {
@@ -803,7 +803,7 @@ def _wrap_with_hub_kek(
             ct = bytes(enc["CiphertextBlob"])
             dec = client.decrypt(KeyId=key_arn, CiphertextBlob=ct, EncryptionContext=context)
             proved = bytes(dec["Plaintext"])
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             raise PodCapabilityBrokerUnavailable("AWS KMS custody unavailable") from exc
         if not hmac.compare_digest(proved, dek):
             raise PodCapabilityBrokerUnavailable("AWS KMS failed round-trip verification")
@@ -854,7 +854,7 @@ def _unwrap_with_hub_kek(
         cloud_provider = str(envelope.get("cloud_provider") or "")
         recorded_pod = str(envelope.get("hushh_id") or "")
         ct = _b64url_decode(str(envelope.get("ct") or ""))
-    except Exception:  # noqa: BLE001
+    except Exception:
         raise PodCapabilityBrokerForbidden(
             "stored hub-brokered DEK envelope is malformed"
         ) from None
@@ -864,7 +864,7 @@ def _unwrap_with_hub_kek(
 
     aad = _hub_kms_aad(owner_id=owner_id, hushh_id=hushh_id, cloud_provider=cloud_provider)
     if backend == "gcp_kms":
-        from hushh_mcp.services.byoc_key_custody import (  # noqa: PLC0415
+        from hushh_mcp.services.byoc_key_custody import (
             ByocKeyCustodyError,
             unwrap_dek,
         )
@@ -872,7 +872,7 @@ def _unwrap_with_hub_kek(
         kms_key = _configured_gcp_kms_key()
         session = http_session
         if session is None:
-            import requests  # type: ignore[import-untyped]  # noqa: PLC0415
+            import requests  # type: ignore[import-untyped]
 
             session = requests
         token = _resolve_hub_gcp_kms_token(gcp_token)
@@ -882,7 +882,7 @@ def _unwrap_with_hub_kek(
             raise PodCapabilityBrokerForbidden("GCP KMS refused DEK unwrap") from None
 
     if backend == "aws_kms":
-        from hushh_mcp.services.pod_s3_object_store import (  # noqa: PLC0415
+        from hushh_mcp.services.pod_s3_object_store import (
             resolve_aws_boto3_client_kwargs,
         )
 
@@ -891,7 +891,7 @@ def _unwrap_with_hub_kek(
             raise PodCapabilityBrokerUnavailable(f"{HUB_AWS_KMS_KEY_ENV} is unconfigured")
         client = aws_kms_client
         if client is None:
-            import boto3  # type: ignore[import-not-found]  # noqa: PLC0415
+            import boto3  # type: ignore[import-not-found]
 
             client = boto3.client("kms", **resolve_aws_boto3_client_kwargs("kms"))
         context = {
@@ -904,7 +904,7 @@ def _unwrap_with_hub_kek(
         try:
             dec = client.decrypt(KeyId=key_arn, CiphertextBlob=ct, EncryptionContext=context)
             dek = bytes(dec["Plaintext"])
-        except Exception:  # noqa: BLE001
+        except Exception:
             raise PodCapabilityBrokerForbidden("AWS KMS refused DEK unwrap") from None
         if len(dek) != 32:
             raise PodCapabilityBrokerForbidden("unwrapped DEK length invalid")
@@ -913,12 +913,12 @@ def _unwrap_with_hub_kek(
     if backend == "hub_aead":
         try:
             nonce = _b64url_decode(str(envelope.get("nonce") or ""))
-        except Exception:  # noqa: BLE001
+        except Exception:
             raise PodCapabilityBrokerForbidden("Hub regional KEK refused DEK unwrap") from None
         for label, kek in _hub_aead_unwrap_keks(secret=secret):
             try:
                 dek = AESGCM(kek).decrypt(nonce, ct, aad)
-            except Exception:  # noqa: BLE001 - authentication failure: try the next candidate
+            except Exception:
                 continue
             if len(dek) != 32:
                 raise PodCapabilityBrokerForbidden("unwrapped DEK length invalid")
@@ -939,7 +939,7 @@ async def describe_hub_custody_broker_key(
 ) -> dict[str, str]:
     """Return the Hub Custody Broker X25519 public key to an authenticated active primary pod."""
     if registry is None:
-        from hushh_mcp.services.personal_agent_registry_repo import (  # noqa: PLC0415
+        from hushh_mcp.services.personal_agent_registry_repo import (
             PersonalAgentRegistryRepo,
         )
 
@@ -962,7 +962,7 @@ def _resolve_prefix_gateway_base_url(request_host: Optional[str] = None) -> str:
     """Resolve storage-gateway callback base URL, preserving dark-stage Host pairing."""
     stage_prefix = (os.getenv(HUB_STAGE_PREFIX_GATEWAY_URL_ENV) or "").strip().rstrip("/")
     if stage_prefix and request_host:
-        from hushh_mcp.runtime_settings import is_dark_stage_hub_host  # noqa: PLC0415
+        from hushh_mcp.runtime_settings import is_dark_stage_hub_host
 
         if is_dark_stage_hub_host(request_host, configured_stage_url=stage_prefix):
             return stage_prefix
@@ -995,7 +995,7 @@ async def broker_pod_storage_token(
 ) -> dict[str, Any]:
     """Mint a 15-minute prefix-scoped storage capability (`pods/{hushh_id}/*` or workspace subprefix) for an active pod."""
     if registry is None:
-        from hushh_mcp.services.personal_agent_registry_repo import (  # noqa: PLC0415
+        from hushh_mcp.services.personal_agent_registry_repo import (
             PersonalAgentRegistryRepo,
         )
 
@@ -1045,7 +1045,7 @@ async def broker_pod_storage_token(
         cab = build_gcs_cab_options(bucket=bucket, pod_prefix=pod_prefix)
         session = http_session
         if session is None:
-            import requests  # type: ignore[import-untyped]  # noqa: PLC0415
+            import requests  # type: ignore[import-untyped]
 
             session = requests
         src_tok = (
@@ -1095,9 +1095,9 @@ async def broker_pod_storage_token(
         policy = build_aws_s3_prefix_session_policy(bucket=bucket, pod_prefix=pod_prefix)
         client = aws_sts_client
         if client is None:
-            import boto3  # type: ignore[import-not-found]  # noqa: PLC0415
+            import boto3  # type: ignore[import-not-found]
 
-            from hushh_mcp.services.pod_s3_object_store import (  # noqa: PLC0415
+            from hushh_mcp.services.pod_s3_object_store import (
                 resolve_aws_boto3_client_kwargs,
             )
 
@@ -1111,7 +1111,7 @@ async def broker_pod_storage_token(
                     Policy=canonical_json(policy),
                     DurationSeconds=AWS_STS_MIN_DURATION_SECONDS,
                 )
-            except Exception as exc:  # noqa: BLE001
+            except Exception as exc:
                 raise PodCapabilityBrokerUnavailable("AWS STS AssumeRole failed") from exc
             creds = assumed.get("Credentials") or {}
             return {
@@ -1180,7 +1180,7 @@ async def broker_pod_dek_envelope(
 ) -> dict[str, str]:
     """Wrap or unwrap a pod's 32-byte DEK via regional KMS, keeping DEK sealed end-to-end."""
     if registry is None:
-        from hushh_mcp.services.personal_agent_registry_repo import (  # noqa: PLC0415
+        from hushh_mcp.services.personal_agent_registry_repo import (
             PersonalAgentRegistryRepo,
         )
 
@@ -1212,7 +1212,7 @@ async def broker_pod_dek_envelope(
                 expected_hushh_id=hushh_id,
                 expected_key_id=expected_broker_kid,
             )
-        except Exception:  # noqa: BLE001
+        except Exception:
             raise PodCapabilityBrokerForbidden(
                 "sealedDek could not be opened for this pod"
             ) from None
@@ -1267,7 +1267,7 @@ async def broker_pod_dek_envelope(
             raise PodCapabilityBrokerForbidden("unwrap requires wrappedDek")
         try:
             wrapped_bytes = _b64url_decode(wrapped_dek_b64)
-        except Exception:  # noqa: BLE001
+        except Exception:
             raise PodCapabilityBrokerForbidden("wrappedDek encoding invalid") from None
 
         try:
@@ -1275,7 +1275,7 @@ async def broker_pod_dek_envelope(
             envelope_backend = (
                 str(envelope_peek.get("backend") or "") if isinstance(envelope_peek, dict) else ""
             )
-        except Exception:  # noqa: BLE001
+        except Exception:
             envelope_backend = ""
 
         if envelope_backend == "hub_aead":

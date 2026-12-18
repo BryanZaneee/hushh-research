@@ -193,7 +193,7 @@ async def narrate_digest_stream(
 
     try:
         from google.genai import types as genai_types
-    except Exception as exc:  # noqa: BLE001 - absent SDK is an unavailable feature
+    except Exception as exc:
         raise NarrationUnavailable("sdk_missing") from exc
 
     try:
@@ -242,7 +242,7 @@ async def narrate_digest_stream(
         raise
     except TimeoutError as exc:
         raise NarrationUnavailable("timeout") from exc
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         # Provider messages can carry request echoes; the reason code is authored
         # here and the detail is never surfaced or logged.
         logger.warning("Voice narration failed: %s", type(exc).__name__)

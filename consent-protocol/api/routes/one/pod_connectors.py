@@ -57,7 +57,7 @@ def _refused(code: str, *, provider_revoked: Optional[bool] = None) -> JSONRespo
 
 
 def _log() -> Any:
-    from hushh_mcp.services.pod_memory_service import _resolve_log  # noqa: PLC0415
+    from hushh_mcp.services.pod_memory_service import _resolve_log
 
     return _resolve_log()
 
@@ -87,8 +87,8 @@ async def _admit(consent_token: str, verifier: Any, session: Optional[dict], sco
 async def _complete_native(
     transition: Any, opened: Any, recorded: Any, *, key_id: str, authority: dict
 ) -> bool:
-    from hushh_mcp.services import pod_connector_credentials as store  # noqa: PLC0415
-    from hushh_mcp.services.google_connector_transition import (  # noqa: PLC0415
+    from hushh_mcp.services import pod_connector_credentials as store
+    from hushh_mcp.services.google_connector_transition import (
         TransitionRefused,
         pod_transition,
     )
@@ -123,7 +123,7 @@ async def _complete_native(
 async def _native_admission(
     transition: Any, opened: Any, *, key_id: str, log: Any, hushh_id: str, authority: dict
 ) -> None:
-    from hushh_mcp.services.google_connector_transition import (  # noqa: PLC0415
+    from hushh_mcp.services.google_connector_transition import (
         invalidate_pod_grants,
         pod_transition,
     )
@@ -147,22 +147,22 @@ async def run_connector_put(
     now_ms: Optional[int] = None,
 ) -> Any:
     """Admit, open, redeem, check, record. Nothing is kept unless every step passed."""
-    from hushh_mcp.services import pod_connector_connect as connect  # noqa: PLC0415
-    from hushh_mcp.services import pod_connector_credentials as store  # noqa: PLC0415
-    from hushh_mcp.services.google_connector_transition import (  # noqa: PLC0415
+    from hushh_mcp.services import pod_connector_connect as connect
+    from hushh_mcp.services import pod_connector_credentials as store
+    from hushh_mcp.services.google_connector_transition import (
         TransitionRefused,
     )
-    from hushh_mcp.services.pod_connector_credential_seal import (  # noqa: PLC0415
+    from hushh_mcp.services.pod_connector_credential_seal import (
         STALE_CREDENTIAL,
         ConnectorCredentialRefused,
         open_connector_credential,
     )
-    from hushh_mcp.services.pod_owner_cloud import (  # noqa: PLC0415
+    from hushh_mcp.services.pod_owner_cloud import (
         hosted_ace_runtime,
         owner_cloud_agent,
     )
-    from hushh_mcp.services.pod_self_registration import pod_keypair  # noqa: PLC0415
-    from hushh_mcp.services.pod_session_authority import SCOPE_POD_CONFIG  # noqa: PLC0415
+    from hushh_mcp.services.pod_self_registration import pod_keypair
+    from hushh_mcp.services.pod_session_authority import SCOPE_POD_CONFIG
 
     await _admit(consent_token, verifier, session, SCOPE_POD_CONFIG)
     if connector_id == "contacts" and hosted_ace_runtime() and not owner_cloud_agent():
@@ -287,9 +287,9 @@ async def run_connector_delete(
     post: Any = None,
 ) -> dict:
     """Revoke at Google unless the grant is shared, then clear. Says what Google confirmed."""
-    from hushh_mcp.services import pod_connector_connect as connect  # noqa: PLC0415
-    from hushh_mcp.services import pod_connector_credentials as store  # noqa: PLC0415
-    from hushh_mcp.services.pod_session_authority import SCOPE_POD_CONFIG  # noqa: PLC0415
+    from hushh_mcp.services import pod_connector_connect as connect
+    from hushh_mcp.services import pod_connector_credentials as store
+    from hushh_mcp.services.pod_session_authority import SCOPE_POD_CONFIG
 
     await _admit(consent_token, verifier, session, SCOPE_POD_CONFIG)
     log = log if log is not None else _log()
@@ -321,8 +321,8 @@ async def run_connector_get(
     log: Any = None,
 ) -> dict:
     """One status word. Never a token, a subject or a scope."""
-    from hushh_mcp.services import pod_connector_credentials as store  # noqa: PLC0415
-    from hushh_mcp.services.pod_session_authority import SCOPE_POD_STATUS  # noqa: PLC0415
+    from hushh_mcp.services import pod_connector_credentials as store
+    from hushh_mcp.services.pod_session_authority import SCOPE_POD_STATUS
 
     await _admit(consent_token, verifier, session, SCOPE_POD_STATUS)
     try:
@@ -355,11 +355,11 @@ async def run_connector_get(
             raise HTTPException(
                 status_code=503, detail={"code": "CONNECTOR_CREDENTIALS_UNAVAILABLE"}
             ) from None
-    from hushh_mcp.services import pod_google_oauth as google  # noqa: PLC0415
-    from hushh_mcp.services.pod_connector_credential_seal import (  # noqa: PLC0415
+    from hushh_mcp.services import pod_google_oauth as google
+    from hushh_mcp.services.pod_connector_credential_seal import (
         HOSTED_WEB_GOOGLE_CONNECTORS,
     )
-    from hushh_mcp.services.pod_owner_cloud import hosted_ace_runtime  # noqa: PLC0415
+    from hushh_mcp.services.pod_owner_cloud import hosted_ace_runtime
 
     unsupported_count = 0
     if connector_id == "calendar":
@@ -414,7 +414,7 @@ _CONNECTOR_ID = r"^[a-z][a-z0-9_-]{0,63}$"
 
 
 def _checked(connector_id: str) -> str:
-    import re  # noqa: PLC0415
+    import re
 
     if not re.fullmatch(_CONNECTOR_ID, connector_id or ""):
         raise HTTPException(status_code=404, detail="not found")
@@ -428,7 +428,7 @@ async def pod_connector_put_route(
     x_consent_token: Optional[str] = Header(default=None, alias="X-Consent-Token"),
     authorization: Optional[str] = Header(default=None),
 ) -> Any:
-    from hushh_mcp.services.pod_session_authority import SCOPE_POD_CONFIG  # noqa: PLC0415
+    from hushh_mcp.services.pod_session_authority import SCOPE_POD_CONFIG
 
     door = await owner_local_door(x_consent_token, authorization, scope=SCOPE_POD_CONFIG, held=True)
     return await run_connector_put(
@@ -442,7 +442,7 @@ async def pod_connector_delete_route(
     x_consent_token: Optional[str] = Header(default=None, alias="X-Consent-Token"),
     authorization: Optional[str] = Header(default=None),
 ) -> dict:
-    from hushh_mcp.services.pod_session_authority import SCOPE_POD_CONFIG  # noqa: PLC0415
+    from hushh_mcp.services.pod_session_authority import SCOPE_POD_CONFIG
 
     door = await owner_local_door(x_consent_token, authorization, scope=SCOPE_POD_CONFIG, held=True)
     return await run_connector_delete(_checked(connector_id), **door)
@@ -454,7 +454,7 @@ async def pod_connector_get_route(
     x_consent_token: Optional[str] = Header(default=None, alias="X-Consent-Token"),
     authorization: Optional[str] = Header(default=None),
 ) -> dict:
-    from hushh_mcp.services.pod_session_authority import SCOPE_POD_STATUS  # noqa: PLC0415
+    from hushh_mcp.services.pod_session_authority import SCOPE_POD_STATUS
 
     door = await owner_local_door(
         x_consent_token, authorization, scope=SCOPE_POD_STATUS, held=False

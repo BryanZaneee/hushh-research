@@ -1069,7 +1069,7 @@ async def resolve_owner_protected_grant_scopes(owner_user_id: str) -> set[str]:
             pod_scopes = await asyncio.to_thread(discovery.list_protected_grant_scopes, limit=50)
             scopes.update(pod_scopes)
             return scopes
-    except Exception:  # noqa: BLE001
+    except Exception:
         pass
 
     try:
@@ -1080,7 +1080,7 @@ async def resolve_owner_protected_grant_scopes(owner_user_id: str) -> set[str]:
             sc = str(g.get("scope") or "").strip()
             if sc:
                 scopes.add(sc)
-    except Exception:  # noqa: BLE001
+    except Exception:
         pass
 
     try:
@@ -1103,7 +1103,7 @@ async def resolve_owner_protected_grant_scopes(owner_user_id: str) -> set[str]:
                     val = getattr(t, key, None) if not isinstance(t, dict) else t.get(key)
                     if isinstance(val, str) and val.strip():
                         scopes.add(val.strip())
-    except Exception:  # noqa: BLE001
+    except Exception:
         pass
     return scopes
 

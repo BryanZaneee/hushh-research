@@ -396,7 +396,7 @@ def make_responder(
             with _mail_world():
                 try:
                     outcome = await executor.call(ctx, name, args)
-                except Exception:  # noqa: BLE001 - missing dependencies cannot score success
+                except Exception:
                     fallback = True
                     outcome = ToolCallOutcome(
                         result=Rejected(

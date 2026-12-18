@@ -196,7 +196,7 @@ def baked_vectors_for(passages: list[str], *, path: Path | None = None) -> list[
             logger.debug("action_catalog_vectors.stale missing=%d of=%d", missing, len(passages))
             return None
         return [vector for vector in found if vector is not None]
-    except Exception as exc:  # noqa: BLE001 - a cache read must never break a turn
+    except Exception as exc:
         _LOADED[cache_key] = None
         logger.warning("action_catalog_vectors.baked_unreadable reason=%s", type(exc).__name__)
         return None

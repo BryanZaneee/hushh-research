@@ -225,7 +225,7 @@ def _attempted_recently(marker: Any, *, now: Optional[datetime] = None) -> bool:
 
 def hub_revision() -> str:
     """This process's Cloud Run revision name (``consent-protocol-00061-9p2``), or ''."""
-    import os  # noqa: PLC0415
+    import os
 
     return (os.getenv("K_REVISION") or "").strip()
 
@@ -259,7 +259,7 @@ def _lease_is_fresh(value: Any) -> bool:
     text = str(value or "")
     if not text:
         return False
-    from datetime import datetime, timezone  # noqa: PLC0415
+    from datetime import datetime, timezone
 
     try:
         taken = datetime.fromisoformat(text.split("|", 1)[0])

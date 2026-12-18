@@ -297,7 +297,7 @@ async def run_specialist_adk_turn(
                     )
                     try:
                         on_partial_text(heard)
-                    except Exception:  # noqa: BLE001 - watching the answer never breaks it
+                    except Exception:
                         logger.debug("specialist_runner.partial_text_failed")
                 if event.author == agent.name and event.is_final_response() and event.content:
                     text = "".join(

@@ -94,7 +94,7 @@ def list_feed(
     response.headers["Cache-Control"] = "private, no-store"
     try:
         return _service().list_feed(firebase_uid, cursor=cursor, limit=limit)
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _handle_feed_error(exc) from exc
 
 
@@ -115,7 +115,7 @@ def live_incidents(
 def feed_unread_count(firebase_uid: str = Depends(require_firebase_auth)):
     try:
         return {"unread_count": _service().unread_count(firebase_uid)}
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _handle_feed_error(exc) from exc
 
 
@@ -140,7 +140,7 @@ def historical_funding(
         return {"items": []}
     try:
         return {"items": _service().historical_funding(uid, item_id=payload.item_id, terms=terms)}
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _handle_feed_error(exc) from exc
 
 
@@ -247,7 +247,7 @@ async def search_activity(
         ) from None
     except (AttentionUnavailable, AttentionChanged) as exc:
         raise attention_unavailable(exc) from None
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _handle_feed_error(exc) from exc
 
 
@@ -261,7 +261,7 @@ def activity_detail(
     response.headers["Cache-Control"] = "private, no-store"
     try:
         result = _service().operation_detail(firebase_uid, item_id=item_id, before_id=before_id)
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _handle_feed_error(exc) from exc
     if result is None:
         raise HTTPException(status_code=404, detail="Activity is no longer available")
@@ -284,7 +284,7 @@ def mark_feed_read(
                 else {}
             ),
         )
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _handle_feed_error(exc) from exc
 
 
@@ -295,7 +295,7 @@ def dismiss_feed_item(
 ):
     try:
         return _service().dismiss(firebase_uid, item_id=item_id)
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _handle_feed_error(exc) from exc
 
 
@@ -309,7 +309,7 @@ def restore_feed_item(
         return _service().restore(
             firebase_uid, item_id=item_id, dismissal_token=str(payload.dismissal_token)
         )
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _handle_feed_error(exc) from exc
 
 
@@ -329,7 +329,7 @@ def clear_feed(
                 else {}
             ),
         )
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _handle_feed_error(exc) from exc
 
     if result.get("snapshot_changed"):
@@ -360,5 +360,5 @@ def clear_feed_sos_cards(
                 grant_ids=[str(grant_id) for grant_id in payload.grant_ids],
             )
         }
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _handle_feed_error(exc) from exc

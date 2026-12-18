@@ -193,7 +193,7 @@ def _verify(answer: dict, payload: dict) -> JudgeOutcome:
 async def ask(client: JudgeClient, payload: dict) -> tuple[JudgeOutcome, dict]:
     try:
         answer, usage = await client(prompt=_prompt(payload), schema=JudgeVerdict)
-    except Exception as error:  # noqa: BLE001 - provider failure is an unknown verdict
+    except Exception as error:
         prompt_sha = hashlib.sha256(_prompt(payload).encode()).hexdigest()
         return JudgeOutcome(
             "unknown", [], None, None, f"judge_{type(error).__name__}"[:60], prompt_sha

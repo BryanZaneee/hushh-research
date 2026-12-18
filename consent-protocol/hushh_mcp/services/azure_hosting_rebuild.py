@@ -134,7 +134,7 @@ def _read(arm: ArmClient, path: str, api: str) -> Optional[dict[str, Any]]:
 
 def _bound_group(arm: ArmClient, *, subscription_id: str, hushh_id: str) -> str:
     """The setup nonce of THIS person's group; a missing or foreign group refuses."""
-    from hushh_mcp.services.azure_agent_setup import binding_is_valid  # noqa: PLC0415
+    from hushh_mcp.services.azure_agent_setup import binding_is_valid
 
     group = _read(arm, group_id(subscription_id, resource_group_name(hushh_id)), "resources")
     if group is None:
@@ -244,7 +244,7 @@ def _hand_to_adoption(db: Any, row: dict) -> bool:
     Azure placement. A row changed since then, such as erasure, a new host or a new
     cloud, matches nothing, and the write changes nothing.
     """
-    from hushh_mcp.services.personal_agent_registry_repo import (  # noqa: PLC0415
+    from hushh_mcp.services.personal_agent_registry_repo import (
         registry_host_snapshot,
     )
 
@@ -269,7 +269,7 @@ async def _require_own_job(jobs: Any, *, user_id: str, job_id: str) -> None:
     builder, which cannot join that transaction. Single-flight still rests on the
     atomic claim; this stops a superseded rebuild from handing off over a newer job.
     """
-    from hushh_mcp.services.byoc_setup_job_service import JobSuperseded  # noqa: PLC0415
+    from hushh_mcp.services.byoc_setup_job_service import JobSuperseded
 
     job = await jobs.get(user_id)
     if not job or job.get("job_id") != job_id or job.get("status") != "running":
@@ -330,7 +330,7 @@ async def adopt_rebuilt_agent(
             result = await adopt(user_id=user_id)
         except AzureAgentUnreadable:
             continue
-        except Exception as exc:  # noqa: BLE001 - the rebuild itself is recorded
+        except Exception as exc:
             logger.warning("azure_rebuild.adopt_failed err=%s", type(exc).__name__)
             return False
         adopted = bool((result or {}).get("adopted"))

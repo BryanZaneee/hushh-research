@@ -183,7 +183,7 @@ def _completed_engine_id(operation: dict[str, Any], cfg: MemoryBankConfig) -> st
 def _json_object(response: Any) -> dict[str, Any]:
     try:
         payload = response.json()
-    except Exception:  # noqa: BLE001 - provider bodies are never diagnostic text
+    except Exception:
         raise MemoryBankUnavailable("memory provider returned invalid JSON") from None
     if not isinstance(payload, dict):
         raise MemoryBankUnavailable("memory provider returned invalid response shape")
@@ -191,8 +191,8 @@ def _json_object(response: Any) -> dict[str, Any]:
 
 
 def _adc_token() -> str:
-    import google.auth  # noqa: PLC0415
-    from google.auth.transport.requests import Request  # noqa: PLC0415
+    import google.auth
+    from google.auth.transport.requests import Request
 
     credentials, _ = google.auth.default(scopes=["https://www.googleapis.com/auth/cloud-platform"])
     credentials.refresh(Request())
@@ -242,7 +242,7 @@ def find_or_create_engine(
     Raises :class:`MemoryBankUnavailable` on any refusal, naming the step, so the
     fallback is loud about WHICH permission or quota is missing.
     """
-    import requests  # type: ignore[import-untyped]  # noqa: PLC0415
+    import requests  # type: ignore[import-untyped]
 
     http = session or requests.Session()
     headers = {"Authorization": f"Bearer {token or _adc_token()}"}
@@ -412,7 +412,7 @@ def _engine_incarnation(body: Any, cfg: MemoryBankConfig, engine_id: str) -> dic
 
 def _observe_engine_incarnation(cfg: MemoryBankConfig, engine_id: str) -> dict[str, str]:
     """Read the configured resource, never a response-supplied URL. Blocking."""
-    import requests  # type: ignore[import-untyped]  # noqa: PLC0415
+    import requests  # type: ignore[import-untyped]
 
     try:
         response = requests.get(
@@ -936,7 +936,7 @@ async def ensure_memory_bank(*, store: Any = None, log: Any = None) -> Optional[
             engine_id,
         )
         return engine_id
-    except Exception as exc:  # noqa: BLE001 - memory must never take the pod down
+    except Exception as exc:
         _STATE["engine_id"] = None
         _STATE["binding"] = None
         _SERVICE.clear()
@@ -1028,8 +1028,8 @@ class _AdcToken:
         self._credentials: Any = None
 
     def get(self) -> str:
-        import google.auth  # noqa: PLC0415
-        from google.auth.transport.requests import Request  # noqa: PLC0415
+        import google.auth
+        from google.auth.transport.requests import Request
 
         if self._credentials is None:
             self._credentials, _ = google.auth.default(
@@ -1070,13 +1070,13 @@ def build_rest_memory_bank_service(
     sealed log while the slot is pending; this is not queued eventual indexing.
     Recall is synchronous and remains available while generation is pending.
     """
-    import requests  # type: ignore[import-untyped]  # noqa: PLC0415
-    from google.adk.memory.base_memory_service import (  # noqa: PLC0415
+    import requests  # type: ignore[import-untyped]
+    from google.adk.memory.base_memory_service import (
         BaseMemoryService,
         SearchMemoryResponse,
     )
-    from google.adk.memory.memory_entry import MemoryEntry  # noqa: PLC0415
-    from google.genai import types as genai_types  # noqa: PLC0415
+    from google.adk.memory.memory_entry import MemoryEntry
+    from google.genai import types as genai_types
 
     owner_id = cfg.display_name.removeprefix(_DISPLAY_PREFIX)
     if not cfg.display_name.startswith(_DISPLAY_PREFIX) or not owner_id:
@@ -1097,7 +1097,7 @@ def build_rest_memory_bank_service(
         try:
             if await _read_record(store, cfg) != engine_id or not is_current():
                 raise MemoryBankUnavailable("memory record is no longer current")
-        except Exception as exc:  # noqa: BLE001 - sanitize storage failure details
+        except Exception as exc:
             if is_current():
                 _STATE["error"] = type(exc).__name__
             raise MemoryBankUnavailable("memory record admission unavailable") from None
@@ -1123,7 +1123,7 @@ def build_rest_memory_bank_service(
                     timeout=30,
                     allow_redirects=False,
                 )
-            except Exception:  # noqa: BLE001 - never retain provider/credential error text
+            except Exception:
                 raise MemoryBankUnavailable("memory operation lookup unavailable") from None
             if response.status_code != 200:
                 raise MemoryBankUnavailable(_api_error(response))
@@ -1243,7 +1243,7 @@ def build_rest_memory_bank_service(
         def _erasure_engine_observation(self) -> Optional[dict[str, Any]]:
             try:
                 response = http.get(engine, headers=_headers(), timeout=30, allow_redirects=False)
-            except Exception:  # noqa: BLE001
+            except Exception:
                 raise MemoryBankUnavailable("memory erasure observation unavailable") from None
             if response.status_code == 404:
                 return None
@@ -1271,7 +1271,7 @@ def build_rest_memory_bank_service(
                     timeout=30,
                     allow_redirects=False,
                 )
-            except Exception:  # noqa: BLE001
+            except Exception:
                 raise MemoryBankErasurePending(
                     "memory deletion acknowledgement unresolved"
                 ) from None
@@ -1310,7 +1310,7 @@ def build_rest_memory_bank_service(
                 )
             except MemoryBankUnavailable:
                 raise
-            except Exception:  # noqa: BLE001 - storage/provider details stay private
+            except Exception:
                 raise MemoryBankUnavailable("memory erasure reconciliation unavailable") from None
 
         async def _reconcile_erasure(
@@ -1702,7 +1702,7 @@ def build_rest_memory_bank_service(
             }
             try:
                 await self._generate(body)
-            except Exception as exc:  # noqa: BLE001 - durable store failures may disclose paths
+            except Exception as exc:
                 if is_current():
                     _STATE["error"] = type(exc).__name__
                 if isinstance(exc, MemoryBankUnavailable):
@@ -1774,7 +1774,7 @@ def build_rest_memory_bank_service(
                     timeout=30,
                     allow_redirects=False,
                 )
-            except Exception:  # noqa: BLE001 - transport/auth exceptions may contain private context
+            except Exception:
                 error = "memory provider request unavailable"
                 if is_current():
                     _STATE["error"] = error
@@ -1839,7 +1839,7 @@ def resolve_memory_bank_service() -> Optional[Any]:
             store=binding[1],
             is_current=lambda: _STATE.get("binding") is binding and memory_bank_config() == cfg,
         )
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         _STATE["error"] = type(exc).__name__
         logger.warning("pod_memory_bank.service_failed reason=%s", _STATE["error"])
         return None

@@ -521,7 +521,7 @@ async def _native_chat(input: NativePodChatRequest, owner: PodChatContext) -> Ev
                 )
         except PermissionError:
             raise HTTPException(403, detail={"code": "POD_CHAT_PORTFOLIO_OWNER_REQUIRED"}) from None
-        except Exception:  # noqa: BLE001 - ordinary mirror absence falls back cleanly to device bridge
+        except Exception:
             in_pod_financial_mirror = None
 
     portfolio_snapshot_obj = (

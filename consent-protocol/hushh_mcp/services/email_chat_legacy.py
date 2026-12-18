@@ -130,7 +130,7 @@ async def _run_inbox_tool(tools: dict[str, Callable], name: str, args: dict) -> 
         return {"error": "unknown_tool"}
     try:
         result = await tool(**args)
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         logger.warning("email_chat.tool_failed name=%s type=%s", name, type(exc).__name__)
         return {"error": "tool_failed"}
     return _as_response_dict(result)

@@ -247,7 +247,7 @@ def _authorization_code(body: Mapping[str, Any], connector_id: str) -> dict[str,
         }:
             raise _refuse(BAD_ENVELOPE)
     if profile != "owner_client":
-        from hushh_mcp.services.pod_google_oauth import (  # noqa: PLC0415
+        from hushh_mcp.services.pod_google_oauth import (
             GoogleOAuthError,
             validate_native_client,
         )

@@ -284,7 +284,7 @@ async def verify_document(reader, identity, filename, request, owner, consent_to
             parsed = await parse_mail_attachment(
                 blob["content"], "text/csv" if mime == "application/csv" else mime
             )
-        except Exception as error:  # noqa: BLE001 - any reader failure means the owner reviews it
+        except Exception as error:
             # Only the kind of failure is recorded, never the file or its text.
             _logger.warning("mail_followup_document_unreadable reason=%s", type(error).__name__)
             return "unreadable"

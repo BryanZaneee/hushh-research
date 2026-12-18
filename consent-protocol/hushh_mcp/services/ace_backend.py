@@ -64,7 +64,7 @@ class AceComputeBackend:
     async def provision(self, spec: PodSpec) -> BackendHandle:
         if self._live:
             raise NotImplementedError("live Google Agent Compute Engine API is not yet enabled")
-        from hushh_mcp.services.gcp_backend import A2A_ADDRESS_BASE  # noqa: PLC0415
+        from hushh_mcp.services.gcp_backend import A2A_ADDRESS_BASE
 
         rendered = self.render_deploy_config(spec)
         sandbox_name = rendered["metadata"]["name"]

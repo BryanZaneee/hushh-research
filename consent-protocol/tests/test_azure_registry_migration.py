@@ -114,7 +114,7 @@ def _azure_row(pg, user: str, **overrides) -> None:
     }
     columns = ", ".join(row)
     pg.execute(
-        f"INSERT INTO personal_agent_registry ({columns}) VALUES ({', '.join(['%s'] * len(row))})",  # noqa: S608 - fixed column names
+        f"INSERT INTO personal_agent_registry ({columns}) VALUES ({', '.join(['%s'] * len(row))})",
         tuple(row.values()),
     )
 
@@ -122,7 +122,7 @@ def _azure_row(pg, user: str, **overrides) -> None:
 def _refused(pg, statement) -> bool:
     try:
         statement()
-    except Exception:  # noqa: BLE001 - the database's refusal is the assertion
+    except Exception:
         pg.execute("ROLLBACK")
         return True
     return False

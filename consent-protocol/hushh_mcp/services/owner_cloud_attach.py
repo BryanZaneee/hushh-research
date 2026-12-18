@@ -61,7 +61,7 @@ RETURNING job_id
 
 async def _verified_phone(user_id: str, identities: Any) -> str:
     if identities is None:
-        from hushh_mcp.services.actor_identity_service import (  # noqa: PLC0415
+        from hushh_mcp.services.actor_identity_service import (
             ActorIdentityService,
         )
 
@@ -73,11 +73,11 @@ async def _verified_phone(user_id: str, identities: Any) -> str:
 
 
 def _default_service() -> Any:
-    from hushh_mcp.services.compute_backend import resolve_compute_backend  # noqa: PLC0415
-    from hushh_mcp.services.personal_agent_provisioning_service import (  # noqa: PLC0415
+    from hushh_mcp.services.compute_backend import resolve_compute_backend
+    from hushh_mcp.services.personal_agent_provisioning_service import (
         PersonalAgentProvisioningService,
     )
-    from hushh_mcp.services.personal_agent_registry_repo import (  # noqa: PLC0415
+    from hushh_mcp.services.personal_agent_registry_repo import (
         PersonalAgentRegistryRepo,
     )
 
@@ -89,7 +89,7 @@ def _default_service() -> Any:
 
 
 def _default_registry() -> Any:
-    from hushh_mcp.services.personal_agent_registry_repo import (  # noqa: PLC0415
+    from hushh_mcp.services.personal_agent_registry_repo import (
         PersonalAgentRegistryRepo,
     )
 
@@ -97,7 +97,7 @@ def _default_registry() -> Any:
 
 
 def _default_jobs() -> Any:
-    from hushh_mcp.services.byoc_setup_job_service import ByocSetupJobRepo  # noqa: PLC0415
+    from hushh_mcp.services.byoc_setup_job_service import ByocSetupJobRepo
 
     return ByocSetupJobRepo()
 
@@ -110,7 +110,7 @@ async def _attach(user_id: str, identities: Any, service: Any) -> tuple[Optional
             logger.info("owner_cloud_attach.skipped reason=phone_not_verified")
             return None, BLOCKED_PHONE
         result = await (service or _default_service()).provision(user_id=user_id, phone_e164=phone)
-    except Exception as exc:  # noqa: BLE001 - setup stays recorded; the owner can retry
+    except Exception as exc:
         logger.warning("owner_cloud_attach.failed err=%s", type(exc).__name__)
         return None, BLOCKED_FAILED
     status = str((result or {}).get("status") or "") or None
@@ -149,7 +149,7 @@ async def attach_blocker(
     user_id: str, row: Optional[dict], *, job_id: str = "", registry: Any, setup_jobs: Any
 ) -> Optional[str]:
     """The typed reason this owner cloud may not be attached yet, or None when ready."""
-    from hushh_mcp.services.ai_connection_gate import (  # noqa: PLC0415
+    from hushh_mcp.services.ai_connection_gate import (
         _MANAGED_PROVIDER,
         _pod_can_serve,
         owner_cloud_ready_to_attach,
@@ -183,7 +183,7 @@ async def note_attach(
         entry["code"] = code
     try:
         if client is None:
-            from db.db_client import get_db  # noqa: PLC0415
+            from db.db_client import get_db
 
             client = get_db()
         response = await asyncio.to_thread(
@@ -191,7 +191,7 @@ async def note_attach(
             _NOTE,
             {"owner": user_id, "job": job_id, "entry": json.dumps([entry])},
         )
-    except Exception as exc:  # noqa: BLE001 - the outcome is also in the logs
+    except Exception as exc:
         logger.warning("owner_cloud_attach.note_failed err=%s", type(exc).__name__)
         return False
     return bool(response.data)
@@ -212,7 +212,7 @@ async def finish_recorded_setup(
     Used by both clouds' setup jobs (``on_recorded``) and by phone verification. The
     new registry status, or None when nothing was attached (the reason is noted).
     """
-    from hushh_mcp.services.owner_hosting_choice import write_cloud_setup_marker  # noqa: PLC0415
+    from hushh_mcp.services.owner_hosting_choice import write_cloud_setup_marker
 
     record = note or note_attach
     try:
@@ -220,7 +220,7 @@ async def finish_recorded_setup(
         repo = registry or _default_registry()
         try:
             row = await repo.get(user_id)
-        except Exception:  # noqa: BLE001 - an unread record attaches nothing
+        except Exception:
             await record(user_id, job_id=job_id, code=BLOCKED_REGISTRY)
             return None
         if row and str(row.get("status") or "") in _ALREADY_ATTACHED:
@@ -232,7 +232,7 @@ async def finish_recorded_setup(
         await record(user_id, job_id=job_id, code=reason)
         logger.info("owner_cloud_attach.finished attached=%s reason=%s", bool(status), reason)
         return status
-    except Exception as exc:  # noqa: BLE001 - a recorded setup is never undone here
+    except Exception as exc:
         logger.warning("owner_cloud_attach.finish_failed err=%s", type(exc).__name__)
         return None
 
@@ -253,8 +253,8 @@ async def resume_attach_after_phone(
     unless a recorded setup job exists; a parked cloud is put on the new record
     first (``register_pending`` attaches it). Never raises.
     """
-    from hushh_mcp.services.byoc_setup_job_service import PARKED_STAGE  # noqa: PLC0415
-    from hushh_mcp.services.compute_backend import is_owner_cloud_target  # noqa: PLC0415
+    from hushh_mcp.services.byoc_setup_job_service import PARKED_STAGE
+    from hushh_mcp.services.compute_backend import is_owner_cloud_target
 
     if not str(phone_e164 or "").strip():
         return None
@@ -273,7 +273,7 @@ async def resume_attach_after_phone(
         if not is_owner_cloud_target(row.get("deployment_target")):
             return None
         return await (finish or finish_recorded_setup)(user_id, registry=repo, service=provisioner)
-    except Exception as exc:  # noqa: BLE001 - phone verification must complete regardless
+    except Exception as exc:
         logger.warning("owner_cloud_attach.resume_failed err=%s", type(exc).__name__)
         return None
 
@@ -299,7 +299,7 @@ def run_after_phone(
     coro = work(key, *args)
     try:
         task = loop.create_task(coro)
-    except Exception as exc:  # noqa: BLE001 - scheduling must never break phone verify
+    except Exception as exc:
         coro.close()
         logger.warning("owner_cloud_attach.resume_unscheduled err=%s", type(exc).__name__)
         return False
@@ -328,7 +328,7 @@ async def retry_recorded_attach(user_id: str, *, setup_jobs: Any = None) -> bool
     choice is retried; it shares the one-per-person slot with the post-phone resume,
     so a Retry while one runs is a no-op. True when an attach was started. Never raises.
     """
-    from hushh_mcp.services.personal_agent_hosting import (  # noqa: PLC0415
+    from hushh_mcp.services.personal_agent_hosting import (
         setup_job_is_detached_history,
     )
 
@@ -338,7 +338,7 @@ async def retry_recorded_attach(user_id: str, *, setup_jobs: Any = None) -> bool
             return False
         if await setup_job_is_detached_history(user_id, job):
             return False
-    except Exception as exc:  # noqa: BLE001 - an unread job retries nothing
+    except Exception as exc:
         logger.warning("owner_cloud_attach.retry_unread err=%s", type(exc).__name__)
         return False
     return run_after_phone(user_id, _finish_job, str(job.get("job_id") or ""))

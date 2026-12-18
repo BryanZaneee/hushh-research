@@ -20,7 +20,7 @@ class _FakeLocationService:
     def __init__(self, state: dict):
         self._state = state
 
-    def list_state(self, *, user_id: str) -> dict:  # noqa: ARG002
+    def list_state(self, *, user_id: str) -> dict:
         return self._state
 
     def list_consent_state(self, *, user_id: str) -> dict:
@@ -197,7 +197,7 @@ def test_coordinate_free_guard_rejects_latitude():
 
 def test_collect_is_safe_when_list_state_raises():
     class _Boom:
-        def list_state(self, *, user_id: str):  # noqa: ARG002
+        def list_state(self, *, user_id: str):
             raise RuntimeError("db down")
 
     contributor = OneLocationCenterContributor(location_service=_Boom())

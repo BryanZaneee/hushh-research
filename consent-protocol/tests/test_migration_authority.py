@@ -380,7 +380,7 @@ def test_referral_v2_replay_accepts_only_an_intact_later_lineage(referral_replay
                                     replay_pid.append(replay_cursor.fetchone()[0])
                                     started.set()
                                     replay_cursor.execute(slowed_replay)
-                        except Exception as error:  # noqa: BLE001 - assert thread result below
+                        except Exception as error:
                             replay_errors.append(error)
                             started.set()
 

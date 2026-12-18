@@ -1032,7 +1032,7 @@ async def _account_phone_matches(firebase_uid: str, phone_digits: str) -> bool:
     """
     try:
         identity = (await ActorIdentityService().get_many([firebase_uid])).get(firebase_uid) or {}
-    except Exception:  # noqa: BLE001 - identity cache is advisory here; fail closed
+    except Exception:
         return False
     if identity.get("phone_verified") is not True:
         return False
@@ -1293,7 +1293,7 @@ async def _load_dossier_claim_context(user_id: str) -> dict[str, Any] | None:
     try:
         # Route-internal reuse of the claim service's own snapshot loader.
         context = await RIAClaimService()._load_claim_context(user_id)
-    except Exception:  # noqa: BLE001 - a missing snapshot is a 409, never a 500
+    except Exception:
         return None
     return context if isinstance(context, dict) else None
 
@@ -1415,7 +1415,7 @@ async def ria_dossier_status(
         raise HTTPException(status_code=404, detail="No dossier yet.")
     try:
         await _resume_stalled_dossier(row, firebase_uid)
-    except Exception:  # noqa: BLE001 - reviving the poll never fails the read
+    except Exception:
         logger.warning("ria.dossier_resume_failed", exc_info=True)
     return _shape_dossier_row(row)
 

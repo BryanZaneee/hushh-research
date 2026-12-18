@@ -95,7 +95,7 @@ async def record_intent(
             _RECORD,
             {"owner": user_id, "job": uuid.uuid4().hex, "stages": json.dumps([entry])},
         )
-    except Exception as exc:  # noqa: BLE001 - the caller owns the typed refusal
+    except Exception as exc:
         logger.warning("byoc_setup_intent.record_failed err=%s", type(exc).__name__)
         return False
     written = bool(response.data)

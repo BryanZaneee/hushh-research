@@ -133,7 +133,7 @@ class PodUpgradeHandoffClient:
                 if self._identity_token_provider
                 else google_id_token.fetch_id_token(google_requests.Request(), self._url)
             )
-        except Exception as exc:  # noqa: BLE001 - identity failure is a hard handoff failure
+        except Exception as exc:
             raise PodUpgradeHandoffUnavailable(
                 f"pod lifecycle identity unavailable: {type(exc).__name__}"
             ) from exc
@@ -159,7 +159,7 @@ class PodUpgradeHandoffClient:
                 timeout=(min(10.0, budget), budget),
                 allow_redirects=False,
             )
-        except Exception as exc:  # noqa: BLE001 - the pod may be cold or unavailable
+        except Exception as exc:
             raise PodUpgradeHandoffUnavailable(
                 f"pod lifecycle request unavailable: {type(exc).__name__}"
             ) from exc
@@ -168,7 +168,7 @@ class PodUpgradeHandoffClient:
             raise PodUpgradeHandoffUnavailable(f"pod lifecycle refused: HTTP {status}")
         try:
             value = response.json()
-        except Exception as exc:  # noqa: BLE001 - malformed lifecycle evidence is unsafe
+        except Exception as exc:
             raise PodUpgradeHandoffUnavailable("pod lifecycle response was not JSON") from exc
         if not isinstance(value, dict):
             raise PodUpgradeHandoffUnavailable("pod lifecycle response was invalid")

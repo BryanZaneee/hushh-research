@@ -70,7 +70,7 @@ def extract_pdf_text_bounded(pdf_bytes: bytes, *, max_bytes: int = MAX_EXCERPT_B
                 if total >= max_bytes:
                     break
             extracted = "\n".join(chunks)
-    except Exception as exc:  # noqa: BLE001 - fall back to empty excerpt safely
+    except Exception as exc:
         logger.debug("information_exchange.pdf_extract_fallback err=%s", type(exc).__name__)
         extracted = ""
 
@@ -230,7 +230,7 @@ class CoverageAssessor:
                 matched_files=matched_files[:25],
                 summary=str(raw.get("summary") or "Coverage verified.")[:400],
             )
-        except Exception as exc:  # noqa: BLE001 - degrade safely to deterministic check
+        except Exception as exc:
             logger.warning(
                 "information_exchange.coverage_model_fallback err=%s", type(exc).__name__
             )

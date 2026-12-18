@@ -173,7 +173,7 @@ def record_owner_files_sent(connection, *, request_id, share_id) -> None:
     try:
         with connection.begin_nested():
             _upsert_files_sent_card(connection, request_id=request_id, share_id=share_id)
-    except Exception as error:  # noqa: BLE001 - the Feed can never fail a share.
+    except Exception as error:
         logger.warning("drive_feed.files_sent_card_failed %s", type(error).__name__)
 
 

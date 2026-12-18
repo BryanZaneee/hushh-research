@@ -154,7 +154,7 @@ def approved_image_digests(recorded_digest: str = "") -> frozenset[str]:
     recorded digest is the one Hussh last verified on this person's agent (setup or
     an approved update). Without either the set is empty and adoption refuses.
     """
-    from hushh_mcp.services.pod_release import image_digest  # noqa: PLC0415
+    from hushh_mcp.services.pod_release import image_digest
 
     candidates = (image_digest(os.getenv("HUSSH_ONE_POD_IMAGE", "")), image_digest(recorded_digest))
     return frozenset(digest for digest in candidates if digest)
@@ -169,7 +169,7 @@ def adoption_refusal(
     the agent identity must be the one the registry recorded (when it recorded one),
     and the pod then proves its key before any grant (the orchestrator's key pull).
     """
-    from hushh_mcp.services.pod_release import is_immutable_image_reference  # noqa: PLC0415
+    from hushh_mcp.services.pod_release import is_immutable_image_reference
 
     if not is_immutable_image_reference(metadata.get("image")):
         return "image_not_pinned"

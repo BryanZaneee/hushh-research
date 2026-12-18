@@ -423,7 +423,7 @@ async def test_the_report_summarises_both_sweeps(_enabled):
 
 def _safe_detail(exc: BaseException) -> str:
     from hushh_mcp.services.personal_agent_reconcile_worker import (
-        _safe_detail as impl,  # noqa: PLC0415
+        _safe_detail as impl,
     )
 
     return impl(exc)

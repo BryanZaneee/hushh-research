@@ -238,7 +238,7 @@ async def search_my_contacts(
             return {"status": "unavailable", "message": "The Google Contacts account changed."}
     except ImportError:
         return {"status": "blocked", "message": "Contacts are available only on your own agent."}
-    except Exception as exc:  # noqa: BLE001 - provider detail never reaches the model
+    except Exception as exc:
         code = str(getattr(exc, "code", "") or "")
         if code == "QUERY_REQUIRED":
             return {"status": "input_required", "message": "Provide the guest's name or email."}

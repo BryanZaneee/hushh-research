@@ -1229,11 +1229,11 @@ class GmailReceiptsService:
         }
 
     def _require_legacy_gmail_publication_sync(self, *, user_id: str) -> None:
-        from hushh_mcp.services.google_connection_service import (  # noqa: PLC0415
+        from hushh_mcp.services.google_connection_service import (
             GoogleConnectionError,
             GoogleConnectionService,
         )
-        from hushh_mcp.services.google_connector_transition_store import (  # noqa: PLC0415
+        from hushh_mcp.services.google_connector_transition_store import (
             PRIVATE_AGENT_REQUIRED_REASON,
             legacy_publication_closed,
             require_legacy_publication,
@@ -1249,8 +1249,8 @@ class GmailReceiptsService:
                     GoogleConnectionService._lock_google_owner(connection, user_id)
                     require_legacy_publication(connection, user_id)
                 return
-            from sqlalchemy import inspect as sa_inspect  # noqa: PLC0415
-            from sqlalchemy import text as sa_text  # noqa: PLC0415
+            from sqlalchemy import inspect as sa_inspect
+            from sqlalchemy import text as sa_text
 
             with engine.begin() as connection:
                 if not sa_inspect(connection).has_table("personal_agent_registry"):
@@ -1417,7 +1417,7 @@ class GmailReceiptsService:
             ):
                 return ""
             return ActorIdentityService.validate_display_name(_clean_text(claims.get("name")))
-        except Exception:  # noqa: BLE001 - profile enrichment must not block a durable connect
+        except Exception:
             return ""
 
     async def _seed_verified_google_display_name(self, *, user_id: str, id_token: str) -> None:
@@ -1435,7 +1435,7 @@ class GmailReceiptsService:
                 display_name=display_name,
                 source="google_gmail_profile",
             )
-        except Exception:  # noqa: BLE001 - identity enrichment is non-critical
+        except Exception:
             logger.warning("gmail.connect.identity_enrichment_failed user_id=%s", user_id)
 
     def _fetch_connection_row(self, *, user_id: str) -> dict[str, Any] | None:
@@ -2309,7 +2309,7 @@ class GmailReceiptsService:
                     user_id=user_id,
                     display_name=_clean_text(userinfo.get("name")),
                 )
-        except Exception:  # noqa: BLE001 - profile metadata must not affect Gmail access
+        except Exception:
             logger.info("gmail.connect.userinfo_enrichment_unavailable user_id=%s", user_id)
 
     async def refresh_owner_identity_profile(self, *, user_id: str) -> None:
@@ -2338,7 +2338,7 @@ class GmailReceiptsService:
 
     async def _publish_connection(self, sql: str, params: dict) -> Any:
         from hushh_mcp.services.google_connector_transition_store import (
-            publish_legacy_credential,  # noqa: PLC0415
+            publish_legacy_credential,
         )
 
         return await asyncio.to_thread(
@@ -2346,7 +2346,7 @@ class GmailReceiptsService:
         )
 
     async def _revoke_refresh_token(self, refresh_token: str) -> bool:
-        from hushh_mcp.services.pod_google_oauth import revoke  # noqa: PLC0415
+        from hushh_mcp.services.pod_google_oauth import revoke
 
         return await revoke(refresh_token)
 
@@ -2455,7 +2455,7 @@ class GmailReceiptsService:
         return outcome
 
     async def disconnect(self, *, user_id: str) -> dict[str, Any]:
-        from hushh_mcp.services.google_connector_transition_store import (  # noqa: PLC0415
+        from hushh_mcp.services.google_connector_transition_store import (
             begin_gmail_disconnect,
             finish_legacy_revocation,
         )
@@ -2978,7 +2978,7 @@ class GmailReceiptsService:
                     ics_text = await self._extract_ics_text(
                         access_token=access_token, message=message
                     )
-            except Exception as exc:  # noqa: BLE001
+            except Exception as exc:
                 logger.warning(
                     "gmail.nudges.meeting_fetch_failed id=%s reason=%s",
                     message_id,
@@ -3965,7 +3965,7 @@ class GmailReceiptsService:
                 else "Open Mail settings to check receipt access."
             )
         try:
-            from hushh_mcp.services.google_connector_transition_store import (  # noqa: PLC0415
+            from hushh_mcp.services.google_connector_transition_store import (
                 google_custody_is_private,
             )
 
@@ -5317,7 +5317,7 @@ _gmail_receipts_service: GmailReceiptsService | None = None
 
 
 def get_gmail_receipts_service() -> GmailReceiptsService:
-    from hushh_mcp.services.pod_owner_cloud import (  # noqa: PLC0415
+    from hushh_mcp.services.pod_owner_cloud import (
         personal_sandbox_workspace_runtime,
         pod_owner_user_id,
     )
@@ -5325,7 +5325,7 @@ def get_gmail_receipts_service() -> GmailReceiptsService:
     if personal_sandbox_workspace_runtime():
         owner = pod_owner_user_id()
         if owner:
-            from hushh_mcp.services.pod_gmail_local import PodGmailConnection  # noqa: PLC0415
+            from hushh_mcp.services.pod_gmail_local import PodGmailConnection
 
             return PodGmailConnection(owner)
     global _gmail_receipts_service

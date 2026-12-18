@@ -103,7 +103,7 @@ def main() -> int:
     print(f"{response.status_code}  {url}{path}")
     try:
         print(json.dumps(response.json(), indent=2))
-    except Exception:  # noqa: BLE001 - a non-JSON body is still worth seeing
+    except Exception:
         print(response.text[:2000])
     return 0 if response.status_code < 400 else 1
 

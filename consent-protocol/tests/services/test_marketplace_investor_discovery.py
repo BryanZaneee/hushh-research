@@ -101,7 +101,7 @@ class _FakeTransaction:
     async def __aenter__(self):
         return self
 
-    async def __aexit__(self, exc_type, exc, tb):  # noqa: ANN001
+    async def __aexit__(self, exc_type, exc, tb):
         return False
 
 
@@ -318,10 +318,10 @@ def test_marketplace_investor_deck_excludes_handled_profiles(monkeypatch):
         async def _conn():
             return conn
 
-        async def _noop(*_args, **_kwargs):  # noqa: ANN002, ANN003
+        async def _noop(*_args, **_kwargs):
             return None
 
-        async def _ria(_conn_arg, user_id: str):  # noqa: ANN001
+        async def _ria(_conn_arg, user_id: str):
             assert user_id == "ria_user_1"
             return {"id": uuid.UUID("22222222-2222-2222-2222-222222222222")}
 
@@ -369,10 +369,10 @@ def test_marketplace_public_sec_shortlist_persists_to_action_table(monkeypatch):
         async def _conn():
             return conn
 
-        async def _noop(*_args, **_kwargs):  # noqa: ANN002, ANN003
+        async def _noop(*_args, **_kwargs):
             return None
 
-        async def _ria(_conn_arg, user_id: str):  # noqa: ANN001
+        async def _ria(_conn_arg, user_id: str):
             assert user_id == "ria_user_1"
             return {"id": uuid.UUID("22222222-2222-2222-2222-222222222222")}
 

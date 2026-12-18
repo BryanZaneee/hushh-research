@@ -22,7 +22,7 @@ from .erasure_objects import erase_objects
 
 
 async def erase(owner: str) -> dict[str, Any] | None:
-    from .reconciliation import reconcile  # noqa: PLC0415
+    from .reconciliation import reconcile
 
     observed = await registry.resource(owner)
     if observed:

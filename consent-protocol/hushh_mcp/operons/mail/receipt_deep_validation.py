@@ -157,7 +157,7 @@ def _decode_ocr_payload(raw_chunks: list[str], output_schema: Any) -> dict[str, 
         return {"status": "unavailable"}
     try:
         decoded = _decode(raw_text, output_schema)
-    except Exception:  # noqa: BLE001
+    except Exception:
         return {"status": "unavailable"}
     payload = decoded.model_dump(mode="json") if hasattr(decoded, "model_dump") else decoded
     return {"status": "ok", **payload} if isinstance(payload, dict) else {"status": "unavailable"}
@@ -233,7 +233,7 @@ async def run_receipt_attachment_ocr(
                         raw_chunks.append(text)
     except TimeoutError:
         return {"status": "timeout"}
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         return {
             "status": "multimodal_unsupported"
             if is_multimodal_unsupported_error(exc)
@@ -244,7 +244,7 @@ async def run_receipt_attachment_ocr(
             await session_service.delete_session(
                 app_name=app.name, user_id=user_id, session_id=session_id
             )
-        except Exception:  # noqa: BLE001
+        except Exception:
             pass
         await _close_runner(runner)
     return _decode_ocr_payload(raw_chunks, output_schema)

@@ -168,7 +168,7 @@ def _notify_callback(connection, pid, channel, payload: str) -> None:
     """Sync callback asyncpg invokes on NOTIFY. Must not block or raise."""
     try:
         data = json.loads(payload or "{}")
-    except Exception:  # noqa: BLE001
+    except Exception:
         logger.warning("referral_listener.bad_payload")
         return
 
@@ -224,7 +224,7 @@ async def run_referral_listener() -> None:
         except asyncio.CancelledError:
             logger.info("Referral listener cancelled")
             return
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             failures += 1
             logger.exception("Referral listener error: %s", exc)
         finally:

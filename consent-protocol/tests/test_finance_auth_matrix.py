@@ -618,7 +618,7 @@ def test_support_message_requires_provider_acceptance_and_verified_reply_to(monk
     class _FakeSupportService:
         config = _FakeConfig()
 
-        def send_message(self, **kwargs):  # noqa: ANN003
+        def send_message(self, **kwargs):
             sent_calls.append(kwargs)
             return {"accepted": True, "message_id": "gmail_1"}
 

@@ -64,7 +64,7 @@ async def gmail_send_readiness(user_id: str, *, timeout_seconds: float = 2.5) ->
         # Shielded, the budget holds even when a read defers cancellation: the
         # status read's account check finishes its database call first.
         return await asyncio.wait_for(asyncio.shield(readiness), timeout=timeout_seconds)
-    except Exception as exc:  # noqa: BLE001 - advisory readiness never blocks a draft
+    except Exception as exc:
         logger.warning("one.gmail_send_readiness outcome=unknown error=%s", type(exc).__name__)
         return "unknown"
     finally:

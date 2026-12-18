@@ -521,7 +521,7 @@ class InformationChatService:
         except ValueError as exc:
             logger.warning("mkt.tool_invalid_argument name=%s err=%s", name, exc)
             return {"error": "invalid_argument", "message": str(exc)}, False, None
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             logger.warning("Marketplace tool %s failed: %s", name, exc, exc_info=True)
             return {"error": "tool_failed"}, False, None
         result_dict = _as_response_dict(result)

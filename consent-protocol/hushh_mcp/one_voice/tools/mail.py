@@ -680,7 +680,7 @@ async def _get_mail_access(ctx: ToolContext, args: MailAccessInput) -> ToolResul
     gmail = ctx.services.get("gmail") or get_gmail_receipts_service()
     try:
         status = await gmail.get_status(user_id=ctx.user_id)
-    except Exception:  # noqa: BLE001 - provider text is never reflected
+    except Exception:
         logger.warning("one_voice.mail_access reason=status_unavailable")
         return Rejected(
             reason_code="mail_status_unavailable",
@@ -1728,7 +1728,7 @@ async def _schedule_mail(ctx: ToolContext, args: ScheduleMailInput) -> ToolResul
                 "I couldn't schedule that just now. Nothing was scheduled. Please try again."
             ],
         )
-    except Exception as exc:  # noqa: BLE001 - storage text is never reflected
+    except Exception as exc:
         logger.warning("one_voice.mail_schedule reason=storage error=%s", type(exc).__name__)
         return Rejected(
             reason_code="schedule_unavailable",

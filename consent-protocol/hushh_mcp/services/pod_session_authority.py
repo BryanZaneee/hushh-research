@@ -179,9 +179,9 @@ def challenge_signing_payload(
 
 def verify_subject_proof(subject_public_key_b64: str, payload: str, signature_b64: str) -> bool:
     """ECDSA P-256 over SHA-256, exactly as ``trusted_device_service.verify_challenge``."""
-    from cryptography.exceptions import InvalidSignature  # noqa: PLC0415
-    from cryptography.hazmat.primitives import hashes, serialization  # noqa: PLC0415
-    from cryptography.hazmat.primitives.asymmetric import ec  # noqa: PLC0415
+    from cryptography.exceptions import InvalidSignature
+    from cryptography.hazmat.primitives import hashes, serialization
+    from cryptography.hazmat.primitives.asymmetric import ec
 
     try:
         public_key = serialization.load_der_public_key(
@@ -215,8 +215,8 @@ class _Challenge:
 
 
 def derive_session_key(dek: bytes) -> bytes:
-    from cryptography.hazmat.primitives import hashes  # noqa: PLC0415
-    from cryptography.hazmat.primitives.kdf.hkdf import HKDF  # noqa: PLC0415
+    from cryptography.hazmat.primitives import hashes
+    from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 
     if len(dek) != _KEY_LEN:
         raise PodSessionRefused("unavailable", "the pod DEK must be 32 bytes", status=503)
@@ -636,10 +636,10 @@ async def apply_pending_tombstones(
             logger.warning("pod_tombstone.refused code=%s", exc.code)
             continue
         try:
-            from hushh_mcp.services.puppy_broker import BROKER  # noqa: PLC0415
+            from hushh_mcp.services.puppy_broker import BROKER
 
             await BROKER.close_subject(subject_id)
-        except Exception:  # noqa: BLE001 - the tombstone is the authority
+        except Exception:
             pass
         applied.append(intent_id)
         logger.info("pod_tombstone.applied at_version=%s", at_version)
@@ -718,13 +718,13 @@ async def build_pod_session_authority(
     recover_owner_state: bool = False,
 ) -> PodSessionAuthority:
     """Claim a fresh incarnation and replay authority; failure leaves admission unavailable."""
-    from hushh_mcp.services.byoc_key_custody import resolve_pod_log_key  # noqa: PLC0415
-    from hushh_mcp.services.pod_authority_store import (  # noqa: PLC0415
+    from hushh_mcp.services.byoc_key_custody import resolve_pod_log_key
+    from hushh_mcp.services.pod_authority_store import (
         claim_incarnation,
         set_active_authority_store,
     )
-    from hushh_mcp.services.pod_memory_service import _resolve_log  # noqa: PLC0415
-    from hushh_mcp.services.pod_self_registration import pod_keypair  # noqa: PLC0415
+    from hushh_mcp.services.pod_memory_service import _resolve_log
+    from hushh_mcp.services.pod_self_registration import pod_keypair
 
     hushh_id = _clean(os.getenv("HUSSH_ID"))
     if log is None:

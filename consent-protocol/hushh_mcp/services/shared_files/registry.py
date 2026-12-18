@@ -37,7 +37,7 @@ async def _placement_lock(connection: Any, owner: str) -> None:
 @asynccontextmanager
 async def protect_placement_change(owner: str):
     enabled = os.getenv("HUSSH_SHARED_FILES_ENABLED", "").lower() in {"1", "true"}
-    from asyncpg import UndefinedTableError  # noqa: PLC0415
+    from asyncpg import UndefinedTableError
 
     try:
         pool = await get_pool()
@@ -71,7 +71,7 @@ async def resource(
         return dict(row) if row else None
     if admission is None:
         raise FilesRefused("FILES_STORAGE_IDENTITY_UNVERIFIED", 503)
-    from hushh_mcp.services.owner_placement_guard import admit_hub_content  # noqa: PLC0415
+    from hushh_mcp.services.owner_placement_guard import admit_hub_content
 
     async with pool.acquire() as connection, connection.transaction():
         await _placement_lock(connection, owner)
@@ -230,7 +230,7 @@ async def erased(owner: str, library_id: str, receipt: dict[str, Any]) -> None:
 async def mark_ace_migration_complete(
     owner: str, *, migrated_files: int, migrated_wiki_pages: int
 ) -> None:
-    from asyncpg import UndefinedTableError  # noqa: PLC0415
+    from asyncpg import UndefinedTableError
 
     marker = {
         "status": "migrated",

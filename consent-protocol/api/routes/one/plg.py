@@ -281,7 +281,7 @@ async def report_activity(request: Request, uid: str = Depends(require_firebase_
             from hushh_mcp.services.subagent_discovery_email_service import record_subagent_touch
 
             asyncio.create_task(record_subagent_touch(uid, payload.actionId))
-        except Exception:  # noqa: BLE001
+        except Exception:
             pass
     return JSONResponse({"recorded": recorded}, headers=NO_STORE)
 

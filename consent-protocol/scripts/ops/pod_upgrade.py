@@ -106,7 +106,7 @@ def image_predates_tombstones(
     treats unknown as predating, because an image nobody can place in history
     is not one to trust with an owner's revocations.
     """
-    import subprocess  # noqa: PLC0415
+    import subprocess
 
     sha = _image_sha(target_image)
     if sha is None:
@@ -146,7 +146,7 @@ def placement_diagnostic(target_image: str, *, repo_root: Path | None = None) ->
     inside it has no history at all. Naming the cause keeps the refusal honest
     without softening it.
     """
-    import subprocess  # noqa: PLC0415
+    import subprocess
 
     root = repo_root if repo_root is not None else ROOT
     if _image_sha(target_image) is None:
@@ -195,7 +195,7 @@ async def pod_tombstone_count(row: dict, *, reader: object | None = None) -> int
         read = _read_pod_memory_status
     try:
         status = await read(row)  # type: ignore[operator]
-    except Exception as exc:  # noqa: BLE001 - unknown is reported, never guessed at
+    except Exception as exc:
         print(f"  tombstone count unavailable for {row.get('hushh_id')}: {type(exc).__name__}")
         return None
     if not isinstance(status, dict):
@@ -206,10 +206,10 @@ async def pod_tombstone_count(row: dict, *, reader: object | None = None) -> int
 
 async def _read_pod_memory_status(row: dict) -> dict:
     """GET the pod's ``/api/one/pod/memory/status`` as the hub, with the owner's grant."""
-    import requests  # type: ignore[import-untyped]  # noqa: PLC0415
+    import requests  # type: ignore[import-untyped]
 
-    from hushh_mcp.services.operator_identity import mint_operator_id_token  # noqa: PLC0415
-    from hushh_mcp.services.personal_agent_grant_service import (  # noqa: PLC0415
+    from hushh_mcp.services.operator_identity import mint_operator_id_token
+    from hushh_mcp.services.personal_agent_grant_service import (
         PersonalAgentGrantService,
     )
 
@@ -320,7 +320,7 @@ async def _main(args: argparse.Namespace) -> int:
                 continue
         try:
             result = await service.upgrade_pod(user_id=user_id, current_image=target)
-        except Exception as exc:  # noqa: BLE001 - reported per pod, never aborts the batch
+        except Exception as exc:
             failed += 1
             print(f"FAILED  {row.get('hushh_id')}: {type(exc).__name__}: {str(exc)[:200]}")
             continue
@@ -442,7 +442,7 @@ async def _recover_notification_upgrade(args: argparse.Namespace) -> int:
         print("RECOVERY FAILED: unexpected result state", file=sys.stderr)
         return EXIT_REFUSED
 
-    except Exception as exc:  # noqa: BLE001 - no provider or database details escape
+    except Exception as exc:
         if isinstance(exc, NotificationUpgradeRecoveryRefused):
             print(f"REFUSED: {exc}", file=sys.stderr)
         else:

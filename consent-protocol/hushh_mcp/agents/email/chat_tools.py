@@ -181,7 +181,7 @@ async def _ensure_pod_mail_credentials_loaded() -> None:
 
         if pod_mode():
             await pod_store.ensure_loaded()
-    except Exception:  # noqa: BLE001 - safe no-op outside pod runtime
+    except Exception:
         pass
 
 
@@ -397,7 +397,7 @@ async def _additional_gmail_accounts(user_id: str) -> list[dict[str, Any]]:
             try:
                 held_primary = primary_svc._credential()
                 primary_cred_id = str(getattr(held_primary, "credential_id", "") or "")
-            except Exception:  # noqa: BLE001
+            except Exception:
                 primary_cred_id = ""
         pod_creds = pod_store.mail_account_credentials()
         if isinstance(primary_svc, PodGmailConnection) or pod_creds:
@@ -443,7 +443,7 @@ async def _additional_gmail_accounts(user_id: str) -> list[dict[str, Any]]:
                     }
                 )
             return out
-    except Exception:  # noqa: BLE001 - fall back to hub discovery outside pod runtime
+    except Exception:
         pass
 
     try:
@@ -452,7 +452,7 @@ async def _additional_gmail_accounts(user_id: str) -> list[dict[str, Any]]:
         status = await get_google_connection_service().calendar_accounts_status(
             user_id=user_id, include_pictures=False
         )
-    except Exception:  # noqa: BLE001
+    except Exception:
         return []
     out = []
     for item in status.get("accounts", []):
@@ -577,7 +577,7 @@ def resolve_owner_gmail_address(user_id: str) -> str | None:
         return None
     try:
         row = get_gmail_receipts_service()._fetch_connection_row(user_id=cleaned)
-    except Exception:  # noqa: BLE001
+    except Exception:
         return None
     if not isinstance(row, dict):
         return None
@@ -722,7 +722,7 @@ async def gmail_search_mail(
             result = {"untrusted_external_content": [], "coverage": {}}
         except PermissionError:
             return {"status": "unavailable", "message": "Mail chat reads are not available here."}
-        except Exception:  # noqa: BLE001 - provider errors never leak into transcript
+        except Exception:
             logger.exception("one_adk.gmail_search_mail_failed reason=unexpected")
             if not extra_accounts:
                 return _error_payload("retryable", tool_context)
@@ -1001,7 +1001,7 @@ async def gmail_read_thread(
                     "status": "unavailable",
                     "message": "Mail chat reads are not available here.",
                 }
-            except Exception:  # noqa: BLE001
+            except Exception:
                 logger.exception("one_adk.gmail_read_thread_failed reason=unexpected")
                 return _error_payload("retryable", tool_context)
             last_result = result
@@ -1076,7 +1076,7 @@ async def gmail_read_thread(
         return _error_payload(code, tool_context)
     except PermissionError:
         return {"status": "unavailable", "message": "Mail chat reads are not available here."}
-    except Exception:  # noqa: BLE001
+    except Exception:
         logger.exception("one_adk.gmail_read_thread_search_failed reason=unexpected")
         return _error_payload("retryable", tool_context)
 
@@ -1116,7 +1116,7 @@ async def gmail_read_thread(
         )
     except GmailMetadataError as exc:
         return _error_payload(exc.code, tool_context)
-    except Exception:  # noqa: BLE001
+    except Exception:
         logger.exception("one_adk.gmail_read_thread_hydrate_failed reason=unexpected")
         return _error_payload("retryable", tool_context)
 
@@ -1308,7 +1308,7 @@ async def gmail_scan_receipts(
             primary_error_code = code
         except PermissionError:
             return {"status": "unavailable", "message": "Mail chat reads are not available here."}
-        except Exception:  # noqa: BLE001
+        except Exception:
             logger.exception("one_adk.gmail_scan_receipts_failed reason=unexpected")
             if not extra_accounts:
                 return _error_payload("retryable", tool_context)
@@ -1585,7 +1585,7 @@ async def gmail_read_attachment(
                 ),
             }
         return _error_payload(exc.code, tool_context)
-    except Exception:  # noqa: BLE001
+    except Exception:
         logger.exception("one_adk.gmail_read_attachment_download_failed reason=unexpected")
         return _error_payload("retryable", tool_context)
 
@@ -1687,7 +1687,7 @@ async def gmail_read_attachment(
                 "Open the email in Gmail to view it directly."
             ),
         }
-    except Exception:  # noqa: BLE001
+    except Exception:
         logger.exception("one_adk.gmail_read_attachment_parse_failed reason=unexpected")
         return {
             "status": "unresolved",
@@ -1851,7 +1851,7 @@ async def gmail_mailbox_insights(
                 continue
             except PermissionError:
                 return {"status": "unavailable", "message": "Mail insights are not available here."}
-            except Exception:  # noqa: BLE001
+            except Exception:
                 logger.exception("one_adk.gmail_mailbox_insights_counts_failed")
                 last_error = "retryable"
                 continue
@@ -1871,7 +1871,7 @@ async def gmail_mailbox_insights(
     if cleaned_mode == "status":
         try:
             status_payload = await gmail.get_status(user_id=user_id)
-        except Exception:  # noqa: BLE001
+        except Exception:
             logger.exception("one_adk.gmail_mailbox_insights_status_failed")
             if not extra_accounts:
                 return _error_payload("retryable", tool_context)
@@ -1910,7 +1910,7 @@ async def gmail_mailbox_insights(
             active_svc = _make_additional_gmail_service(user_id, extra_accounts[0])
             try:
                 active_status_payload = await active_svc.get_status(user_id=user_id)
-            except Exception:  # noqa: BLE001
+            except Exception:
                 active_status_payload = status_payload
         if not any_connected:
             _emit_gmail_read_connect_directive(
@@ -1959,7 +1959,7 @@ async def gmail_mailbox_insights(
                     "threads_total": profile.get("threads_total"),
                     "history_id": profile.get("history_id"),
                 }
-            except Exception:  # noqa: BLE001
+            except Exception:
                 pass
         return out
 
@@ -1982,7 +1982,7 @@ async def gmail_mailbox_insights(
             except GmailMetadataError as exc:
                 last_error = exc.code
                 continue
-            except Exception:  # noqa: BLE001
+            except Exception:
                 logger.exception("one_adk.gmail_mailbox_insights_history_failed")
                 last_error = "retryable"
                 continue
@@ -2170,7 +2170,7 @@ async def gmail_mailbox_insights(
         except GmailMetadataError as exc:
             last_error = exc.code
             continue
-        except Exception:  # noqa: BLE001
+        except Exception:
             last_error = "retryable"
             continue
     if scanned is None:
@@ -2265,7 +2265,7 @@ async def gmail_list_needs_reply(
         primary_error_code = code
     except PermissionError:
         return {"status": "unavailable", "message": "Mail chat reads are not available here."}
-    except Exception:  # noqa: BLE001
+    except Exception:
         logger.exception("one_adk.gmail_list_needs_reply_failed reason=unexpected")
         if not extra_accounts:
             return _error_payload("retryable", tool_context)
@@ -2298,7 +2298,7 @@ async def gmail_list_needs_reply(
                     "list_needs_reply",
                     {**read_args, "limit": max(1, bounded_limit - len(items))},
                 )
-            except Exception:  # noqa: BLE001
+            except Exception:
                 continue
             any_extra_succeeded = True
             acct_id = str(acct["account_id"])
@@ -2469,7 +2469,7 @@ async def open_gmail_reply_draft(
             "code": exc.code,
             "message": exc.message,
         }
-    except Exception:  # noqa: BLE001
+    except Exception:
         logger.exception("one_adk.open_gmail_reply_draft_failed reason=unexpected")
         return {
             "status": "unavailable",
@@ -2618,7 +2618,7 @@ async def open_gmail_forward_draft(
         )
     except GmailMetadataError as exc:
         return _error_payload(exc.code, tool_context)
-    except Exception:  # noqa: BLE001
+    except Exception:
         logger.exception("one_adk.open_gmail_forward_draft_failed reason=unexpected")
         return _error_payload("retryable", tool_context)
 

@@ -43,7 +43,7 @@ def emptied_gateway(monkeypatch):
     reads: list[str] = []
 
     class Trap(dict):
-        def get(self, key, default=None):  # noqa: D401
+        def get(self, key, default=None):
             if key in ALIAS_KEYS:
                 reads.append(key)
             return super().get(key, default)

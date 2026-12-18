@@ -227,7 +227,7 @@ async def notify_one_reply(*, owner_id: str, conversation_id: str) -> int:
             return await asyncio.to_thread(
                 send_user_data_push, owner_id, **one_reply_push(conversation_id)
             )
-    except Exception:  # noqa: BLE001 - a wake-up is best-effort; no provider detail in logs
+    except Exception:
         logger.warning("one.reply_push_skipped")
         return 0
 

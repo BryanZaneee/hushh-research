@@ -135,7 +135,7 @@ async def build_workspace(
                     occurrence, other, _ = await read_occurrence(
                         artifacts, owner_id=owner_id, account_id=account_id, target=target
                     )
-                except Exception:  # noqa: BLE001 - an unreadable earlier occurrence is simply skipped
+                except Exception:
                     return None
                 same = (other.get("event") or {}).get("recurring_event_id") == series
                 return occurrence if same else None
@@ -187,7 +187,7 @@ async def prep_notes(
             occurrence, _, _ = await read_occurrence(
                 artifacts, owner_id=owner_id, account_id=account_id, target=target
             )
-    except Exception:  # noqa: BLE001 - notes that cannot be read simply prepare nothing
+    except Exception:
         return None
     if occurrence is None or not occurrence.passages:
         return None

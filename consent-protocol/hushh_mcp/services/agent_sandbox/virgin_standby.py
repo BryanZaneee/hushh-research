@@ -53,7 +53,7 @@ def _decode_x25519_b64(encoded: str) -> bytes:
             raw = decoder(cleaned + "=" * (-len(cleaned) % 4))
             if len(raw) == _X25519_RAW_LEN:
                 return raw
-        except Exception:  # noqa: BLE001 - try alternate base64 encoding
+        except Exception:
             continue
     raise ValueError("pod_private_key_b64 must decode to 32 raw bytes")
 
@@ -73,7 +73,7 @@ def _derive_public_descriptor(raw_priv: bytes) -> tuple[str, str]:
 def prewarm_runtime_imports() -> None:
     """Pre-import pod_server and provider-free ADK turn path during idle warm-pool standby."""
     os.environ.setdefault("HUSSH_POD_MODE", "1")
-    from hushh_mcp.runtime_settings import (  # noqa: PLC0415
+    from hushh_mcp.runtime_settings import (
         clear_runtime_settings_caches,
         ensure_pod_sandbox_signing_key,
     )
@@ -81,26 +81,26 @@ def prewarm_runtime_imports() -> None:
     ensure_pod_sandbox_signing_key()
     clear_runtime_settings_caches()
 
-    import anthropic  # noqa: F401,PLC0415
-    import cryptography.hazmat.primitives.asymmetric.ed25519  # noqa: F401,PLC0415
-    import fastapi  # noqa: F401,PLC0415
-    import google.adk  # noqa: F401,PLC0415
-    import google.adk.agents  # noqa: F401,PLC0415
-    import google.adk.apps  # noqa: F401,PLC0415
-    import google.adk.models  # noqa: F401,PLC0415
-    import google.adk.runners  # noqa: F401,PLC0415
-    import google.adk.sessions.in_memory_session_service  # noqa: F401,PLC0415
-    import google.genai  # noqa: F401,PLC0415
-    import httpx  # noqa: F401,PLC0415
-    import openai  # noqa: F401,PLC0415
-    import pydantic  # noqa: F401,PLC0415
-    import requests  # noqa: F401,PLC0415
-    import starlette  # noqa: F401,PLC0415
-    import uvicorn  # noqa: F401,PLC0415
-    import websockets  # noqa: F401,PLC0415
+    import anthropic  # noqa: F401
+    import cryptography.hazmat.primitives.asymmetric.ed25519  # noqa: F401
+    import fastapi  # noqa: F401
+    import google.adk
+    import google.adk.agents
+    import google.adk.apps
+    import google.adk.models
+    import google.adk.runners
+    import google.adk.sessions.in_memory_session_service
+    import google.genai  # noqa: F401
+    import httpx  # noqa: F401
+    import openai  # noqa: F401
+    import pydantic  # noqa: F401
+    import requests  # noqa: F401
+    import starlette  # noqa: F401
+    import uvicorn  # noqa: F401
+    import websockets  # noqa: F401
 
-    import pod_server  # noqa: F401,PLC0415
-    from hushh_mcp.one_adk.turn_warmup import prewarm_standby_turn_path  # noqa: PLC0415
+    import pod_server  # noqa: F401
+    from hushh_mcp.one_adk.turn_warmup import prewarm_standby_turn_path
 
     prewarm_standby_turn_path()
 
@@ -119,18 +119,18 @@ def _refresh_pod_server_cors(pod_server_mod: Any) -> None:
 
 def _default_asgi_launcher(bind_host: str, port: int, expected_key_id: str) -> None:
     """Load owner durable identity into RAM, unlink key file, and launch pod_server."""
-    import uvicorn  # noqa: PLC0415
+    import uvicorn
 
-    from hushh_mcp.consent.token_signing import reset_caches as reset_token_caches  # noqa: PLC0415
-    from hushh_mcp.runtime_settings import (  # noqa: PLC0415
+    from hushh_mcp.consent.token_signing import reset_caches as reset_token_caches
+    from hushh_mcp.runtime_settings import (
         clear_runtime_settings_caches,
     )
 
     reset_token_caches()
     clear_runtime_settings_caches()
 
-    import pod_server  # noqa: PLC0415
-    from hushh_mcp.services.pod_self_registration import (  # noqa: PLC0415
+    import pod_server
+    from hushh_mcp.services.pod_self_registration import (
         install_sandbox_lease_identity,
     )
 
@@ -195,7 +195,7 @@ class VirginStandbyRuntime:
         class _StandbyHandler(BaseHTTPRequestHandler):
             protocol_version = "HTTP/1.1"
 
-            def log_message(self, format: str, *args: object) -> None:  # noqa: A002
+            def log_message(self, format: str, *args: object) -> None:
                 return None
 
             def _send_json(self, code: int, payload: dict[str, Any]) -> None:
@@ -208,7 +208,7 @@ class VirginStandbyRuntime:
                 self.end_headers()
                 self.wfile.write(body)
 
-            def do_GET(self) -> None:  # noqa: N802
+            def do_GET(self) -> None:
                 if self.path not in {"/health", "/healthz", "/readyz", "/"}:
                     self._send_json(404, {"code": "NOT_FOUND"})
                     return
@@ -218,7 +218,7 @@ class VirginStandbyRuntime:
                     return
                 self._send_json(200, build_readiness_payload(uid=runtime._uid))
 
-            def do_POST(self) -> None:  # noqa: N802
+            def do_POST(self) -> None:
                 if self.path != "/internal/v1/activate-lease":
                     self._send_json(404, {"code": "NOT_FOUND"})
                     return
@@ -242,7 +242,7 @@ class VirginStandbyRuntime:
                         raise ValueError("hushh_id, owner_id, and lease_id are required")
                     raw_priv = _decode_x25519_b64(key_b64)
                     pub_b64, kid = _derive_public_descriptor(raw_priv)
-                except Exception as exc:  # noqa: BLE001 - fail closed on malformed payload
+                except Exception as exc:
                     self._send_json(400, {"code": "INVALID_ACTIVATION_PAYLOAD", "detail": str(exc)})
                     return
 
@@ -276,10 +276,10 @@ class VirginStandbyRuntime:
                     os.environ.setdefault("HUSSH_POD_BROWSER_ENABLED", "true")
                     os.environ.setdefault("POD_DATA_DOOR_ENABLED", "true")
                     os.environ.setdefault("GOOGLE_GENAI_USE_VERTEXAI", "false")
-                    from hushh_mcp.consent.token_signing import (  # noqa: PLC0415
+                    from hushh_mcp.consent.token_signing import (
                         reset_caches as reset_token_caches,
                     )
-                    from hushh_mcp.runtime_settings import (  # noqa: PLC0415
+                    from hushh_mcp.runtime_settings import (
                         clear_runtime_settings_caches,
                         ensure_pod_sandbox_signing_key,
                     )
@@ -456,7 +456,7 @@ class VirginStandbyRuntime:
     def stop(self) -> None:
         try:
             self.server.shutdown()
-        except Exception:  # noqa: BLE001 - safe shutdown
+        except Exception:
             pass
         if self._serve_thread is not None:
             self._serve_thread.join(timeout=3.0)

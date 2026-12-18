@@ -31,7 +31,7 @@ async def reconcile(row: dict[str, Any], *, maximum: int = 4) -> None:
         if not re.fullmatch(r"[a-f0-9]{64}/[a-f0-9]{64}", path):
             continue
         if receipt.get("protocol") == 2:
-            from .writes import reconcile as reconcile_session  # noqa: PLC0415
+            from .writes import reconcile as reconcile_session
 
             await reconcile_session(
                 SharedCipherStore(row["bucket"], row["prefix"] + "/" + str(row["library_id"])),

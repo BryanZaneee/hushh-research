@@ -101,7 +101,7 @@ def conn() -> Iterator:
         connection.close()
 
 
-def _run(conn, *, migration: Path = MIGRATION) -> None:  # noqa: ANN001
+def _run(conn, *, migration: Path = MIGRATION) -> None:
     """Execute the migration body inside the test's own (rolled back) transaction."""
     body = migration.read_text().replace("\nBEGIN;\n", "\n").replace("\nCOMMIT;\n", "\n")
     assert "BEGIN;" not in body and "COMMIT;" not in body
@@ -109,7 +109,7 @@ def _run(conn, *, migration: Path = MIGRATION) -> None:  # noqa: ANN001
         cursor.execute(body)
 
 
-def test_cutover_deletes_only_platform_key_rows_and_is_idempotent(conn) -> None:  # noqa: ANN001
+def test_cutover_deletes_only_platform_key_rows_and_is_idempotent(conn) -> None:
     ids = _seed(conn)
     assert _counts(conn, ids["owner"]) == {
         "new_sessions": 1,
@@ -238,7 +238,7 @@ def test_live_checkpoint_refuses_without_deleting(conn, status):
     assert _counts(conn, ids["owner"]) == before
 
 
-def test_a_legacy_conversation_holding_a_person_key_message_is_kept(conn) -> None:  # noqa: ANN001
+def test_a_legacy_conversation_holding_a_person_key_message_is_kept(conn) -> None:
     ids = _seed(conn)
     with conn.cursor() as cursor:
         cursor.execute(
@@ -255,7 +255,7 @@ def test_a_legacy_conversation_holding_a_person_key_message_is_kept(conn) -> Non
     assert counts["messages"] == 2
 
 
-def test_self_guard_rolls_back_if_any_person_key_row_would_go(conn) -> None:  # noqa: ANN001
+def test_self_guard_rolls_back_if_any_person_key_row_would_go(conn) -> None:
     psycopg2 = pytest.importorskip("psycopg2")
     ids = _seed(conn)
     with conn.cursor() as cursor:

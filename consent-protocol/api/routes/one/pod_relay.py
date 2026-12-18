@@ -122,7 +122,7 @@ def _identity_token(audience: str) -> Optional[str]:
         request = google.auth.transport.requests.Request()
         token = google.oauth2.id_token.fetch_id_token(request, audience)
         return str(token) if token else None
-    except Exception as exc:  # noqa: BLE001 - unauthenticated call is simply refused
+    except Exception as exc:
         logger.info("pod_relay.identity_token_failed %s", type(exc).__name__)
         return None
 
@@ -132,7 +132,7 @@ async def _proxy_get(
 ) -> tuple[int, Any]:
     client: Any = session
     if client is None:
-        import requests  # type: ignore[import-untyped]  # noqa: PLC0415 - deferred so tests can inject
+        import requests  # type: ignore[import-untyped]
 
         client = requests
     is_local_dev_loopback = os.environ.get("ENVIRONMENT", "").strip().lower() in {
@@ -152,14 +152,14 @@ async def _proxy_get(
                 allow_redirects=False,
             )
         )
-    except Exception as exc:  # noqa: BLE001 - a pod that is not up is a 503, not a 500
+    except Exception as exc:
         logger.info("pod_relay.unreachable %s", type(exc).__name__)
         return 503, {"detail": "pod unreachable"}
     if 300 <= getattr(response, "status_code", 502) < 400:
         return 502, {"detail": "pod redirect refused"}
     try:
         body = response.json()
-    except Exception:  # noqa: BLE001
+    except Exception:
         body = {"detail": "pod returned a non-JSON body"}
     return getattr(response, "status_code", 502), body
 
@@ -185,7 +185,7 @@ def _correlation_headers(request: Any) -> dict[str, str]:
         value = ""
         try:
             value = str(headers.get(name) or "").strip()
-        except Exception:  # noqa: BLE001 - see above
+        except Exception:
             value = ""
         if value:
             out[name] = value[:128]
@@ -209,7 +209,7 @@ async def _proxy_post(
     """
     client: Any = session
     if client is None:
-        import requests  # type: ignore[import-untyped]  # noqa: PLC0415 - deferred so tests can inject
+        import requests  # type: ignore[import-untyped]
 
         client = requests
     token = await run_in_threadpool(_identity_token, url)
@@ -231,14 +231,14 @@ async def _proxy_post(
                 allow_redirects=False,
             )
         )
-    except Exception as exc:  # noqa: BLE001 - a pod that is not up is a 503, not a 500
+    except Exception as exc:
         logger.info("pod_relay.turn_unreachable %s", type(exc).__name__)
         return 503, {"detail": "pod unreachable"}
     if 300 <= getattr(response, "status_code", 502) < 400:
         return 502, {"detail": "pod redirect refused"}
     try:
         answer = response.json()
-    except Exception:  # noqa: BLE001
+    except Exception:
         answer = {"detail": "pod returned a non-JSON body"}
     return getattr(response, "status_code", 502), answer
 
@@ -303,7 +303,7 @@ async def relay_pod_model_diagnostic(
     """Read-only model probe through info's owner, audit and registry authority.
     Only the pod's own identity can establish its provider reachability.
     """
-    from urllib.parse import urlencode  # noqa: PLC0415
+    from urllib.parse import urlencode
 
     _require_enabled()
     model = (model or "").strip()
@@ -538,7 +538,7 @@ async def relay_pod_turn(
     # the pod everything.
     issuer = grants
     if issuer is None:
-        from hushh_mcp.services.personal_agent_grant_service import (  # noqa: PLC0415
+        from hushh_mcp.services.personal_agent_grant_service import (
             PersonalAgentGrantService,
         )
 
@@ -547,7 +547,7 @@ async def relay_pod_turn(
         grant = await issuer(user_id)
     except PersonalAgentDisabledError as exc:
         raise HTTPException(status_code=404, detail="personal agent is not available") from exc
-    except Exception as exc:  # noqa: BLE001 - no grant means no turn, and say so plainly
+    except Exception as exc:
         logger.warning("pod_relay.grant_failed %s", type(exc).__name__)
         raise HTTPException(
             status_code=503, detail="could not authorize your agent to read for you"
@@ -602,7 +602,7 @@ async def relay_pod_turn(
     # they are superseded, re-validated, ledger-issued, and translated to the same
     # frames the hub chat route emits. Flag-gated: off, the pod's directives are
     # ignored exactly as today; on, the browser can act on them.
-    from hushh_mcp.runtime_settings import pod_directive_transport_enabled  # noqa: PLC0415
+    from hushh_mcp.runtime_settings import pod_directive_transport_enabled
 
     if isinstance(answer, dict):
         # The authority hop is the ONLY source of "frames". A compromised pod
@@ -647,12 +647,12 @@ async def _authorize_and_frame_directives(
     carry ``action_id`` and outcome only, never slots or payload (slots can be
     holdings-derived).
     """
-    from hushh_mcp.one_adk.text_runtime import OneTextDirective  # noqa: PLC0415
-    from hushh_mcp.services.action_directive_ledger import (  # noqa: PLC0415
+    from hushh_mcp.one_adk.text_runtime import OneTextDirective
+    from hushh_mcp.services.action_directive_ledger import (
         get_action_directive_store,
     )
-    from hushh_mcp.services.action_gateway import get_action_gateway_action  # noqa: PLC0415
-    from hushh_mcp.services.one_directive_frames import (  # noqa: PLC0415
+    from hushh_mcp.services.action_gateway import get_action_gateway_action
+    from hushh_mcp.services.one_directive_frames import (
         EXCLUDED_AGENT_CHAT_SPECIALISTS,
         one_directive_frames,
     )
@@ -668,7 +668,7 @@ async def _authorize_and_frame_directives(
             await store.cancel_open_for_conversation(
                 user_id=user_id, conversation_id=conversation_id
             )
-        except Exception:  # noqa: BLE001 - a failed supersede must not drop the answer
+        except Exception:
             logger.warning("pod_relay.directive_cancel_open_failed")
 
     frames: list[tuple[str, dict[str, Any]]] = []
@@ -725,7 +725,7 @@ async def _authorize_and_frame_directives(
                 else {},
                 trusted_activation_required=True,
             )
-        except Exception:  # noqa: BLE001 - a failed issue drops the CARD, never the answer
+        except Exception:
             logger.warning(
                 "pod_relay.directive_issue_failed action_id=%s outcome=dropped", action_id
             )
@@ -907,7 +907,7 @@ async def direct_live_grants(
 
     pkm_issuer = consent_issuer
     if pkm_issuer is None:
-        from hushh_mcp.services.personal_agent_grant_service import (  # noqa: PLC0415
+        from hushh_mcp.services.personal_agent_grant_service import (
             PersonalAgentGrantService,
         )
 
@@ -923,7 +923,7 @@ async def direct_live_grants(
                 403, detail={"code": "POD_LIVE_CONSENT_REAPPROVAL_REQUIRED"}
             ) from None
         raise HTTPException(503, detail={"code": "POD_LIVE_CONSENT_UNAVAILABLE"}) from exc
-    except Exception as exc:  # noqa: BLE001 - fail closed without a verified pkm.read grant
+    except Exception as exc:
         logger.warning("pod_relay.live_grant_failed %s", type(exc).__name__)
         raise HTTPException(503, detail={"code": "POD_LIVE_CONSENT_UNAVAILABLE"}) from exc
     consent_token = str((pkm_grant or {}).get("token") or "").strip()
@@ -1014,7 +1014,7 @@ async def _owner_pod_target(
         raise _not_ready(str(row.get("status") or ""))
     issuer = grants
     if issuer is None:
-        from hushh_mcp.services.personal_agent_grant_service import (  # noqa: PLC0415
+        from hushh_mcp.services.personal_agent_grant_service import (
             PersonalAgentGrantService,
         )
 
@@ -1023,7 +1023,7 @@ async def _owner_pod_target(
         grant = await issuer(user_id)
     except PersonalAgentDisabledError as exc:
         raise HTTPException(status_code=404, detail="personal agent is not available") from exc
-    except Exception as exc:  # noqa: BLE001 - no grant means no door, and say so plainly
+    except Exception as exc:
         logger.warning("pod_relay.grant_failed %s", type(exc).__name__)
         raise HTTPException(
             status_code=503, detail="could not authorize your agent to read for you"
@@ -1244,7 +1244,7 @@ async def relay_pod_memory_status(
     )
     client: Any = session
     if client is None:
-        import requests  # type: ignore[import-untyped]  # noqa: PLC0415
+        import requests  # type: ignore[import-untyped]
 
         client = requests
     identity = await run_in_threadpool(_identity_token, url)
@@ -1259,7 +1259,7 @@ async def relay_pod_memory_status(
                 allow_redirects=False,
             )
         )
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         logger.info("pod_relay.memory_status_unreachable %s", type(exc).__name__)
         raise HTTPException(
             status_code=503, detail="your agent is not answering right now"
@@ -1269,7 +1269,7 @@ async def relay_pod_memory_status(
         raise HTTPException(status_code=502, detail="pod redirect refused")
     try:
         answer = response.json()
-    except Exception:  # noqa: BLE001
+    except Exception:
         answer = {"detail": "pod returned a non-JSON body"}
     if status >= 400:
         raise HTTPException(status_code=status, detail=answer)

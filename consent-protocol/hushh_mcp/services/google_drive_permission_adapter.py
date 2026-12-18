@@ -529,7 +529,7 @@ class GoogleDrivePermissionAdapter:
         mutation = method != "GET"
         try:
             with suppress_instrumentation():
-                from hushh_mcp.runtime_settings import pod_mode  # noqa: PLC0415
+                from hushh_mcp.runtime_settings import pod_mode
                 from hushh_mcp.services.drive_rest_admission import rest_admission
 
                 async with rest_admission(require_current), asyncio.timeout(DEADLINE_SECONDS):

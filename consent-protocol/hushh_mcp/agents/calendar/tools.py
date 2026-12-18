@@ -462,7 +462,7 @@ async def _serve_via_door(
         from hushh_mcp.services.pod_data_door import CalendarReadOptions
 
         calendar_read = CalendarReadOptions.model_validate(calendar_read).model_dump(mode="json")
-    from hushh_mcp.one_adk.pod_data_door_specialist import (  # noqa: PLC0415
+    from hushh_mcp.one_adk.pod_data_door_specialist import (
         serve_specialist_via_data_door,
     )
 
@@ -643,7 +643,7 @@ async def _run_calendar_read(
                 else "I need a valid Calendar date, time, or selection to check that.",
             }
         return {"status": "failed", "message": _CALENDAR_UNAVAILABLE_MESSAGE}
-    except Exception as exc:  # noqa: BLE001 - keep provider information out of diagnostics
+    except Exception as exc:
         logger.warning("one_adk_calendar_call_failed error_type=%s", type(exc).__name__)
         return {"status": "failed", "message": _CALENDAR_UNAVAILABLE_MESSAGE}
 
@@ -2511,7 +2511,7 @@ async def _propose(
             "reason_code": exc.reason_code or "calendar_unavailable",
             "message": _CALENDAR_UNAVAILABLE_MESSAGE,
         }
-    except Exception:  # noqa: BLE001 - the model must be told something failed, not why internally
+    except Exception:
         logger.warning("one_adk_calendar_call_failed reason=unexpected")
         return {"status": "failed", "message": _CALENDAR_UNAVAILABLE_MESSAGE}
     plan = proposal.get("plan")
@@ -3166,7 +3166,7 @@ async def _blocking_events_for_openings(
                 calendar_id=cal_id,
                 **({"expected_binding": expected_binding} if expected_binding else {}),
             )
-        except Exception:  # noqa: BLE001 - best-effort conflict naming must never break slot search
+        except Exception:
             continue
         events = page.get("events") if isinstance(page, dict) else None
         if not isinstance(events, list):

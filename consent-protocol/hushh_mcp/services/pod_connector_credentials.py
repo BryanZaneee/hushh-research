@@ -230,7 +230,7 @@ Build = Callable[[dict, dict], tuple[Optional[str], Optional[dict], Any]]
 
 async def _append_against_snapshot(log: Any, *, hushh_id: str, build: Build) -> Any:
     """Append ``build(current, floors)`` only onto the head it was computed from."""
-    from hushh_mcp.services.pod_commit_log import PodLogConflict  # noqa: PLC0415
+    from hushh_mcp.services.pod_commit_log import PodLogConflict
 
     if log is None:
         raise ConnectorStoreMissing("this pod has no durable store for connector logins")
@@ -509,12 +509,12 @@ def _hub_bridged_credential(
 ) -> Optional[ConnectorCredential]:
     if connector_id not in {"calendar", "gmail", "drive"}:
         return None
-    from hushh_mcp.services.pod_hub_client import (  # noqa: PLC0415
+    from hushh_mcp.services.pod_hub_client import (
         PodHubClient,
         PodHubUnavailable,
         hub_base_url,
     )
-    from hushh_mcp.services.pod_owner_cloud import (  # noqa: PLC0415
+    from hushh_mcp.services.pod_owner_cloud import (
         hosted_ace_runtime,
         owner_cloud_agent,
     )
@@ -656,7 +656,7 @@ def known_connector_ids() -> tuple[str, ...]:
 
 
 def _validate_google_client_configuration(credential: ConnectorCredential) -> bool:
-    from hushh_mcp.services import pod_google_oauth as google  # noqa: PLC0415
+    from hushh_mcp.services import pod_google_oauth as google
 
     return google.client_matches_active_configuration(
         credential.client_profile, credential.client_id
@@ -724,7 +724,7 @@ def connector_permissions(
     credential: Optional[ConnectorCredential], *, connector_id: str | None = None
 ) -> dict[str, Any]:
     """Owner-visible capabilities from the actual live grant, without exposing scopes."""
-    from hushh_mcp.services.pod_connector_tokens import (  # noqa: PLC0415
+    from hushh_mcp.services.pod_connector_tokens import (
         ConnectorTokenError,
         required_scopes,
     )
@@ -765,7 +765,7 @@ async def load_connector_credentials(log: Any = None, *, records: Any = None) ->
     hushh_id = (os.environ.get("HUSSH_ID") or "").strip()
     try:
         if log is None:
-            from hushh_mcp.services.pod_memory_service import _resolve_log  # noqa: PLC0415
+            from hushh_mcp.services.pod_memory_service import _resolve_log
 
             log = _resolve_log()
         if log is None or not hushh_id:
@@ -775,7 +775,7 @@ async def load_connector_credentials(log: Any = None, *, records: Any = None) ->
             if records is not None
             else await read_connector_credentials(log, hushh_id=hushh_id)
         )
-    except Exception as exc:  # noqa: BLE001 - startup must never fail on this read
+    except Exception as exc:
         logger.warning("pod_connector_credentials.load_failed reason=%s", type(exc).__name__)
         _LOAD_FAILED = True
         return

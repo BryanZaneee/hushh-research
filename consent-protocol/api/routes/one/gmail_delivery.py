@@ -74,7 +74,7 @@ async def _owner_display_name(user_id: str) -> str:
             return str(
                 ActorIdentityService.validate_display_name(str(refreshed.get("display_name") or ""))
             )
-    except Exception:  # noqa: BLE001 - drafting remains available if the cache is unavailable
+    except Exception:
         return ""
 
 
@@ -582,7 +582,7 @@ async def gmail_list_scheduled(
                 deadline_seconds=8.0,
                 owner_user_id=owner,
             )
-        except Exception as drain_exc:  # noqa: BLE001
+        except Exception as drain_exc:
             logger.warning(
                 "one.gmail_delivery.opportunistic_drain_skipped error=%s",
                 type(drain_exc).__name__,

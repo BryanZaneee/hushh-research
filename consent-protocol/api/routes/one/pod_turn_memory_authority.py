@@ -12,7 +12,7 @@ logger = logging.getLogger(__name__)
 
 async def memory_commit_allowed() -> bool:
     """A replaced or uncertain pod incarnation cannot publish to memory."""
-    from hushh_mcp.services.pod_session_authority import (  # noqa: PLC0415
+    from hushh_mcp.services.pod_session_authority import (
         active_session_authority,
     )
 
@@ -44,7 +44,7 @@ def commit_gate(
                 and verdict.user_id == user_id
                 and verdict.hushh_id == str(session.get("hushh_id") or "")
             )
-        except Exception:  # noqa: BLE001 - uncertain write authority fails closed
+        except Exception:
             logger.warning("pod_turn.memory_authority_unavailable")
             return False
 

@@ -126,7 +126,7 @@ class RegistryDataPlane:
 
     def _session(self) -> Any:
         if self._http is None:
-            import requests  # type: ignore[import-untyped]  # noqa: PLC0415
+            import requests  # type: ignore[import-untyped]
 
             self._http = requests.Session()
         return self._http
@@ -192,7 +192,7 @@ class RegistryDataPlane:
 
 
 def _person_token() -> str:
-    from hushh_mcp.services.user_azure_backend import current_jit_token  # noqa: PLC0415
+    from hushh_mcp.services.user_azure_backend import current_jit_token
 
     return str(current_jit_token())
 
@@ -239,7 +239,7 @@ def prune_superseded_images(
                 guard()
             if plane.delete(digest):
                 deleted.append(digest)
-    except Exception as exc:  # noqa: BLE001 - a full registry costs cents; a failed update does not
+    except Exception as exc:
         logger.info("azure_registry_prune.skipped err=%s reason=%s", type(exc).__name__, exc)
         return deleted
     logger.info("azure_registry_prune.done deleted=%s kept=%s", len(deleted), len(protected))

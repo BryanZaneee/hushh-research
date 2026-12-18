@@ -317,6 +317,6 @@ if __name__ == "__main__":
     try:
         preflight()
         print("PostgreSQL test service and driver identity verified.")
-    except Exception:  # noqa: BLE001 -- do not leak a malformed URL or credentials on refusal.
+    except Exception:
         print("PostgreSQL test service preflight refused the configured target.", file=sys.stderr)
         sys.exit(1)

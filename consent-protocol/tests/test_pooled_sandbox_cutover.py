@@ -532,7 +532,7 @@ async def test_adopt_pooled_sandbox_switches_gcp_provisioned_needs_reinit_and_ho
         _assert_clean_ace_row(reg.rows[uid])
         if expect_detached:
             assert len(reg.rows[uid]["backend_metadata"]["detachedPlacements"]) == 1
-            from hushh_mcp.services.source_pod_retirement import (  # noqa: PLC0415
+            from hushh_mcp.services.source_pod_retirement import (
                 iter_grace_governed_detached_placements,
             )
 

@@ -183,7 +183,7 @@ async def _rehearse_command_flow() -> object | None:
         return await LocationCommandBrain(
             adk_model=_OfflineCommandModel(model="offline-readiness-rehearsal")
         ).assess(query="Open the Location screen.", context={}, catalog=catalog)
-    except Exception:  # noqa: BLE001 - the timed semantics probe reports real defects
+    except Exception:
         return None
 
 
@@ -646,7 +646,7 @@ def _run() -> int:
     """Emit one machine-readable line and map the verdict onto an exit code."""
     try:
         report = asyncio.run(main())
-    except BaseException as exc:  # noqa: BLE001 - setup failures classify too
+    except BaseException as exc:
         classification = classify_provider_error(exc)
         report = {
             "check": "managed_vertex_runtime",

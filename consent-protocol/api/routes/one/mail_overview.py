@@ -169,7 +169,7 @@ async def _brief_stream(
             await events.put(
                 ("error", {"status": exc.status_code, "code": exc.code, "message": exc.message})
             )
-        except Exception as exc:  # noqa: BLE001 - after the stream starts only public copy is sent
+        except Exception as exc:
             logger.warning("one.mail_overview.brief_failed error=%s", type(exc).__name__)
             await events.put(
                 (

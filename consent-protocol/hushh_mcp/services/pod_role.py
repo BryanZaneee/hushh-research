@@ -124,7 +124,7 @@ PRIMARY_AT_ZERO = PodRole(role=ROLE_PRIMARY, epoch=0)
 
 def validate_role(role: PodRole) -> PodRole:
     """Shape rules shared by reads and writes."""
-    from hushh_mcp.services.pod_request_signing import is_signing_key_id  # noqa: PLC0415
+    from hushh_mcp.services.pod_request_signing import is_signing_key_id
 
     if role.role not in ROLES or type(role.epoch) is not int or role.epoch < 0:
         raise ValueError("a role is primary or standby with a non-negative integer epoch")
@@ -140,8 +140,8 @@ def validate_role(role: PodRole) -> PodRole:
 
 def role_seal_key(dek: bytes) -> bytes:
     """HKDF(dek, info=hushh/pod-role/aes256gcm/v1): never the log's key itself."""
-    from cryptography.hazmat.primitives import hashes  # noqa: PLC0415
-    from cryptography.hazmat.primitives.kdf.hkdf import HKDF  # noqa: PLC0415
+    from cryptography.hazmat.primitives import hashes
+    from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 
     if len(dek) != _KEY_LEN:
         raise PodRoleError("the pod DEK must be exactly 32 bytes")
@@ -153,7 +153,7 @@ def _aad(hushh_id: str) -> bytes:
 
 
 def seal_role(seal_key: bytes, role: PodRole, *, hushh_id: str) -> bytes:
-    from cryptography.hazmat.primitives.ciphers.aead import AESGCM  # noqa: PLC0415
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
     plaintext = json.dumps(
         validate_role(role).as_record(), sort_keys=True, separators=(",", ":")
@@ -164,7 +164,7 @@ def seal_role(seal_key: bytes, role: PodRole, *, hushh_id: str) -> bytes:
 
 def open_role(seal_key: bytes, blob: bytes, *, hushh_id: str) -> PodRole:
     """Authenticated decryption plus strict shape, or :class:`PodRoleUnreadable`."""
-    from cryptography.hazmat.primitives.ciphers.aead import AESGCM  # noqa: PLC0415
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
     try:
         plaintext = AESGCM(seal_key).decrypt(blob[:_NONCE_LEN], blob[_NONCE_LEN:], _aad(hushh_id))
@@ -185,7 +185,7 @@ def open_role(seal_key: bytes, blob: bytes, *, hushh_id: str) -> PodRole:
                 primary_signing_key_id=record["primarySigningKeyId"],
             )
         )
-    except Exception:  # noqa: BLE001 - every failure here is the same refusal
+    except Exception:
         raise PodRoleUnreadable("the stored role failed authenticated decryption") from None
 
 
@@ -196,7 +196,7 @@ async def load_role(store: Any, seal_key: bytes, *, hushh_id: str) -> PodRole:
     """Read the role from ``store``. Absent is primary at epoch 0; anything else fails closed."""
     try:
         raw = await store.get(ROLE_OBJECT)
-    except Exception:  # noqa: BLE001 - a refused or failed read is never "absent"
+    except Exception:
         raise PodRoleUnreadable("the role object could not be read") from None
     if raw is None:
         return PRIMARY_AT_ZERO
@@ -208,7 +208,7 @@ async def store_role(store: Any, seal_key: bytes, new: PodRole, *, hushh_id: str
     validate_role(new)
     try:
         raw, version = await store.get_with_generation(ROLE_OBJECT)
-    except Exception:  # noqa: BLE001
+    except Exception:
         raise PodRoleUnreadable("the role object could not be read") from None
     if raw is not None:
         current = open_role(seal_key, raw, hushh_id=hushh_id)
@@ -259,7 +259,7 @@ def reset_role_cache() -> None:
 
 def durable_storage_configured() -> bool:
     """True for the commit-log backend; False for none; unreadable for anything else."""
-    from hushh_mcp.services.pod_storage import (  # noqa: PLC0415
+    from hushh_mcp.services.pod_storage import (
         BACKEND_COMMIT_LOG,
         BACKEND_NULL,
         pod_storage_backend,
@@ -284,20 +284,20 @@ async def read_pod_role(*, fresh: bool = False) -> PodRole:
     if not fresh and (hit := cached_role()) is not None:
         return hit
     try:
-        from hushh_mcp.services.pod_storage import resolve_pod_object_store  # noqa: PLC0415
+        from hushh_mcp.services.pod_storage import resolve_pod_object_store
 
         store = resolve_pod_object_store()
         raw = await store.get(ROLE_OBJECT)
-    except Exception:  # noqa: BLE001
+    except Exception:
         raise PodRoleUnreadable("the role object could not be read") from None
     if raw is None:
         remember_role(PRIMARY_AT_ZERO)
         return PRIMARY_AT_ZERO
     try:
-        from hushh_mcp.services.byoc_key_custody import resolve_pod_log_key  # noqa: PLC0415
+        from hushh_mcp.services.byoc_key_custody import resolve_pod_log_key
 
         seal_key = role_seal_key(resolve_pod_log_key())
-    except Exception:  # noqa: BLE001 - an unwrap failure is unreadable, never primary
+    except Exception:
         raise PodRoleUnreadable("the pod key could not be unwrapped to read the role") from None
     role = open_role(seal_key, raw, hushh_id=(os.getenv("HUSSH_ID") or "").strip())
     remember_role(role)
@@ -346,7 +346,7 @@ def signing_epoch() -> Optional[int]:
         if not durable_storage_configured():
             return None
         role = cached_role() or _read_role_blocking()
-    except Exception:  # noqa: BLE001 - see above: a missing header fails closed
+    except Exception:
         return None
     return None if role is PRIMARY_AT_ZERO else role.epoch
 

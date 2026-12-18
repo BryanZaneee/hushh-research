@@ -1239,7 +1239,7 @@ def _new_dependency_trace() -> Any:
     """Create a per-turn dependency trace only for pod execution."""
     if not pod_mode():
         return None
-    from hushh_mcp.services.pod_specialist_runtime import SpecialistDependencyTrace  # noqa: PLC0415
+    from hushh_mcp.services.pod_specialist_runtime import SpecialistDependencyTrace
 
     return SpecialistDependencyTrace()
 
@@ -1247,11 +1247,11 @@ def _new_dependency_trace() -> Any:
 def _dependency_scope(trace: Any) -> Any:
     """Bind a dependency trace across the specialist's async and thread work."""
     if trace is None:
-        from contextlib import nullcontext  # noqa: PLC0415
+        from contextlib import nullcontext
 
         return nullcontext()
     from hushh_mcp.services.pod_specialist_runtime import (
-        trace_specialist_dependencies,  # noqa: PLC0415
+        trace_specialist_dependencies,
     )
 
     return trace_specialist_dependencies(trace)
@@ -1406,7 +1406,7 @@ async def _specialist_turn(
                 drive_connected = (
                     held_drive is not None and held_drive.status == pod_creds.STATUS_CONNECTED
                 )
-            except Exception:  # noqa: BLE001 - a failed lookup cannot establish disconnection
+            except Exception:
                 drive_connected = None
             if drive_connected:
                 direct_msg = (
@@ -1507,7 +1507,7 @@ async def _specialist_turn(
             },
             trace,
         )
-    except Exception:  # noqa: BLE001 - specialist failures must not kill the session
+    except Exception:
         logger.exception("one_adk.specialist_turn_failed agent_id=%s", agent_id)
         return _with_dependency(
             {
@@ -3082,7 +3082,7 @@ def _build_one_memory_service() -> Any:
         # Architecture invariant: a resolved memory service is meaningful only for
         # an owner-isolated pod, never for the shared hub.
         return resolve_pod_memory_service()
-    except Exception:  # noqa: BLE001 - memory is additive and fail-safe
+    except Exception:
         logger.exception("one.memory_service_unavailable fallback=none")
         return None
 
@@ -3097,7 +3097,7 @@ def _build_one_session_service() -> BaseSessionService:
         from db.connection import get_database_url
 
         return DatabaseSessionService(db_url=get_database_url())
-    except Exception as error:  # noqa: BLE001 - preserve the in-memory fallback
+    except Exception as error:
         logger.warning(
             "one.db_sessions_unavailable fallback=in_memory err=%s", type(error).__name__
         )

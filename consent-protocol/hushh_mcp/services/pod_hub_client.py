@@ -119,7 +119,7 @@ def _resolve_request_signing_epoch(path: str) -> Optional[int]:
     consult the in-memory `cached_role()` first and fall back to an explicit
     `HUSSH_POD_PLACEMENT_EPOCH` (> 0) without triggering recursive storage I/O.
     """
-    from hushh_mcp.services.pod_role import (  # noqa: PLC0415
+    from hushh_mcp.services.pod_role import (
         PRIMARY_AT_ZERO,
         cached_role,
         signing_epoch,
@@ -156,8 +156,8 @@ def _signature_headers(
     if not hushh_id:
         return {}
     try:
-        from hushh_mcp.services.pod_request_signing import sign_pod_request  # noqa: PLC0415
-        from hushh_mcp.services.pod_self_registration import pod_signing_key  # noqa: PLC0415
+        from hushh_mcp.services.pod_request_signing import sign_pod_request
+        from hushh_mcp.services.pod_self_registration import pod_signing_key
 
         path = urlsplit(url).path
         signed = sign_pod_request(
@@ -171,7 +171,7 @@ def _signature_headers(
             epoch=_resolve_request_signing_epoch(path),
         )
         return {str(k): str(v) for k, v in signed.items()}
-    except Exception as exc:  # noqa: BLE001 - an unsignable request keeps the token path
+    except Exception as exc:
         logger.warning("pod_hub_client.signing_unavailable %s", type(exc).__name__)
         return {}
 
@@ -230,7 +230,7 @@ class PodHubClient:
                 headers=_METADATA_HEADERS,
                 timeout=probe_timeout,
             )
-        except Exception as exc:  # noqa: BLE001 - surface as a typed failure
+        except Exception as exc:
             raise PodHubUnavailable(f"metadata server unreachable: {type(exc).__name__}") from exc
         if getattr(r, "status_code", 0) != 200 or not (r.text or "").strip():
             raise PodHubUnavailable(
@@ -305,7 +305,7 @@ class PodHubClient:
         hub cannot be reached at all -- callers must degrade deliberately rather than
         treat an outage as "no data", which would silently look like a missing record.
         """
-        from hushh_mcp.services.pod_request_signing import (  # noqa: PLC0415
+        from hushh_mcp.services.pod_request_signing import (
             query_pairs_from_params,
         )
 
@@ -317,7 +317,7 @@ class PodHubClient:
             return self._session.get(
                 url, params=params or {}, headers=merged, timeout=self._timeout
             )
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             raise PodHubUnavailable(f"hub unreachable: {type(exc).__name__}") from exc
 
     def post(
@@ -356,7 +356,7 @@ class PodHubClient:
                 timeout=self._timeout,
                 **({"allow_redirects": allow_redirects} if allow_redirects is not None else {}),
             )
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             raise PodHubUnavailable(f"hub unreachable: {type(exc).__name__}") from exc
 
     def read_specialist(
@@ -413,7 +413,7 @@ class PodHubClient:
             raise PodHubUnavailable(f"hub refused specialist read name={name} status={status}")
         try:
             body = response.json()
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             raise PodHubUnavailable("hub returned a non-JSON specialist body") from exc
         state = body.get("state") if isinstance(body, dict) else None
         if not isinstance(state, dict):
@@ -443,7 +443,7 @@ class PodHubClient:
             raise PodHubUnavailable(f"hub refused custody broker key status={status}")
         try:
             body = response.json()
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             raise PodHubUnavailable("hub returned non-JSON custody broker key") from exc
         if (
             not isinstance(body, dict)
@@ -479,7 +479,7 @@ class PodHubClient:
             raise PodHubUnavailable(f"hub refused storage capability status={status}")
         try:
             body = response.json()
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             raise PodHubUnavailable("hub returned non-JSON storage capability") from exc
         if not isinstance(body, dict) or not isinstance(body.get("expiresInSeconds"), int):
             raise PodHubUnavailable("hub returned malformed storage capability")
@@ -517,7 +517,7 @@ class PodHubClient:
             )
         try:
             body = response.json()
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             raise PodHubUnavailable("hub returned non-JSON DEK custody body") from exc
         if not isinstance(body, dict) or not isinstance(body.get("sealedDek"), str):
             raise PodHubUnavailable("hub returned malformed DEK custody body")
@@ -555,7 +555,7 @@ class PodHubClient:
             )
         try:
             body = response.json()
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             raise PodHubUnavailable("hub returned non-JSON google connector body") from exc
         if not isinstance(body, dict) or not isinstance(body.get("status"), str):
             raise PodHubUnavailable("hub returned malformed google connector body")

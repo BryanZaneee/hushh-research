@@ -151,7 +151,7 @@ class PuppyBroker:
                 prior.replaced = True
                 try:
                     await prior.close(1012, "replaced")
-                except Exception:  # noqa: BLE001 - the old socket may already be gone
+                except Exception:
                     pass
                 self._fail_pending(prior, "PUPPY_OFFLINE")
             self._generation += 1
@@ -208,7 +208,7 @@ class PuppyBroker:
         for _, link in victims:
             try:
                 await link.close(code, reason)
-            except Exception:  # noqa: BLE001
+            except Exception:
                 pass
             closed += 1
         return closed
@@ -367,7 +367,7 @@ class PuppyBroker:
                 timeout=3.0,
             )
             return True
-        except Exception:  # noqa: BLE001 - the socket may have failed during delivery
+        except Exception:
             if link.replaced:
                 return False
             # The device could still be decoding. Disconnect just this link so
@@ -376,7 +376,7 @@ class PuppyBroker:
             await self.remove(link.key, link)
             try:
                 await asyncio.wait_for(link.close(1011, "Puppy stop failed"), timeout=3.0)
-            except Exception:  # noqa: BLE001 - a failed link stays retired
+            except Exception:
                 logger.warning("puppy_broker.stop_close_failed generation=%s", link.generation)
             return False
 

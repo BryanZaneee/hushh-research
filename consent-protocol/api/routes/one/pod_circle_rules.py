@@ -29,7 +29,7 @@ router = APIRouter(prefix="/api/one/pod", tags=["personal-agent"])
 
 
 def _log() -> Any:
-    from hushh_mcp.services.pod_memory_service import _resolve_log  # noqa: PLC0415
+    from hushh_mcp.services.pod_memory_service import _resolve_log
 
     return _resolve_log()
 

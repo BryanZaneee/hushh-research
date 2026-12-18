@@ -419,7 +419,7 @@ class ToolExecutor:
                         tool=spec.name,
                         public_args=public_args,
                     )
-                except Exception as exc:  # noqa: BLE001 - fail closed without persisting text
+                except Exception as exc:
                     logger.warning(
                         "one_voice.tool.seal_failed tool=%s error=%s",
                         spec.name,
@@ -446,7 +446,7 @@ class ToolExecutor:
                 try:
                     prepared = await spec.prepare(ctx, parsed)
                     timings["prepare"] = _elapsed_ms(prepare_started)
-                except Exception as exc:  # noqa: BLE001 - no card on an unreadable effect
+                except Exception as exc:
                     logger.warning(
                         "one_voice.tool.prepare_failed tool=%s error=%s",
                         spec.name,
@@ -575,7 +575,7 @@ class ToolExecutor:
         try:
             result = await spec.handler(ctx, parsed)
             timings["handler"] = _elapsed_ms(handler_started)
-        except Exception as exc:  # noqa: BLE001 - a broken tool must not end the session
+        except Exception as exc:
             logger.warning("one_voice.tool.failed tool=%s error=%s", spec.name, type(exc).__name__)
             # Cards superseded before the handler ran are still superseded.
             return ToolCallOutcome(
@@ -597,7 +597,7 @@ class ToolExecutor:
             return None
         try:
             return spec.target_key(ctx, parsed)
-        except Exception as exc:  # noqa: BLE001 - unresolvable target: never reuse a card
+        except Exception as exc:
             logger.warning(
                 "one_voice.tool.target_failed tool=%s error=%s", spec.name, type(exc).__name__
             )
@@ -655,7 +655,7 @@ class ToolExecutor:
                     tool=spec.name,
                     public_args=public_wanted,
                 )
-            except Exception:  # noqa: BLE001 - unreadable is "not the same", never an error
+            except Exception:
                 continue
             if private == {key: wanted[key] for key in spec.private_args}:
                 return row
@@ -821,7 +821,7 @@ class ToolExecutor:
         if spec.on_invalid_correction is not None:
             try:
                 specific = spec.on_invalid_correction(dict(raw_args), failed)
-            except Exception as exc:  # noqa: BLE001 - a broken hook keeps the generic refusal
+            except Exception as exc:
                 logger.warning(
                     "one_voice.tool.refusal_failed tool=%s error=%s",
                     spec.name,
@@ -894,7 +894,7 @@ class ToolExecutor:
                     raise ValueError("voice pending draft fields changed")
                 args.update(private)
             parsed = spec.input_model.model_validate(args)
-        except Exception:  # noqa: BLE001 - nothing has run yet, so nothing changed
+        except Exception:
             # The stored proposal could not be opened (a sealed draft that fails
             # authentication, arguments that no longer validate). The handler
             # never started, so "I can't confirm whether anything changed"
@@ -920,7 +920,7 @@ class ToolExecutor:
         handler_started = time.monotonic()
         try:
             result = await spec.handler(ctx, parsed)
-        except Exception as exc:  # noqa: BLE001 - recorded as failed, never as success
+        except Exception as exc:
             ctx.prepared = None
             failed_row = await self._resolve_failed(
                 ctx, spec, pending, {"error_class": type(exc).__name__, "outcome": "unknown"}

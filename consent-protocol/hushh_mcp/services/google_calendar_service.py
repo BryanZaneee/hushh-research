@@ -1078,7 +1078,7 @@ class GoogleCalendarService:
                         str(rule) for rule in master["recurrence"] if isinstance(rule, str)
                     ]
                     summary["is_recurring"] = True
-            except Exception:  # noqa: BLE001 - best-effort master RRULE enrichment only
+            except Exception:
                 pass
         return {
             "calendar_id": calendar_id,

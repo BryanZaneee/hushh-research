@@ -149,7 +149,7 @@ async def compute_readiness(*, playback: bool = False) -> VoiceReadinessResponse
         await asyncio.wait_for(
             _probe_live_connect(config), timeout=_READINESS_PROBE_TIMEOUT_SECONDS
         )
-    except Exception as exc:  # noqa: BLE001 - classified, never reflected
+    except Exception as exc:
         logger.warning(
             "one_voice.readiness reason=provider_unavailable class=%s",
             classify_provider_error(exc),
@@ -284,7 +284,7 @@ async def verify_voice_auth(frame: protocol.AuthFrame, claims: TicketClaims) -> 
             firebase_uid = await run_in_threadpool(
                 verify_firebase_bearer, f"Bearer {frame.firebase_id_token}", check_revoked=True
             )
-        except Exception:  # noqa: BLE001 - treat as absent, never as another user
+        except Exception:
             raise PermissionError("Sign-in proof is invalid.") from None
         if firebase_uid != user_id:
             raise PermissionError("Sign-in proof does not match the ticket.")
@@ -294,7 +294,7 @@ async def verify_voice_auth(frame: protocol.AuthFrame, claims: TicketClaims) -> 
 
         identity = (await ActorIdentityService().get_many([user_id])).get(user_id) or {}
         display_name = str(identity.get("display_name") or "").strip() or None
-    except Exception:  # noqa: BLE001 - name is a nicety
+    except Exception:
         display_name = None
     return AuthResult(
         user_id=user_id,
