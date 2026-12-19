@@ -101,7 +101,7 @@ async def account(response: Response, user_id: Payer, reconcile: bool = False):
                     await provider.reconcile_payer_fundings(payer_user_id=user_id, max_operations=3)
                 else:
                     await provider.reconcile(max_operations=3)
-            except Exception:  # noqa: BLE001 - provider outage cannot block reading local ledger
+            except Exception:
                 logger.warning("scope_commerce.account_reconcile_failed")
         service = _service()
         data = _snake(await service.balance(payer_user_id=user_id, buyer_app_id="shared"))

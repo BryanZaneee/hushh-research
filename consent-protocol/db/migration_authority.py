@@ -82,7 +82,7 @@ async def _reset_connection(conn: Any, failure: BaseException) -> bool:
     try:
         await _rollback_failed_transaction(conn)
         return True
-    except Exception as reset_error:  # noqa: BLE001 - diagnostic only
+    except Exception as reset_error:
         failure.add_note(f"connection reset failed [{_failure_signature(reset_error)}]")
         print(
             f"  connection reset failed [{_failure_signature(reset_error)}]",
@@ -968,7 +968,7 @@ class _LockWaitProbe:
                     await asyncio.sleep(self._interval_s)
         except asyncio.CancelledError:
             raise
-        except Exception as probe_error:  # noqa: BLE001 - diagnostic only
+        except Exception as probe_error:
             self.observed = self.observed or (
                 f"blocker probe unavailable [{_failure_signature(probe_error)}]"
             )
@@ -1180,7 +1180,7 @@ async def apply_manifest_entries(
         # exception would propagate instead of the migration's own.
         try:
             await _unlock(conn)
-        except Exception as unlock_exc:  # noqa: BLE001 - diagnostic only
+        except Exception as unlock_exc:
             if not preserving_error:
                 raise
             print(

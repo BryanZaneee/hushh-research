@@ -21,10 +21,10 @@ class _FakeRequestService:
         self._owned = owned or []
         self._bought = bought or []
 
-    async def list_requests(self, *, owner_user_id: str, status=None):  # noqa: ARG002
+    async def list_requests(self, *, owner_user_id: str, status=None):
         return self._owned
 
-    async def list_buyer_requests(self, *, buyer_user_id: str, status=None):  # noqa: ARG002
+    async def list_buyer_requests(self, *, buyer_user_id: str, status=None):
         return self._bought
 
 
@@ -125,10 +125,10 @@ async def test_counts_reflect_buckets():
 @pytest.mark.asyncio
 async def test_collect_is_safe_when_service_raises():
     class _Boom:
-        async def list_requests(self, *, owner_user_id, status=None):  # noqa: ARG002
+        async def list_requests(self, *, owner_user_id, status=None):
             raise RuntimeError("db down")
 
-        async def list_buyer_requests(self, *, buyer_user_id, status=None):  # noqa: ARG002
+        async def list_buyer_requests(self, *, buyer_user_id, status=None):
             raise RuntimeError("db down")
 
     buckets = await MarketplaceCenterContributor(request_service=_Boom()).collect("user_a")

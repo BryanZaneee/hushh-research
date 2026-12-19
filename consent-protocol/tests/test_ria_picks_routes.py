@@ -66,7 +66,7 @@ def test_ria_picks_post_syncs_share_artifacts(monkeypatch):
 
     monkeypatch.setattr(RIAIAMService, "require_ria_verified", _allow_verified)
 
-    async def _mock_sync(self, user_id: str, **kwargs):  # noqa: ANN003
+    async def _mock_sync(self, user_id: str, **kwargs):
         assert user_id == "user_test_123"
         assert kwargs["source_data_version"] == 7
         assert kwargs["investor_debate_thesis"] == "Pressure-test concentration risk."
@@ -105,7 +105,7 @@ def test_ria_picks_parse_requires_csv(monkeypatch):
 
     monkeypatch.setattr(RIAIAMService, "require_ria_verified", _allow_verified)
 
-    async def _mock_parse(self, **kwargs):  # noqa: ANN003
+    async def _mock_parse(self, **kwargs):
         raise AssertionError("parse_ria_pick_csv should not be called when csv_content is missing")
 
     monkeypatch.setattr(RIAIAMService, "parse_ria_pick_csv", _mock_parse)
@@ -128,7 +128,7 @@ def test_ria_picks_refuses_people_who_are_not_verified_rias(monkeypatch, method,
     async def _refuse(self, user_id: str):
         raise RIAIAMPolicyError("RIA verification incomplete", status_code=403)
 
-    async def _never(self, *args, **kwargs):  # noqa: ANN002, ANN003
+    async def _never(self, *args, **kwargs):
         raise AssertionError("Picks service must not run for an unverified caller")
 
     monkeypatch.setattr(RIAIAMService, "require_ria_verified", _refuse)

@@ -65,7 +65,7 @@ class AzureRebuildBeginResponse(BaseModel):
 
 
 def _is_azure_agent(row: Optional[dict]) -> bool:
-    from hushh_mcp.services.compute_backend import BACKEND_USER_AZURE  # noqa: PLC0415
+    from hushh_mcp.services.compute_backend import BACKEND_USER_AZURE
 
     return bool(
         row
@@ -76,13 +76,13 @@ def _is_azure_agent(row: Optional[dict]) -> bool:
 
 
 def _spec(row: dict) -> Any:
-    from hushh_mcp.services.compute_backend import (  # noqa: PLC0415
+    from hushh_mcp.services.compute_backend import (
         BACKEND_USER_AZURE,
         PodSpec,
         adoption_expectations,
     )
     from hushh_mcp.services.pod_files.selection import selected_for_row
-    from hushh_mcp.services.user_cloud_service import spec_coordinates_from_row  # noqa: PLC0415
+    from hushh_mcp.services.user_cloud_service import spec_coordinates_from_row
 
     return PodSpec(
         hushh_id=str(row.get("hushh_id") or ""),
@@ -105,7 +105,7 @@ async def observed_hosting_state(row: dict) -> str:
     try:
         backend: Any = resolve_compute_backend_for_spec(_spec(row))
         return str(hosting_state(await backend.observe()))
-    except Exception as exc:  # noqa: BLE001 - a doubtful read is never a verdict
+    except Exception as exc:
         logger.info("azure_hosting.observe_unavailable err=%s", type(exc).__name__)
         return str(HOSTING_UNKNOWN)
 
@@ -145,7 +145,7 @@ async def _group_job(user_id: str, row: dict) -> Optional[dict]:
 
     try:
         job = await jobs.ByocSetupJobRepo().get(user_id)
-    except Exception:  # noqa: BLE001 - progress is optional on this card
+    except Exception:
         logger.info("azure_hosting.job_unavailable")
         return None
     return job if job and job.get("project_id") == _group_ref(row) else None

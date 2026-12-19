@@ -45,10 +45,10 @@ def test_user_lookup_supports_phone_number(monkeypatch: pytest.MonkeyPatch) -> N
 
     monkeypatch.setattr(session, "ActorIdentityService", _FakeActorIdentityService)
 
-    def _unexpected(*args, **kwargs):  # noqa: ANN002, ANN003
+    def _unexpected(*args, **kwargs):
         raise AssertionError("Unexpected lookup path")
 
-    def _get_user_by_phone_number(phone_number: str, *, app) -> SimpleNamespace:  # noqa: ANN001
+    def _get_user_by_phone_number(phone_number: str, *, app) -> SimpleNamespace:
         assert phone_number == "+16505550101"
         assert app is not None
         return SimpleNamespace(
@@ -94,10 +94,10 @@ def test_user_lookup_does_not_assume_country_for_national_number(
 
     monkeypatch.setattr(session, "ActorIdentityService", _FakeActorIdentityService)
 
-    def _unexpected(*args, **kwargs):  # noqa: ANN002, ANN003
+    def _unexpected(*args, **kwargs):
         raise AssertionError("Unexpected lookup path")
 
-    def _get_user(uid: str, *, app) -> SimpleNamespace:  # noqa: ANN001
+    def _get_user(uid: str, *, app) -> SimpleNamespace:
         assert uid == "2012419368"
         assert app is not None
         return SimpleNamespace(
@@ -138,10 +138,10 @@ def test_user_lookup_supports_country_iso2_hint(monkeypatch: pytest.MonkeyPatch)
 
     monkeypatch.setattr(session, "ActorIdentityService", _FakeActorIdentityService)
 
-    def _unexpected(*args, **kwargs):  # noqa: ANN002, ANN003
+    def _unexpected(*args, **kwargs):
         raise AssertionError("Unexpected lookup path")
 
-    def _get_user_by_phone_number(phone_number: str, *, app) -> SimpleNamespace:  # noqa: ANN001
+    def _get_user_by_phone_number(phone_number: str, *, app) -> SimpleNamespace:
         assert phone_number == "+12012419368"
         return SimpleNamespace(
             uid="countryHintLookupUid1234567890",
@@ -180,10 +180,10 @@ def test_user_lookup_supports_country_prefixed_identifier(monkeypatch: pytest.Mo
 
     monkeypatch.setattr(session, "ActorIdentityService", _FakeActorIdentityService)
 
-    def _unexpected(*args, **kwargs):  # noqa: ANN002, ANN003
+    def _unexpected(*args, **kwargs):
         raise AssertionError("Unexpected lookup path")
 
-    def _get_user_by_phone_number(phone_number: str, *, app) -> SimpleNamespace:  # noqa: ANN001
+    def _get_user_by_phone_number(phone_number: str, *, app) -> SimpleNamespace:
         assert phone_number == "+12012419368"
         return SimpleNamespace(
             uid="prefixedLookupUid1234567890",
@@ -222,10 +222,10 @@ def test_user_lookup_legacy_email_query_still_works(monkeypatch: pytest.MonkeyPa
 
     monkeypatch.setattr(session, "ActorIdentityService", _FakeActorIdentityService)
 
-    def _unexpected(*args, **kwargs):  # noqa: ANN002, ANN003
+    def _unexpected(*args, **kwargs):
         raise AssertionError("Unexpected lookup path")
 
-    def _get_user_by_email(email: str, *, app) -> SimpleNamespace:  # noqa: ANN001
+    def _get_user_by_email(email: str, *, app) -> SimpleNamespace:
         assert email == "user@example.com"
         assert app is not None
         return SimpleNamespace(

@@ -597,7 +597,7 @@ async def read_fenced_pod_wiki_hot_digest(*, max_chars: int = WIKI_HOT_MAX_CHARS
             return digest
     except (FilesRefused, WikiRefused, PodUpgradeAdmissionRefused):
         return ""
-    except Exception as exc:  # noqa: BLE001 - hot digest is additive and never fails a turn
+    except Exception as exc:
         logger.warning("pod_wiki.hot_digest_unavailable kind=%s", type(exc).__name__)
         return ""
 

@@ -491,7 +491,7 @@ async def _optional_scheduled_tasks(owner_id: str) -> list[dict[str, Any]]:
             for row in rows
             if isinstance(row, dict)
         ]
-    except Exception:  # noqa: BLE001 - scheduled runtime may be unconfigured
+    except Exception:
         return []
 
 
@@ -812,7 +812,7 @@ async def list_feed_activity(
             from hushh_mcp.services.feed_service import FeedService
 
             page = await asyncio.to_thread(FeedService().list_feed, owner, limit=bounded_limit)
-    except Exception:  # noqa: BLE001 - never leak internal DB errors
+    except Exception:
         return {
             "status": "unavailable",
             "code": "FEED_UNAVAILABLE",
@@ -875,7 +875,7 @@ async def dismiss_feed_item(
             from hushh_mcp.services.feed_service import FeedService
 
             result = await asyncio.to_thread(FeedService().dismiss, owner, item_id=numeric_id)
-    except Exception:  # noqa: BLE001
+    except Exception:
         return {
             "status": "unavailable",
             "code": "FEED_UNAVAILABLE",

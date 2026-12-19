@@ -1023,7 +1023,7 @@ async def import_wiki_archive(body: WikiImportArchiveBody, owner: Owner):
                     max_pages_per_tick=8,
                     protected_scopes=protected,
                 )
-            except Exception:  # noqa: BLE001 - background hygiene is additive
+            except Exception:
                 pass
             return {
                 "provider": res["provider"],

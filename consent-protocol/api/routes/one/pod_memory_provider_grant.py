@@ -43,7 +43,7 @@ async def _issue_memory_provider_grant(user_id: str, issuer: Any = None) -> dict
             ),
             expires_in_ms=_MEMORY_PROVIDER_CONSENT_TTL_MS,
         )
-    except Exception as exc:  # noqa: BLE001 - unavailable authority grants nothing
+    except Exception as exc:
         logger.warning("pod_relay.provider_consent_grant_failed %s", type(exc).__name__)
         raise HTTPException(503, detail="memory provider consent grant unavailable") from None
     if not isinstance(grant, dict) or not str(grant.get("token") or "").strip():

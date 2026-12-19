@@ -69,7 +69,7 @@ os.environ.setdefault(
     hashlib.sha256(b"hussh-sim-control-plane-vault-key").hexdigest(),
 )
 
-from sim_consent import (  # noqa: E402
+from sim_consent import (
     ConsentLedger,
     domains_for,
     group_for_ui,
@@ -78,15 +78,15 @@ from sim_consent import (  # noqa: E402
     run_consent_round,
 )
 
-from hushh_mcp.services.pkm_sqlite_engine import (  # noqa: E402
+from hushh_mcp.services.pkm_sqlite_engine import (
     ERR_COMMIT_BINDING,
     SqlitePkmWriteEngine,
 )
-from hushh_mcp.services.pod_commit_log import (  # noqa: E402
+from hushh_mcp.services.pod_commit_log import (
     LocalObjectStore,
     PodCommitLog,
 )
-from hushh_mcp.services.pod_pkm_store import PodPkmStore  # noqa: E402
+from hushh_mcp.services.pod_pkm_store import PodPkmStore
 
 # The engine-invariant probes below drive their own reserved domain, NOT one from
 # the PKM catalogue. They keep a single `pod.revision` counter, while the dynamic
@@ -429,7 +429,7 @@ async def probe_chain_integrity(pod: Pod) -> tuple[bool, str]:
     """The sealed log replays; a broken hash chain raises PodLogTampered."""
     try:
         entries = await pod.log.replay()
-    except Exception as exc:  # noqa: BLE001 - any replay failure is the finding
+    except Exception as exc:
         return False, f"{type(exc).__name__}: {exc}"
     return True, f"entries={len(entries)}"
 
@@ -481,7 +481,7 @@ async def probe_commit_binding(pod: Pod) -> tuple[bool, str]:
     )
     try:
         await pod.store.commit_domain_mutation(clash)
-    except Exception as exc:  # noqa: BLE001 - the refusal is the pass
+    except Exception as exc:
         # Compare against the engine's own constant, not a copy of its spelling --
         # the first draft of this probe asserted the CONSTANT NAME and reported a
         # correctly-enforced invariant as a failure.
@@ -500,7 +500,7 @@ async def probe_seal_key_isolation(pod: Pod, other: Pod) -> tuple[bool, str]:
     foreign = PodCommitLog(LocalObjectStore(str(pod.root / "store")), other.seal_key)
     try:
         await foreign.replay()
-    except Exception:  # noqa: BLE001 - failing to decrypt is the pass
+    except Exception:
         return True, "foreign key refused"
     return False, f"{other.hushh_id}'s key DECRYPTED {pod.hushh_id}'s log"
 
@@ -558,7 +558,7 @@ async def probe_commit_binding_cross_user(pod: Pod, other: Pod) -> tuple[bool, s
             ),
             "commit_pkm_domain_mutation_v4",
         )
-    except Exception:  # noqa: BLE001 - a refusal is the pass
+    except Exception:
         return True, "cross-user replay refused"
     if isinstance(replay, dict) and replay.get("success") and not replay.get("conflict"):
         return False, (
@@ -584,7 +584,7 @@ async def probe_log_anti_rollback(pod: Pod) -> tuple[bool, str]:
     head_path = pod.root / "store" / PodCommitLog.HEAD
     try:
         head = json.loads(head_path.read_text())
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         return False, f"head unreadable: {type(exc).__name__}"
     saved = dict(head)
     # Point the head at an earlier record that is itself perfectly valid.
@@ -597,7 +597,7 @@ async def probe_log_anti_rollback(pod: Pod) -> tuple[bool, str]:
         head_path.write_text(json.dumps(rolled))
         after = await pod.log.replay()
         truncated = len(after) < len(before)
-    except Exception:  # noqa: BLE001 - a raised PodLogTampered is the pass
+    except Exception:
         return True, "rollback refused"
     finally:
         head_path.write_text(json.dumps(saved))
@@ -629,7 +629,7 @@ def probe_pod_identity(pod: Pod, session: Any) -> tuple[bool, str]:
     try:
         response = session.get(f"{pod.url}/pod/info", timeout=5)
         body = response.json()
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         return False, f"unreachable: {type(exc).__name__}"
     if body.get("hushhId") != pod.hushh_id:
         return False, f"pod reports {body.get('hushhId')!r}, expected {pod.hushh_id!r}"
@@ -738,7 +738,7 @@ async def main() -> int:
 
     session = None
     if args.http:
-        import requests  # noqa: PLC0415
+        import requests
 
         session = requests
         for pod in pods:
@@ -754,7 +754,7 @@ async def main() -> int:
                 try:
                     if session.get(f"{pod.url}/health", timeout=2).status_code == 200:
                         ready += 1
-                except Exception:  # noqa: BLE001, S110 - still booting
+                except Exception:
                     pass
             if ready < len(pods):
                 await asyncio.sleep(5)
@@ -842,7 +842,7 @@ async def main() -> int:
             if pod.process is not None:
                 try:
                     pod.process.wait(timeout=15)
-                except Exception:  # noqa: BLE001, S110
+                except Exception:
                     pod.process.kill()
         print("simulation stopped", flush=True)
     return 0

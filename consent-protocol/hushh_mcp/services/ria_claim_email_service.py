@@ -271,7 +271,7 @@ async def queue_claim_verification_email(
             ),
             context={"purpose": "ria_claim_email_code"},
         )
-    except Exception as exc:  # noqa: BLE001 - delivery must never fail the request
+    except Exception as exc:
         logger.warning("ria_claim_email.enqueue_failed error=%s", type(exc).__name__)
         return {"delivery_status": "failed", "reason": "enqueue_failed"}
     return {"delivery_status": "queued"}

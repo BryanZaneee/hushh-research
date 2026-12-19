@@ -7710,7 +7710,7 @@ class RIAIAMService:
                             reason=delivery.get("reason"),
                             created_item=delivery["created_item"],
                         )
-                    except Exception as exc:  # noqa: BLE001
+                    except Exception as exc:
                         logger.exception(
                             "ria.invite_email.queue_failed invite_id=%s",
                             delivery["invite_id"],

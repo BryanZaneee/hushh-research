@@ -445,7 +445,7 @@ class DriveWorkDrain:
                     )
             except TimeoutError:
                 summaries[name] = {"deadline": 1}
-            except Exception:  # noqa: BLE001 - status stays aggregate-only.
+            except Exception:
                 summaries[name] = {"unavailable": 1}
             else:
                 summaries[name] = _safe_outcomes(name, result)

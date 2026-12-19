@@ -396,7 +396,7 @@ async def get_advisor_setup_status(tool_context: ToolContext) -> dict[str, Any]:
         return err or {"status": "blocked", "code": "ADVISOR_AUTH_REQUIRED"}
     try:
         state = await _load_advisors_state(owner)
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         logger.warning(
             "one.advisor.load_failed op=setup_status err=%s",
             type(exc).__name__,
@@ -439,7 +439,7 @@ async def search_verified_advisors(
     bounded_max = max(1, min(int(max_results or 5), 15))
     try:
         state = await _load_advisors_state(owner)
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         logger.warning(
             "one.advisor.load_failed op=search_verified_advisors err=%s",
             type(exc).__name__,
@@ -663,7 +663,7 @@ async def prepare_advisor_review_brief(
         try:
             state = await _load_advisors_state(owner)
             matched_advisor = _find_advisor_by_crd(list(state.get("advisors") or []), clean_crd)
-        except Exception:  # noqa: BLE001
+        except Exception:
             matched_advisor = None
 
     advisor_name = (
@@ -904,7 +904,7 @@ async def propose_advisor_enquiry_or_booking(
     try:
         state = await _load_advisors_state(owner)
         matched_advisor = _find_advisor_by_crd(list(state.get("advisors") or []), clean_crd)
-    except Exception:  # noqa: BLE001
+    except Exception:
         matched_advisor = None
 
     advisor_name = str((matched_advisor or {}).get("name") or f"Advisor CRD {clean_crd}")

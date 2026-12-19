@@ -71,7 +71,7 @@ def put(name: str, data: bytes, ctype: str = "application/json") -> bool:
             if response.status_code in (200, 201):
                 return True
             error = response.status_code
-        except Exception as exc:  # noqa: BLE001 - retried, then reported
+        except Exception as exc:
             error = type(exc).__name__
         time.sleep(2**attempt)
     print(f"upload failed {name}: {error}", file=sys.stderr, flush=True)
@@ -126,7 +126,7 @@ def preflight() -> dict:
                         "region": response.headers.get("x-ms-region"),
                     }
                 )
-            except Exception as exc:  # noqa: BLE001 - a probe reports
+            except Exception as exc:
                 probes.append({"status": None, "error": type(exc).__name__})
     facts["models_get"] = probes
     del token
@@ -204,7 +204,7 @@ def main() -> int:
     }
     try:
         facts = preflight()
-    except Exception as exc:  # noqa: BLE001 - recorded, then the lane stops
+    except Exception as exc:
         status.update(state="preflight_failed", error=type(exc).__name__, detail=str(exc)[:300])
         put_json("status.json", status)
         return 1

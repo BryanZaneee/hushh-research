@@ -150,7 +150,7 @@ class DirectMessageCipher:
             )
         try:
             decoded = base64.urlsafe_b64decode(raw + "=" * (-len(raw) % 4))
-        except Exception as exc:  # noqa: BLE001 - never reveal key parsing detail
+        except Exception as exc:
             raise DirectMessagesError(
                 "DIRECT_MESSAGE_STORAGE_UNAVAILABLE",
                 "Messaging is temporarily unavailable. Please try again.",
@@ -499,7 +499,7 @@ def _default_event_notifier(user_id: str, payload: dict[str, str]) -> None:
 
         if not publish_user_state_event_threadsafe(user_id, payload):
             push_to_consent_queue_threadsafe(user_id, payload)
-    except Exception as exc:  # noqa: BLE001 - message persistence is authoritative
+    except Exception as exc:
         logger.warning("direct_messages.realtime_notify_failed error=%s", type(exc).__name__)
 
 
@@ -1331,7 +1331,7 @@ class DirectMessagesService:
                 )
         except DirectMessagesError:
             raise
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             logger.exception("direct_messages.block_failed error=%s", type(exc).__name__)
             raise DirectMessagesError(
                 "DIRECT_MESSAGE_BLOCK_FAILED",
@@ -1372,7 +1372,7 @@ class DirectMessagesService:
                 )
         except DirectMessagesError:
             raise
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             logger.exception("direct_messages.unblock_failed error=%s", type(exc).__name__)
             raise DirectMessagesError(
                 "DIRECT_MESSAGE_BLOCK_FAILED",
@@ -1679,7 +1679,7 @@ class DirectMessagesService:
                 conversation_id=conversation_id,
                 message_id=message["id"],
             )
-        except Exception as exc:  # noqa: BLE001 - Feed is a best-effort projection
+        except Exception as exc:
             logger.warning("direct_messages.feed_event_failed error=%s", type(exc).__name__)
         # The message INSERT trigger emits the recipient's transactional,
         # metadata-only Postgres doorbell.  Wake the sender's other tabs here
@@ -1700,7 +1700,7 @@ class DirectMessagesService:
                     "request_url": f"/one/messages?token={DirectMessageRouteCipher().seal(sender, 'conversation', conversation_id)}",
                 },
             )
-        except Exception as exc:  # noqa: BLE001 - a committed message must remain sent
+        except Exception as exc:
             logger.warning("direct_messages.sender_event_failed error=%s", type(exc).__name__)
         try:
             self._push_notifier(
@@ -1708,7 +1708,7 @@ class DirectMessagesService:
                 conversation_id=conversation_id,
                 message_id=message_id,
             )
-        except Exception as exc:  # noqa: BLE001 - FCM is best effort
+        except Exception as exc:
             logger.warning("direct_messages.recipient_push_failed error=%s", type(exc).__name__)
         return {"conversation": conversation, "message": message}
 
@@ -1770,7 +1770,7 @@ class DirectMessagesService:
                         "request_url": f"/one/messages?token={DirectMessageRouteCipher().seal(participant, 'conversation', conversation_id)}",
                     },
                 )
-            except Exception as exc:  # noqa: BLE001 - persistence is authoritative
+            except Exception as exc:
                 logger.warning("direct_messages.action_event_failed error=%s", type(exc).__name__)
 
     @staticmethod
@@ -1887,7 +1887,7 @@ class DirectMessagesService:
                 updated = self._message_action_row(viewer, conversation_key, message_key)
         except DirectMessagesError:
             raise
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             logger.exception("direct_messages.edit_failed error=%s", type(exc).__name__)
             raise DirectMessagesError(
                 "DIRECT_MESSAGE_EDIT_FAILED",
@@ -1999,7 +1999,7 @@ class DirectMessagesService:
 
         except DirectMessagesError:
             raise
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             logger.exception("direct_messages.delete_failed error=%s", type(exc).__name__)
             raise DirectMessagesError(
                 "DIRECT_MESSAGE_DELETE_FAILED",
@@ -2060,7 +2060,7 @@ class DirectMessagesService:
                 updated = self._message_action_row(viewer, conversation_key, message_key)
         except DirectMessagesError:
             raise
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             logger.exception("direct_messages.reaction_failed error=%s", type(exc).__name__)
             raise DirectMessagesError(
                 "DIRECT_MESSAGE_REACTION_FAILED",
@@ -2110,7 +2110,7 @@ class DirectMessagesService:
                 updated = self._message_action_row(viewer, conversation_key, message_key)
         except DirectMessagesError:
             raise
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             logger.exception("direct_messages.reaction_remove_failed error=%s", type(exc).__name__)
             raise DirectMessagesError(
                 "DIRECT_MESSAGE_REACTION_FAILED",
@@ -2220,7 +2220,7 @@ class DirectMessagesService:
                 )
         except DirectMessagesError:
             raise
-        except Exception as exc:  # noqa: BLE001 - keep database details private
+        except Exception as exc:
             logger.exception("direct_messages.delete_chat_failed error=%s", type(exc).__name__)
             raise DirectMessagesError(
                 "DIRECT_MESSAGE_DELETE_FAILED",
@@ -2238,7 +2238,7 @@ class DirectMessagesService:
                 },
             )
             self._event_notifier(viewer, {"type": "feed_changed", "reason": "history_mutated"})
-        except Exception as exc:  # noqa: BLE001 - committed state is authoritative
+        except Exception as exc:
             logger.warning("direct_messages.delete_chat_event_failed error=%s", type(exc).__name__)
         return {"conversationId": conversation_key, "deleted": True, "scope": "me"}
 

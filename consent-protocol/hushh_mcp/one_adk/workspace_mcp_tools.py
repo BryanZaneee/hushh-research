@@ -588,7 +588,7 @@ async def discover_workspace_tools(
             binding = await _grant_binding(owner, provider)
         except (GoogleConnectionError, GmailApiError):
             return {"status": "unavailable", "message": "These capabilities could not be checked."}
-        except Exception:  # noqa: BLE001 - provider details may contain credentials
+        except Exception:
             return {"status": "unavailable", "message": "These capabilities could not be checked."}
         if binding is None:
             return {
@@ -676,7 +676,7 @@ async def discover_workspace_tools(
                 "message": "Use the connected service's existing Chat tools.",
             }
         return {"status": "unavailable", "message": "These capabilities could not be checked."}
-    except Exception:  # noqa: BLE001 - provider details may contain credentials
+    except Exception:
         return {"status": "unavailable", "message": "These capabilities could not be checked."}
     trusted_tools = _trusted_catalog(provider, tools)
     return {
@@ -814,7 +814,7 @@ async def read_workspace_tool(
             **({"provider": provider} if can_reconnect else {}),
             "message": "Check this connection and its reading permission, then try again.",
         }
-    except Exception:  # noqa: BLE001 - no raw provider diagnostics in model/history
+    except Exception:
         return {"status": "unavailable", "message": "The service could not be read right now."}
     response = {
         "status": "ok",
@@ -902,7 +902,7 @@ async def read_selected_drive_search_result(
                 "message": "This Drive result changed or expired. Search again.",
             }
         return {"status": "unavailable", "message": "Could not verify this Drive result right now."}
-    except Exception:  # noqa: BLE001 - no provider text reaches the model
+    except Exception:
         return {"status": "unavailable", "message": "Could not verify this Drive result right now."}
     content_allowed = mode == "content" and selection.get("contentAllowed") is True
     response = {
@@ -928,7 +928,7 @@ async def read_selected_drive_search_result(
                 "status": "input_required",
                 "message": "This Drive result changed or expired. Search again.",
             }
-        except Exception:  # noqa: BLE001 - optional content has no provider diagnostics
+        except Exception:
             content = {"status": "unavailable"}
         response["content"] = content
     return response

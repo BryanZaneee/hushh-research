@@ -394,7 +394,7 @@ async def run_gmail_proposal(
         )
     except HTTPException:
         raise
-    except Exception as exc:  # noqa: BLE001 - no provider or email content in failures
+    except Exception as exc:
         raise _explain(exc) from None
 
 
@@ -642,7 +642,7 @@ async def run_calendar_proposal(
         }
     except HTTPException:
         raise
-    except Exception as exc:  # noqa: BLE001 - no provider content in failures
+    except Exception as exc:
         raise _explain(exc) from None
 
 
@@ -812,7 +812,7 @@ async def run_action_confirm(
         )
     except HTTPException:
         raise
-    except Exception as exc:  # noqa: BLE001 - every failure becomes one authored answer
+    except Exception as exc:
         refused = _explain(exc)
         logger.info("pod_actions.refused kind=%s code=%s", kind, refused.detail)
         raise refused from None
@@ -841,7 +841,7 @@ def _name_created_event(owner: str, result: Any, ports: dict[str, Any]) -> None:
         )
         held = calendar.connections.require_current()
         event["event_ref"] = _key(owner, held.account_subject, f"event:{event['id']}")
-    except Exception:  # noqa: BLE001 - naming the event is a convenience, never a reason to fail
+    except Exception:
         logger.info("pod_actions.event_ref_unavailable")
 
 

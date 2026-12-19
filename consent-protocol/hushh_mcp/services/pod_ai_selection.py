@@ -319,7 +319,7 @@ def _same_owner_journal(log: Any, authority_log: Any, owner: str) -> bool:
 
 async def _append_against_snapshot_state(log: Any, *, hushh_id: str, build: Any) -> Any:
     """Append ``build(saved_map, active_provider, floor, retired_provider)`` onto head."""
-    from hushh_mcp.services.pod_commit_log import PodLogConflict  # noqa: PLC0415
+    from hushh_mcp.services.pod_commit_log import PodLogConflict
 
     for _ in range(_APPEND_ATTEMPTS):
         saved_map, active_provider, floor, retired_provider, last_seq = await _snapshot_state(
@@ -687,7 +687,7 @@ async def load_active_ai_selection(
     hushh_id = (os.environ.get("HUSSH_ID") or "").strip()
     try:
         if log is None:
-            from hushh_mcp.services.pod_memory_service import _resolve_log  # noqa: PLC0415
+            from hushh_mcp.services.pod_memory_service import _resolve_log
 
             log = _resolve_log()
         state = EMPTY_SELECTION_FOLD
@@ -699,7 +699,7 @@ async def load_active_ai_selection(
         saved_map, active_provider, _floor, retired_provider = selection_state_from_fold(
             state, strict=True
         )
-    except Exception as exc:  # noqa: BLE001 - startup must never fail on this read
+    except Exception as exc:
         logger.warning("pod_ai_selection.load_failed reason=%s", type(exc).__name__)
         _LOAD_FAILED = True
         return None
@@ -718,7 +718,7 @@ async def load_active_ai_selection(
 
 async def load_owner_configuration(log: Any = None, *, records: Any = None) -> None:
     """Pod startup: the configuration record, then the AI selection. Never raises."""
-    from hushh_mcp.services.pod_config import load_active_pod_config  # noqa: PLC0415
+    from hushh_mcp.services.pod_config import load_active_pod_config
 
     await load_active_pod_config(log, records=records)
     await load_active_ai_selection(log, records=records)

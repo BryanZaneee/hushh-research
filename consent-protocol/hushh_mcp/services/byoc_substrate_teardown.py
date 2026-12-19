@@ -182,7 +182,7 @@ async def execute_teardown(
     admission or result stops further actions, leaving reconciliation to that owner.
     These callbacks do not themselves establish ownership or durable storage.
     """
-    from hushh_mcp.runtime_settings import (  # noqa: PLC0415
+    from hushh_mcp.runtime_settings import (
         personal_agent_substrate_teardown_enabled,
     )
 
@@ -208,7 +208,7 @@ async def execute_teardown(
 
         try:
             return await asyncio.wait_for(callback(deepcopy(payload)), timeout=30) is True
-        except Exception:  # noqa: BLE001 -- persistence errors may expose connection details
+        except Exception:
             return False
 
     deleted: list[dict[str, Any]] = []
@@ -228,7 +228,7 @@ async def execute_teardown(
         reason = ""
         try:
             await deleter(deepcopy(action))
-        except Exception as exc:  # noqa: BLE001 - preserve recovery authority after failure
+        except Exception as exc:
             reason = str(exc) if isinstance(exc, SubstrateDeleteError) else "cleanup_unavailable"
         outcome = {"action": action, "status": "failed" if reason else "deleted"}
         if reason:
@@ -266,8 +266,8 @@ def substrate_resources(
     absent: the existing deprovision path owns it, and two owners racing one
     delete is how a teardown summary starts lying.
     """
-    from hushh_mcp.services.user_gcp_backend import (  # noqa: PLC0415
-        _slug,  # noqa: SLF001 - deliberate in-repo reuse of one naming source
+    from hushh_mcp.services.user_gcp_backend import (
+        _slug,
         pod_service_account_id,
     )
 
@@ -325,8 +325,8 @@ def _hushh_access_revocation(
     """
     caller = (hushh_caller or "").strip()
     if not caller:
-        from hushh_mcp.services.user_gcp_backend import (  # noqa: PLC0415
-            _bare_service_account,  # noqa: SLF001 - one spelling of this principal
+        from hushh_mcp.services.user_gcp_backend import (
+            _bare_service_account,
         )
 
         caller = str(_bare_service_account(os.getenv("HUSSH_CONSENT_PLANE_SA", "")))
@@ -543,9 +543,9 @@ def build_gcp_deleter(
     Shared repositories remain unresolved and are never deleted here.
     """
     if session is None:
-        import requests as session  # noqa: PLC0415
+        import requests as session
 
-    import logging  # noqa: PLC0415
+    import logging
 
     if bucket_erasure_state is not None and retain_bucket_receipt is None:
         raise SubstrateDeleteError("bucket recovery requires durable receipt retention")
@@ -1201,7 +1201,7 @@ def build_gcp_deleter(
         _retain_grant("deletion")
 
     async def _deleter(action: dict) -> None:
-        import asyncio  # noqa: PLC0415
+        import asyncio
 
         # Revalidate even when the injected deleter is called without the executor.
         action = plan_teardown([action])[0]

@@ -1657,7 +1657,7 @@ class PkmAnswerRequestService(ExternalConnectorLifecycleStore):
                         user_id=request["owner_user_id"],
                     )
                 )
-            except Exception as error:  # noqa: BLE001 - a model failure is a skip, not a guess
+            except Exception as error:
                 mode, skipped_reason = "skipped", "resolver_failed"
                 logger.warning(
                     "answer_scope_resolution.skipped request=%s reason=%s error=%s",

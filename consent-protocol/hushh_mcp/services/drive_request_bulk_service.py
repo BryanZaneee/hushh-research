@@ -269,7 +269,7 @@ class DriveRequestBulkService:
         query = purpose["purpose"]
         try:
             vocabulary = await self.owner_index.owner_vocabulary(owner_id=user_id)
-        except Exception:  # noqa: BLE001 - the spelling hint is optional
+        except Exception:
             vocabulary = None
         try:
             picked = (
@@ -542,7 +542,7 @@ class DriveRequestBulkService:
                 # it again is the correction path; a substitute would decide
                 # instead of the model.
                 raise
-            except Exception as error:  # noqa: BLE001 - only a planner failure lands here
+            except Exception as error:
                 # A planner timeout, provider refusal (such as a Vertex 403) or
                 # output that failed its schema twice is a model failure. A
                 # clear statement or meeting-notes request keeps its

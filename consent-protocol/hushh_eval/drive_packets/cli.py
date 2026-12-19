@@ -544,7 +544,7 @@ async def _label(args) -> int:
                     prompt=json.dumps(payload, ensure_ascii=False), schema=PreLabel
                 )
                 rows.extend(prelabel_rows(case.case_id, answer, labeler=getattr(j1, "model", "j1")))
-            except Exception:  # noqa: BLE001 - a missing pre-label stays unknown
+            except Exception:
                 return
 
     await asyncio.gather(*(one(case) for case in cases))

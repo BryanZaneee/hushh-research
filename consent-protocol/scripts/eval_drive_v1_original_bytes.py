@@ -274,7 +274,7 @@ async def extracted(case: dict) -> tuple[dict, list[str], dict]:
                 "pages": result["total_pages"],
                 "elapsed_ms": round((time.perf_counter() - started) * 1000),
             }
-        except Exception as error:  # noqa: BLE001 - every original-byte failure counts
+        except Exception as error:
             unreadable.append(alias)
             details[alias] = {
                 "status": "error",
@@ -366,7 +366,7 @@ async def evaluate(case: dict) -> dict:
             and package.decision == case["package"]
             and 50 <= package.suggested_price_cents <= 50000,
         )
-    except Exception as error:  # noqa: BLE001 - all model/schema failures count
+    except Exception as error:
         row["error_type"] = type(error).__name__
         if hasattr(error, "errors"):
             row["validation_errors"] = [

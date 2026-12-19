@@ -480,7 +480,7 @@ def test_list_services_surfaces_a_permission_error_never_swallows_it(monkeypatch
 class _ScriptedRun(GcpRunClient):
     """Enough of the client for wait_ready: a scripted get_service, no credentials."""
 
-    def __init__(self, responses):  # noqa: D107 - deliberately skips credential loading
+    def __init__(self, responses):
         self._responses = list(responses)
         self.polls = 0
 

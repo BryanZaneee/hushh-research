@@ -179,7 +179,7 @@ def bootstrap_dev_hub_sandbox_custody(
     env.setdefault("HUSSH_AGENT_SANDBOX_CUTOVER_ENABLED", "1")
 
     if environ is None:
-        from hushh_mcp.runtime_settings import clear_runtime_settings_caches  # noqa: PLC0415
+        from hushh_mcp.runtime_settings import clear_runtime_settings_caches
 
         clear_runtime_settings_caches()
 

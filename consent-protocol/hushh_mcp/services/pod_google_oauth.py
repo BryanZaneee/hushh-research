@@ -185,7 +185,7 @@ class TokenGrant:
 
 
 async def http_post(url: str, form: Mapping[str, str]) -> tuple[int, Optional[dict[str, Any]]]:
-    import httpx  # noqa: PLC0415
+    import httpx
 
     async with httpx.AsyncClient(timeout=_TIMEOUT_S, follow_redirects=False) as client:
         response = await client.post(url, data=dict(form))
@@ -208,7 +208,7 @@ def _sentinel_gateway_auth() -> tuple[str, str]:
 
 async def ready_browser_web_client(profile: str = "hussh_web") -> Optional[str]:
     """Check out-of-sandbox Sentinel first (1-container pod), with legacy UAT loopback fallback."""
-    import httpx  # noqa: PLC0415
+    import httpx
 
     expected = native_client_id(profile)
     gateway_url, surrogate = _sentinel_gateway_auth()
@@ -251,9 +251,9 @@ async def hosted_web_oauth_exchange(
     url: str, form: Mapping[str, str]
 ) -> tuple[int, Optional[dict[str, Any]]]:
     """Redeem or refresh browser Google OAuth via out-of-sandbox Sentinel (or legacy loopback)."""
-    import httpx  # noqa: PLC0415
+    import httpx
 
-    from hushh_mcp.services.pod_owner_cloud import hosted_ace_runtime  # noqa: PLC0415
+    from hushh_mcp.services.pod_owner_cloud import hosted_ace_runtime
 
     if not hosted_ace_runtime() or url != TOKEN_URL:
         raise GoogleOAuthError(CLIENT_PROFILE_UNSUPPORTED)
@@ -306,7 +306,7 @@ hosted_mail_exchange = hosted_web_oauth_exchange
 async def _call(post: Optional[Post], url: str, form: Mapping[str, str]) -> tuple[int, dict]:
     try:
         status, body = await (post or http_post)(url, form)
-    except Exception as exc:  # noqa: BLE001 - transport errors may quote the request
+    except Exception as exc:
         logger.warning("pod_google_oauth.unreachable reason=%s", type(exc).__name__)
         raise GoogleOAuthError(PROVIDER_UNREACHABLE) from None
     return status, body or {}

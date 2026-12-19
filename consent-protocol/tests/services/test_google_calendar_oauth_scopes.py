@@ -30,7 +30,7 @@ class _Db:
         self.calls: list[tuple[str, dict | None]] = []
         self.engine = TransactionEngine(self)
 
-    def execute_raw(self, sql: str, params: dict | None = None):  # noqa: ANN001
+    def execute_raw(self, sql: str, params: dict | None = None):
         self.calls.append((sql, params))
         return SimpleNamespace(data=[])
 
@@ -88,7 +88,7 @@ def test_historical_calendar_grant_does_not_request_guest_photo_scope(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     class _HistoricalGrantDb(_Db):
-        def execute_raw(self, sql: str, params: dict | None = None):  # noqa: ANN001
+        def execute_raw(self, sql: str, params: dict | None = None):
             if "SELECT status, guest_photo_access FROM google_service_grants" in sql:
                 return SimpleNamespace(data=[{"status": "connected", "guest_photo_access": False}])
             return super().execute_raw(sql, params)
@@ -120,7 +120,7 @@ def test_existing_calendar_photo_grant_remains_reconnectable(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     class _ExistingGrantDb(_Db):
-        def execute_raw(self, sql: str, params: dict | None = None):  # noqa: ANN001
+        def execute_raw(self, sql: str, params: dict | None = None):
             if "SELECT status, guest_photo_access FROM google_service_grants" in sql:
                 return SimpleNamespace(data=[{"status": "connected", "guest_photo_access": True}])
             return super().execute_raw(sql, params)
@@ -176,7 +176,7 @@ def test_contacts_connector_scope_is_not_treated_as_calendar_photo_scope() -> No
     assert granted == set()
 
     class _GrantPort:
-        async def _execute_raw_async(self, _sql, _params):  # noqa: ANN001
+        async def _execute_raw_async(self, _sql, _params):
             return SimpleNamespace(
                 data=[
                     {"service": "calendar", "scope_csv": CALENDAR_GUEST_PHOTO_SCOPE},
@@ -334,7 +334,7 @@ def test_first_calendar_after_mail_keeps_mail_and_partial_calendar_grants(
     mail_scope = "https://www.googleapis.com/auth/gmail.readonly"
 
     class _MailOnlyDb(_Db):
-        def execute_raw(self, sql: str, params: dict | None = None):  # noqa: ANN001
+        def execute_raw(self, sql: str, params: dict | None = None):
             if "SELECT service, scope_csv FROM google_service_grants" in sql:
                 self.calls.append((sql, params))
                 return SimpleNamespace(data=[{"service": "gmail", "scope_csv": mail_scope}])

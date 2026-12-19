@@ -696,7 +696,7 @@ async def _release_unoffered(
             user_id=owner, hold_id=hold["hold_id"], reason="not_declined", binding=binding
         )
         return released
-    except Exception:  # noqa: BLE001 - the owner is told the hold is still listed
+    except Exception:
         return hold
 
 

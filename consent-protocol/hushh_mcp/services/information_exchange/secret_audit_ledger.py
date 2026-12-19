@@ -29,7 +29,7 @@ def resolve_audit_hmac_key(override: bytes | None = None) -> bytes:
         signing_key: str = get_core_security_settings().app_signing_key
         if signing_key and signing_key.strip():
             return signing_key.strip().encode("utf-8")
-    except Exception:  # noqa: BLE001 - fall back to dev default outside prod/uat
+    except Exception:
         pass
     env = (os.environ.get("RUNTIME_ENVIRONMENT") or os.environ.get("ENVIRONMENT") or "dev").lower()
     if env in {"prod", "production", "uat"}:

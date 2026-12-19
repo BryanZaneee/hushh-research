@@ -118,7 +118,7 @@ class Network:
 
 def set_role(network: Network, pod: Pod, role: str, epoch: int, primary_id=None) -> dict:
     """The hub's real set-role call (``pod_sync_transport.set_role``), over the network."""
-    from hushh_mcp.services import pod_sync_transport  # noqa: PLC0415
+    from hushh_mcp.services import pod_sync_transport
 
     return pod_sync_transport.set_role(
         pod_url=pod.url,

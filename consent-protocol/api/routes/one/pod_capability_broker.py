@@ -208,7 +208,7 @@ async def _verify_precutover_pooled_sandbox(
         return None, registry
 
     if registry is None:
-        from hushh_mcp.services.personal_agent_registry_repo import (  # noqa: PLC0415
+        from hushh_mcp.services.personal_agent_registry_repo import (
             PersonalAgentRegistryRepo,
         )
 
@@ -218,7 +218,7 @@ async def _verify_precutover_pooled_sandbox(
 
     try:
         row = await base_reg.get_by_hushh_id(hushh_id)
-    except Exception:  # noqa: BLE001
+    except Exception:
         return None, registry
     if not isinstance(row, dict) or str(row.get("hushh_id") or "") != hushh_id:
         return None, registry
@@ -237,7 +237,7 @@ async def _verify_precutover_pooled_sandbox(
 
     try:
         body = await request.body()
-    except Exception:  # noqa: BLE001
+    except Exception:
         return None, registry
     if not verify_request_signature(
         pooled_keys["pod_signing_pubkey"],
@@ -252,7 +252,7 @@ async def _verify_precutover_pooled_sandbox(
         return None, registry
 
     if store is None:
-        from hushh_mcp.services.pod_request_identity_store import (  # noqa: PLC0415
+        from hushh_mcp.services.pod_request_identity_store import (
             PodRequestIdentityStore,
         )
 
@@ -267,7 +267,7 @@ async def _verify_precutover_pooled_sandbox(
                 expires_at_ms=signed.ts_ms + NONCE_RETENTION_MS,
             )
         )
-    except Exception:  # noqa: BLE001
+    except Exception:
         return None, registry
     if not consumed:
         return None, registry
@@ -290,7 +290,7 @@ async def _resolve_custody_caller(
     refresh: Any = None,
     standbys: Any = None,
 ) -> tuple[VerifiedPod, Any]:
-    from hushh_mcp.services.personal_agent_registry_repo import (  # noqa: PLC0415
+    from hushh_mcp.services.personal_agent_registry_repo import (
         PersonalAgentRegistryRepo,
     )
 
@@ -344,14 +344,14 @@ async def handle_sandbox_placement(
 
     reg = registry
     if reg is None:
-        from hushh_mcp.services.personal_agent_registry_repo import (  # noqa: PLC0415
+        from hushh_mcp.services.personal_agent_registry_repo import (
             PersonalAgentRegistryRepo,
         )
 
         reg = PersonalAgentRegistryRepo()
     try:
         row = await reg.get_by_hushh_id(hushh_id)
-    except Exception:  # noqa: BLE001
+    except Exception:
         raise HTTPException(status_code=503, detail="pod registry authority unavailable") from None
 
     epoch = row_epoch(row) if isinstance(row, dict) else 0

@@ -169,8 +169,8 @@ class LiveK8sSandboxClaimClient:
         on_demand_scale_pool: bool = True,
     ) -> LiveK8sSandboxClaimClient:
         """Connect from Cloud Run to GKE master via auto-refreshing GCP ADC access tokens."""
-        import google.auth  # noqa: PLC0415
-        import google.auth.transport.requests  # noqa: PLC0415
+        import google.auth
+        import google.auth.transport.requests
 
         creds, _ = google.auth.default(
             scopes=[
@@ -377,7 +377,7 @@ class LiveK8sSandboxClaimClient:
             status, pod_doc = self._request_json(
                 "GET", f"/api/v1/namespaces/{self.namespace}/pods/{clean_name}"
             )
-        except Exception:  # noqa: BLE001 - transient K8s API hiccup is not pod termination
+        except Exception:
             return None
         if status == 404:
             return "PodDeleted"
@@ -421,7 +421,7 @@ class LiveK8sSandboxClaimClient:
         idle_shutdown_seconds: int = 600,
     ) -> bool:
         """Slide `spec.lifecycle.shutdownTime` forward so active leases outlive initial TTL."""
-        import datetime  # noqa: PLC0415
+        import datetime
 
         clamped = max(60, min(3600, int(idle_shutdown_seconds)))
         shutdown_iso = datetime.datetime.fromtimestamp(
@@ -437,7 +437,7 @@ class LiveK8sSandboxClaimClient:
                 content_type="application/merge-patch+json",
             )
             return status in {200, 201, 202}
-        except Exception:  # noqa: BLE001 - caller rotates cleanly if claim PATCH is unsupported
+        except Exception:
             return False
 
 
@@ -500,7 +500,7 @@ class SentinelControlClient:
         for _ in range(self._spread_attempts):
             try:
                 body, replica = self._call_named(method, path, payload)
-            except Exception as exc:  # noqa: BLE001 - another replica may still answer
+            except Exception as exc:
                 failure = exc
                 continue
             if retiring is not None:

@@ -122,7 +122,7 @@ async def prepare_reset(ctx: ToolContext, args: ResetAccountInput) -> Prepared |
                     "This account has already been deleted, so there is nothing to reset."
                 ],
             )
-    except Exception:  # noqa: BLE001 - lifecycle read unavailable
+    except Exception:
         return Rejected(
             reason_code="lifecycle_unavailable",
             spoken_facts=["I can't check your account right now, so I didn't start a reset."],
@@ -169,7 +169,7 @@ async def prepare_delete(ctx: ToolContext, args: DeleteAccountInput) -> Prepared
                 reason_code="account_deleted",
                 spoken_facts=["This account has already been deleted."],
             )
-    except Exception:  # noqa: BLE001
+    except Exception:
         return Rejected(
             reason_code="lifecycle_unavailable",
             spoken_facts=["I can't check your account right now, so I didn't start a deletion."],
@@ -241,7 +241,7 @@ async def _report_deletion(ctx: ToolContext, args: ReportAccountLifecycleInput) 
             ["Your account deletion status is still being checked. Please wait for confirmation."],
             reason_code="deletion_in_progress",
         )
-    except Exception:  # noqa: BLE001
+    except Exception:
         return _verified(
             "delete",
             "unverified",
@@ -299,7 +299,7 @@ async def report_account_lifecycle(
     # reset
     try:
         evidence = await _reset_evidence(ctx)
-    except Exception:  # noqa: BLE001
+    except Exception:
         return _verified(
             "reset",
             "unverified",

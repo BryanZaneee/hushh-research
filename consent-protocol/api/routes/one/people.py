@@ -63,7 +63,7 @@ def public_person_profile(request: Request, person_ref: str, response: Response)
     response.headers["Cache-Control"] = "no-store"
     try:
         return _service().get_public_profile(_validated_ref(person_ref))
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _not_found(exc) from exc
 
 
@@ -87,7 +87,7 @@ async def viewer_person_profile(
             catalog_query=catalog_query,
             catalog_domain=catalog_domain,
         )
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _not_found(exc) from exc
 
 
@@ -107,7 +107,7 @@ async def viewer_person_relationship(
             public_person_ref=public_ref,
         )
         return {"personRef": public_ref, "relationship": relationship}
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _not_found(exc) from exc
 
 
@@ -138,7 +138,7 @@ async def viewer_scope_catalog(
         )
     except HTTPException:
         raise
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _not_found(exc) from exc
 
 
@@ -162,7 +162,7 @@ async def viewer_request_history(
         raise
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _not_found(exc) from exc
 
 
@@ -192,7 +192,7 @@ async def connect_to_person(
         return {"relationship": service.relationship_for(firebase_uid, subject_user_id)}
     except HTTPException:
         raise
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _not_found(exc) from exc
 
 
@@ -218,7 +218,7 @@ async def cancel_person_connection_request(
         return {"relationship": service.relationship_for(firebase_uid, subject_user_id)}
     except HTTPException:
         raise
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _not_found(exc) from exc
 
 
@@ -244,7 +244,7 @@ async def remove_person_connection(
         return {"relationship": service.relationship_for(firebase_uid, subject_user_id)}
     except HTTPException:
         raise
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _not_found(exc) from exc
 
 

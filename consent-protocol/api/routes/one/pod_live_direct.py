@@ -320,5 +320,5 @@ async def pod_live_direct_websocket(websocket: WebSocket) -> None:
             pass
         try:
             await live_permit.release()
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             logger.error("pod_live_direct.admission_release_failed error=%s", type(exc).__name__)

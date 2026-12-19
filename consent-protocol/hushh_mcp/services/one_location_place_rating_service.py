@@ -675,7 +675,7 @@ class OneLocationPlaceRatingService:
             return None
         try:
             place = _decrypt_visit_place(row)
-        except Exception:  # noqa: BLE001 - an unreadable visit simply offers no prompt
+        except Exception:
             return None
         return self._visit_payload(row, place)
 
@@ -688,7 +688,7 @@ class OneLocationPlaceRatingService:
         for row in rows:
             try:
                 payloads.append(self._visit_payload(row, _decrypt_visit_place(row)))
-            except Exception:  # noqa: BLE001 - skip what cannot be read
+            except Exception:
                 continue
         return payloads
 
@@ -706,7 +706,7 @@ class OneLocationPlaceRatingService:
             return None
         try:
             place = _decrypt_visit_place(row)
-        except Exception:  # noqa: BLE001 - a guard, not a gate
+        except Exception:
             return None
         latitude = place.get("latitude")
         longitude = place.get("longitude")
@@ -779,7 +779,7 @@ class OneLocationPlaceRatingService:
 
         try:
             visit_place = _decrypt_visit_place(visit)
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             raise PlaceRatingError(
                 "PLACE_RATING_VISIT_UNREADABLE",
                 "That visit can no longer be rated.",

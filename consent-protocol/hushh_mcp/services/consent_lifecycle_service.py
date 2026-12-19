@@ -41,7 +41,7 @@ async def owned_consent_identifiers(user_id: str) -> list[str]:
     """Every account identifier the ledger may have written this owner's rows under."""
     try:
         identifiers = await ActorIdentityService().list_account_identifiers(user_id)
-    except Exception as exc:  # noqa: BLE001 - identifier expansion is best effort
+    except Exception as exc:
         logger.debug(
             "consent.identifier_expansion_skipped user_id=%s error=%s",
             user_id,

@@ -89,7 +89,7 @@ def _decode_private_key(material: str) -> Optional[bytes]:
     for decoder in (base64.b64decode, base64.urlsafe_b64decode):
         try:
             raw = decoder(candidate + "=" * (-len(candidate) % 4))
-        except Exception:  # noqa: BLE001 - try the next encoding
+        except Exception:
             continue
         if len(raw) == _X25519_RAW_LEN:
             return raw
@@ -112,7 +112,7 @@ def _load_durable_keypair() -> Optional[PodKeyPair]:
         path = (os.getenv(POD_PRIVATE_KEY_FILE_ENV) or "").strip()
         if path:
             try:
-                with open(path, encoding="utf-8") as handle:  # noqa: PTH123
+                with open(path, encoding="utf-8") as handle:
                     material = handle.read()
             except OSError as exc:
                 # A CONFIGURED durable source that cannot be read is an error worth
@@ -131,14 +131,14 @@ def _load_durable_keypair() -> Optional[PodKeyPair]:
                 "yes",
             }:
                 try:
-                    with open(path, "w", encoding="utf-8") as wipe_handle:  # noqa: PTH123
+                    with open(path, "w", encoding="utf-8") as wipe_handle:
                         wipe_handle.write("0" * len(material))
                         wipe_handle.flush()
                         os.fsync(wipe_handle.fileno())
                 except OSError:
                     pass
                 try:
-                    os.unlink(path)  # noqa: PTH108
+                    os.unlink(path)
                 except OSError:
                     pass
     raw = _decode_private_key(material)
@@ -257,7 +257,7 @@ def pod_signing_key() -> Ed25519PrivateKey:
 
 def pod_signing_public_payload() -> dict[str, str]:
     """The public half of the signing key, additive to :func:`pod_public_key_payload`."""
-    from hushh_mcp.services.pod_request_signing import (  # noqa: PLC0415
+    from hushh_mcp.services.pod_request_signing import (
         SIGNING_ALG,
         public_key_b64,
         signing_key_id,

@@ -477,7 +477,7 @@ class DrivePacketWorker:
                 async def one(job, **kwargs):
                     try:
                         outcome = await job(**kwargs)
-                    except Exception:  # noqa: BLE001 - one owner cannot cancel other durable lanes
+                    except Exception:
                         outcome = "unavailable"
                     counts[outcome] += 1
                     return outcome
@@ -504,7 +504,7 @@ class DrivePacketWorker:
                                     await self.facts_store.enqueue(
                                         user_id=user_id, policy_version=self.policy()
                                     )
-                                except Exception:  # noqa: BLE001 - reported like a failed facts job
+                                except Exception:
                                     drained.add(user_id)
                                     counts["unavailable"] += 1
                                     return

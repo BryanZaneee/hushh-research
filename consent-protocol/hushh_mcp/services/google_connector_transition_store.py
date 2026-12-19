@@ -106,7 +106,7 @@ def _private(row: dict | None, profile: str = "") -> dict:
 
 def _registry(connection: Any, owner: str, profile: str = "") -> dict:
     from hushh_mcp.services.google_connection_service import (
-        GoogleConnectionService,  # noqa: PLC0415
+        GoogleConnectionService,
     )
 
     GoogleConnectionService._lock_google_owner(connection, owner)
@@ -166,7 +166,7 @@ def _fence(connection: Any, owner: str) -> None:
 
 def publish_legacy_credential(db: Any, sql: str, params: dict, *, owner: str) -> Any:
     """Serialize publication with preparation, including callbacks that began earlier."""
-    from hushh_mcp.services.google_connection_service import (  # noqa: PLC0415
+    from hushh_mcp.services.google_connection_service import (
         GoogleConnectionService,
     )
 
@@ -174,7 +174,7 @@ def publish_legacy_credential(db: Any, sql: str, params: dict, *, owner: str) ->
         GoogleConnectionService._lock_google_owner(connection, owner)
         require_legacy_publication(connection, owner)
         rows = connection.execute(text(sql), params).mappings().all()
-    from types import SimpleNamespace  # noqa: PLC0415
+    from types import SimpleNamespace
 
     return SimpleNamespace(data=[dict(row) for row in rows])
 
@@ -211,7 +211,7 @@ async def google_custody_is_private(execute: Any, owner: str) -> bool:
 
 
 def require_legacy_publication(connection: Any, owner: str, *, revocation: bool = False) -> None:
-    from hushh_mcp.services.google_connection_service import GoogleConnectionError  # noqa: PLC0415
+    from hushh_mcp.services.google_connection_service import GoogleConnectionError
 
     row = (
         connection.execute(
@@ -317,7 +317,7 @@ def finish_legacy_revocation(
     if claim is None:
         return
     from hushh_mcp.services.google_connection_service import (
-        GoogleConnectionService,  # noqa: PLC0415
+        GoogleConnectionService,
     )
 
     with db.engine.begin() as connection:
@@ -357,7 +357,7 @@ def begin_gmail_disconnect(
     cleanup_sql: str | None = None,
 ) -> dict | None:
     from hushh_mcp.services.google_connection_service import (
-        GoogleConnectionService,  # noqa: PLC0415
+        GoogleConnectionService,
     )
 
     owner = params["user_id"]

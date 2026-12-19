@@ -1171,7 +1171,7 @@ class PersonalGmailInformationRequestService:
                     type(exc).__name__,
                 )
                 return None, True
-            except Exception as exc:  # noqa: BLE001 - one bad provider item must not stop the batch
+            except Exception as exc:
                 logger.warning(
                     "gmail.personal_information_request.classification_failed error=%s",
                     type(exc).__name__,
@@ -1298,7 +1298,7 @@ class PersonalGmailInformationRequestService:
                     completed=True,
                 )
                 return True
-            except Exception as exc:  # noqa: BLE001 - isolation across owners
+            except Exception as exc:
                 logger.warning(
                     "gmail.personal_information_request.user_scan_failed error=%s",
                     type(exc).__name__,

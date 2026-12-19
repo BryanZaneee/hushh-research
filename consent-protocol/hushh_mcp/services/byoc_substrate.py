@@ -562,7 +562,7 @@ class HushhFederatedSubstrate:
         return render_bootstrap_plan(self._plan_renderer, spec, self._project, self._region)
 
     async def ensure(self, spec: Any, *, grant_ref: str = "") -> SubstrateReceipt:
-        from hushh_mcp.services.user_gcp_bootstrap import (  # noqa: PLC0415
+        from hushh_mcp.services.user_gcp_bootstrap import (
             BootstrapError,
             UserGcpBootstrap,
             mint_bootstrap_token,

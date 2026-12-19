@@ -515,7 +515,7 @@ def _deliver(db, event: dict) -> str:
 
 
 def _followup_freshness(event: dict) -> str:
-    from hushh_mcp.services.calendar_email_followup_reminders import (  # noqa: PLC0415
+    from hushh_mcp.services.calendar_email_followup_reminders import (
         verify_pending_push_source,
     )
 

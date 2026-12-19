@@ -23,8 +23,8 @@ from hushh_mcp.integrations.plaid import PlaidApiError, PlaidRuntimeConfig
 from hushh_mcp.services import owner_placement_guard
 
 _BASE = "/api/kai/plaid/vault"
-_ACCESS_TOKEN = "access-sandbox-11111111-2222-3333-4444-555555555555"  # noqa: S105
-_PUBLIC_TOKEN = "public-sandbox-66666666-7777-8888-9999-000000000000"  # noqa: S105
+_ACCESS_TOKEN = "access-sandbox-11111111-2222-3333-4444-555555555555"
+_PUBLIC_TOKEN = "public-sandbox-66666666-7777-8888-9999-000000000000"
 _REDIRECT_URI = "https://one.hushh.ai/one/kai/plaid/oauth/return"
 
 
@@ -867,7 +867,7 @@ def test_wrong_scope_consent_token_is_refused(app, monkeypatch):
     from hushh_mcp.consent.token import issue_token, validate_token
     from hushh_mcp.constants import ConsentScope
 
-    async def _offline_validation(token, required_scope):  # noqa: ANN001
+    async def _offline_validation(token, required_scope):
         return validate_token(token, required_scope)
 
     monkeypatch.setattr(middleware, "validate_token_with_db", _offline_validation)

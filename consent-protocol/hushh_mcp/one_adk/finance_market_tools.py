@@ -149,7 +149,7 @@ async def _fetch_quote(symbol: str) -> dict[str, Any] | None:
             fetch_market_data(symbol, PUBLIC_MARKET_AUDIENCE, None, allow_slow_fallbacks=False),
             timeout=_FETCH_TIMEOUT_SECONDS,
         )
-    except Exception:  # noqa: BLE001 - a provider failure is an unavailable quote, never a crash
+    except Exception:
         logger.info("one.finance.quote_unavailable ticker=%s", symbol)
         return None
     return _quote_row(symbol, payload)
@@ -171,7 +171,7 @@ async def _enrich_quote_with_company_facts(row: dict[str, Any]) -> dict[str, Any
             fetch_market_company_facts(sym),
             timeout=_COMPANY_FACTS_ENRICH_TIMEOUT_SECONDS,
         )
-    except Exception:  # noqa: BLE001 - valuation enrichment is strictly best-effort
+    except Exception:
         return row
     if not isinstance(facts, dict):
         return row
@@ -233,7 +233,7 @@ async def get_market_quotes(tickers: list[str]) -> dict[str, Any]:
                         _fetch_hub_public_quotes(remaining),
                         timeout=_FETCH_TIMEOUT_SECONDS,
                     )
-                except Exception:  # noqa: BLE001
+                except Exception:
                     batch_payload = {}
             else:
                 try:
@@ -241,7 +241,7 @@ async def get_market_quotes(tickers: list[str]) -> dict[str, Any]:
                         fetch_market_data_batch(remaining, PUBLIC_MARKET_AUDIENCE, None),
                         timeout=_FETCH_TIMEOUT_SECONDS,
                     )
-                except Exception:  # noqa: BLE001
+                except Exception:
                     batch_payload = {}
             if isinstance(batch_payload, dict):
                 for sym in remaining:
@@ -331,7 +331,7 @@ async def _load_market_movers_inner(
                     session_label = "U.S. equities · Saved session snapshot"
                 else:
                     session_label = "U.S. equities · Live snapshot"
-        except Exception:  # noqa: BLE001 - fall through to bounded mover recovery
+        except Exception:
             pass
 
     if not gainers_raw and not losers_raw:
@@ -348,7 +348,7 @@ async def _load_market_movers_inner(
                 active_raw = list(recovered.get("active") or [])
                 source = "yahoo_screener"
                 session_label = "U.S. equities · Live session movers"
-        except Exception:  # noqa: BLE001 - market closed or screener cooldown -> quote fallback
+        except Exception:
             pass
 
     gainers = [row for row in (_mover_row(item) for item in gainers_raw) if row is not None][:5]
@@ -432,7 +432,7 @@ async def get_market_movers(
             _load_market_movers_inner(normalized_view),
             timeout=_MOVERS_OUTER_TIMEOUT_SECONDS,
         )
-    except Exception:  # noqa: BLE001 - bounded latency ceiling for live chat turns
+    except Exception:
         logger.info("one.finance.movers_timeout_or_unavailable view=%s", normalized_view)
         return {
             "status": "unavailable",
@@ -484,7 +484,7 @@ async def get_ticker_news(ticker: str) -> dict[str, Any]:
             fetch_market_news(symbol, PUBLIC_MARKET_AUDIENCE, None, days_back=NEWS_DAYS_BACK),
             timeout=_FETCH_TIMEOUT_SECONDS,
         )
-    except Exception:  # noqa: BLE001 - never surface provider errors to the model
+    except Exception:
         logger.info("one.finance.news_unavailable ticker=%s", symbol)
         return {"status": "unavailable", "ticker": symbol, "articles": []}
     rows = [row for row in map(_article_row, articles or []) if row is not None]
@@ -502,7 +502,7 @@ async def _fetch_screening_verdict(symbol: str) -> dict[str, Any] | None:
             get_renaissance_service().get_analysis_context(symbol),
             timeout=_FETCH_TIMEOUT_SECONDS,
         )
-    except Exception:  # noqa: BLE001 - screening lookup failure never crashes chat
+    except Exception:
         logger.info("one.finance.verdict_screening_unavailable ticker=%s", symbol)
         return None
     if not isinstance(ctx, dict):

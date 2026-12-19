@@ -68,7 +68,7 @@ def owner_access_backend(
     spec = owner_access_spec(row)
     try:
         backend = service._backend_for(spec)
-    except Exception:  # noqa: BLE001 - see docstring: the existing chain refuses it
+    except Exception:
         return None
     if not isinstance(backend, OwnerAccessErasableBackend):
         return None
@@ -334,7 +334,7 @@ async def erase_reserved_owner_access(
     """Prepare once, then require the existing account-completion guard."""
     if not await prepare_reserved_owner_access(service, user_id=user_id, reservation=reservation):
         return False
-    from hushh_mcp.services.account_service import AccountService  # noqa: PLC0415
+    from hushh_mcp.services.account_service import AccountService
 
     await asyncio.to_thread(
         AccountService().assert_personal_agent_external_resources_absent, user_id

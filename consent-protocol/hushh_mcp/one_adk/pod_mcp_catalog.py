@@ -52,8 +52,8 @@ async def discover_private_catalog(owner: Any, connector_id: str, configuration:
     """The same response shape as the hub's catalog route, admitted by the pod."""
     await owner.require_access()
     records = validate_mcp_turn_configurations([configuration])
-    from hushh_mcp.one_adk.pod_custody_mcp import merge_turn_configurations  # noqa: PLC0415
-    from hushh_mcp.services.pod_owner_cloud import private_pod_runtime  # noqa: PLC0415
+    from hushh_mcp.one_adk.pod_custody_mcp import merge_turn_configurations
+    from hushh_mcp.services.pod_owner_cloud import private_pod_runtime
 
     if private_pod_runtime() and not merge_turn_configurations(list(records.values()), []):
         raise ExternalMcpError("Connector unavailable.", code="MCP_CONNECTION_CHANGED")

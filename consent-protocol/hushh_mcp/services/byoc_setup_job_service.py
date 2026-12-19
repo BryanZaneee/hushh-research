@@ -466,7 +466,7 @@ async def run_setup_job(
         logger.info("byoc_setup_job.superseded user=%s job=%s", user_id, job_id)
     except ByocAuthorizeError as exc:
         await _record_failure(jobs, user_id, job_id, exc.code, str(exc))
-    except Exception as exc:  # noqa: BLE001 - the record must never die silently
+    except Exception as exc:
         detail = getattr(exc, "detail", None)
         if isinstance(detail, dict) and detail.get("code"):
             # A refusal the save route already explains (a 409 with a code and a
@@ -559,6 +559,6 @@ async def attach_parked_cloud(user_id: str, *, registry: Any) -> bool:
             parked["authorized"],
         )
         return True
-    except Exception:  # noqa: BLE001 - registration must complete regardless
+    except Exception:
         logger.warning("byoc_setup_job.parked_attach_failed user=%s", user_id, exc_info=True)
         return False

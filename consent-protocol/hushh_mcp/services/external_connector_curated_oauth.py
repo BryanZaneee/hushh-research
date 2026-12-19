@@ -585,7 +585,7 @@ class ExternalConnectorCuratedOAuth:
                     **self._client_auth(client_id, client_secret),
                 },
             )
-        except Exception:  # noqa: BLE001 - the caller is already failing on purpose
+        except Exception:
             logger.warning("curated_connector_oauth.unstored_revoke_failed")
 
     async def _persist_refresh(self, common: dict[str, Any], lease_id: str, envelope: dict) -> None:

@@ -143,7 +143,7 @@ async def get_unread_count(
     try:
         count = await run_in_threadpool(unread_message_count, firebase_uid)
         return {"unreadCount": count}
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _handle(exc) from exc
 
 
@@ -166,7 +166,7 @@ async def list_conversations(
             cursor=cursor,
             **({"inbox_filter": inbox_filter} if inbox_filter != "all" else {}),
         )
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _handle(exc) from exc
 
 
@@ -179,7 +179,7 @@ async def delete_conversation(
         return await run_in_threadpool(
             _service().delete_conversation, firebase_uid, str(conversation_id)
         )
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _handle(exc) from exc
 
 
@@ -196,7 +196,7 @@ async def open_conversation_with_person(
             firebase_uid,
             recipient_person_ref=person_ref,
         )
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _handle(exc) from exc
 
 
@@ -219,7 +219,7 @@ async def open_conversation_with_user(
             firebase_uid,
             recipient_user_id=recipient_user_id,
         )
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _handle(exc) from exc
 
 
@@ -253,7 +253,7 @@ async def send_direct_message(
                 else None
             ),
         )
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _handle(exc) from exc
 
 
@@ -271,7 +271,7 @@ async def block_direct_messages(
             blocked_user_id=payload.blocked_user_id,
             blocked_person_ref=payload.blocked_person_ref,
         )
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _handle(exc) from exc
 
 
@@ -287,7 +287,7 @@ async def unblock_direct_messages(
             blocked_user_id=payload.blocked_user_id,
             blocked_person_ref=payload.blocked_person_ref,
         )
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _handle(exc) from exc
 
 
@@ -308,7 +308,7 @@ async def list_conversation_messages(
             before=before,
             limit=limit,
         )
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _handle(exc) from exc
 
 
@@ -325,7 +325,7 @@ async def mark_conversation_read(
             conversation_id,
             **({"through_message_id": str(through_message_id)} if through_message_id else {}),
         )
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _handle(exc) from exc
 
 
@@ -342,7 +342,7 @@ async def acknowledge_message_delivery(
             conversation_id,
             message_ids=[str(value) for value in payload.message_ids],
         )
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _handle(exc) from exc
 
 
@@ -361,7 +361,7 @@ async def edit_direct_message(
             message_id,
             content=payload.content,
         )
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _handle(exc) from exc
 
 
@@ -380,7 +380,7 @@ async def delete_direct_message(
             message_id,
             scope=scope,
         )
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _handle(exc) from exc
 
 
@@ -399,7 +399,7 @@ async def react_to_direct_message(
             message_id,
             emoji=payload.emoji,
         )
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _handle(exc) from exc
 
 
@@ -418,7 +418,7 @@ async def remove_direct_message_reaction(
             message_id,
             emoji=payload.emoji,
         )
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _handle(exc) from exc
 
 
@@ -444,7 +444,7 @@ async def get_direct_message_attachment(
                 "X-Content-Type-Options": "nosniff",
             },
         )
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _handle(exc) from exc
 
 

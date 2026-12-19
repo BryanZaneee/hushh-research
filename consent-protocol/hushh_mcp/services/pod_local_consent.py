@@ -59,14 +59,14 @@ def _locally_covered(agent_id: str, scope: str) -> bool:
 
 
 def _refuse(reason: str, *, available: bool = True) -> "ConsentVerdict":
-    from hushh_mcp.services.pod_consent_client import ConsentVerdict  # noqa: PLC0415
+    from hushh_mcp.services.pod_consent_client import ConsentVerdict
 
     return ConsentVerdict(valid=False, available=available, reason=reason)
 
 
 def _scope_refusal(scope: str, expected_scope: str) -> Optional["ConsentVerdict"]:
-    from hushh_mcp.consent.scope_helpers import scope_matches  # noqa: PLC0415
-    from hushh_mcp.constants import ConsentScope  # noqa: PLC0415
+    from hushh_mcp.consent.scope_helpers import scope_matches
+    from hushh_mcp.constants import ConsentScope
 
     if ConsentScope.is_retired_scope(scope):
         return _refuse("scope retired")
@@ -95,7 +95,7 @@ def local_ed25519_verdict(
     if len(parts) == 6 or not _locally_covered(agent_id, scope):
         return None
 
-    from hushh_mcp.services.pod_consent_revocation import (  # noqa: PLC0415
+    from hushh_mcp.services.pod_consent_revocation import (
         installed_revocation_list,
         token_fingerprint,
     )
@@ -104,7 +104,7 @@ def local_ed25519_verdict(
     if held is None:
         return None
 
-    from hushh_mcp.consent.token_signing import (  # noqa: PLC0415
+    from hushh_mcp.consent.token_signing import (
         CONSENT_TOKENS,
         known_kids,
         verify_payload,
@@ -144,7 +144,7 @@ def local_ed25519_verdict(
     if not user_id or user_id != held.owner_id:
         return _refuse("token names another owner")
 
-    from hushh_mcp.services.pod_consent_client import ConsentVerdict  # noqa: PLC0415
+    from hushh_mcp.services.pod_consent_client import ConsentVerdict
 
     return ConsentVerdict(
         valid=True,

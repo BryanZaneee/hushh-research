@@ -79,7 +79,7 @@ def _normalize_query(text: str) -> str:
         raise ValueError(f"Query too large ({len(text)} chars); maximum is 50,000.")
     try:
         return _normalize_query_impl(text)
-    except Exception:  # noqa: BLE001
+    except Exception:
         return str(text or "")
 
 

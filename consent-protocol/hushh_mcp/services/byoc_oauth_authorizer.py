@@ -110,7 +110,7 @@ def verify_state_selection(state: str, user_id: str) -> tuple[str, bool]:
         files_enabled = len(parts) == 3 and parts[2] == "files-v1:1"
     except ByocAuthorizeError:
         raise
-    except Exception as exc:  # noqa: BLE001 - malformed input is a refusal, not a crash
+    except Exception as exc:
         raise ByocAuthorizeError("Malformed authorization state", code="BAD_STATE") from exc
     if uid != user_id:
         # The state is not a bearer secret: it only completes for the signed-in
@@ -132,8 +132,8 @@ def _oauth_client() -> tuple[str, str, str]:
     from hushh_mcp.services.google_connection_service import GoogleConnectionService
 
     svc = GoogleConnectionService()
-    client_id = svc._client_id()  # noqa: SLF001 - deliberate in-repo reuse of one config source
-    client_secret = svc._client_secret()  # noqa: SLF001
+    client_id = svc._client_id()
+    client_secret = svc._client_secret()
     if not client_id or not client_secret:
         raise ByocAuthorizeError(
             "Google sign-in is not configured on this deployment",
@@ -155,7 +155,7 @@ def _oauth_client() -> tuple[str, str, str]:
     # so the honest resolution is the explicit setting, then the canonical path derived
     # from THIS deployment's own frontend origin. Borrowing another flow's door made a
     # mismatch on one lane invisible until a person hit it.
-    redirect = (os.getenv("GOOGLE_OAUTH_REDIRECT_URI") or "").strip() or svc._redirect_uri(None)  # noqa: SLF001 - one config source for the Google return
+    redirect = (os.getenv("GOOGLE_OAUTH_REDIRECT_URI") or "").strip() or svc._redirect_uri(None)
     return client_id, client_secret, redirect
 
 
@@ -181,7 +181,7 @@ def begin(user_id: str, project: str, *, files_enabled: bool = False) -> str:
 def exchange_code(code: str, *, session: Any = None) -> str:
     """The person's transient access token. Never logged, never stored."""
     if session is None:
-        import requests as session  # noqa: PLC0415
+        import requests as session
 
     client_id, client_secret, redirect = _oauth_client()
     response = session.post(
@@ -218,7 +218,7 @@ def _google_error_detail(response: Any) -> str:
     """
     try:
         err = (response.json() or {}).get("error") or {}
-    except Exception:  # noqa: BLE001
+    except Exception:
         return ""
     parts = [
         p
@@ -240,7 +240,7 @@ def _check(response: Any, what: str, *, ok_statuses: tuple[int, ...] = (200,)) -
     if response.status_code in ok_statuses:
         try:
             return response.json() if response.content else {}
-        except Exception:  # noqa: BLE001
+        except Exception:
             return {}
     detail = _google_error_detail(response)
     # Every refusal leaves a log line naming the step and Google's reason, so
@@ -300,7 +300,7 @@ def apply_authorization(
     between "enabling APIs" and "applying IAM" for the person watching.
     """
     if session is None:
-        import requests as session  # noqa: PLC0415
+        import requests as session
 
     from hushh_mcp.services.user_gcp_bootstrap import bootstrap_permissions
 
@@ -578,7 +578,7 @@ def ensure_project(
     org-level grant this flow never asks for.)
     """
     if session is None:
-        import requests as session  # noqa: PLC0415
+        import requests as session
 
     headers = {"Authorization": f"Bearer {token}"}
 

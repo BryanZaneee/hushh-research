@@ -167,7 +167,7 @@ class WorkspaceCliRuntime:
         if hasattr(store, "delete"):
             try:
                 await store.delete(path)
-            except Exception:  # noqa: BLE001
+            except Exception:
                 return
 
     async def _execute_via_ephemeral_job(

@@ -272,7 +272,7 @@ def specialist_a2a_scopes() -> dict[str, str]:
             continue
         if "SPECIALIST_A2A_SCOPE_MAP" not in target_names or not isinstance(value, ast.Dict):
             continue
-        from hushh_mcp.constants import ConsentScope  # noqa: PLC0415
+        from hushh_mcp.constants import ConsentScope
 
         mapping: dict[str, str] = {}
         for key, item in zip(value.keys, value.values, strict=True):
@@ -301,7 +301,7 @@ def door_to_agent(
 def live_evidence() -> dict[str, Any] | None:
     """The ledger's receipt for ``specialists-run-in-pod`` when one is recorded."""
     try:
-        import yaml  # noqa: PLC0415
+        import yaml
     except ModuleNotFoundError:
         return None
     if not LEDGER_PATH.exists():

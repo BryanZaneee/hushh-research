@@ -214,7 +214,7 @@ def _extract_task_payload(
         try:
             decoded = _decode(final_text.strip(), output_schema)
             return decoded.model_dump(mode="json") if hasattr(decoded, "model_dump") else decoded
-        except Exception:  # noqa: BLE001
+        except Exception:
             return None
     return None
 
@@ -288,7 +288,7 @@ async def _execute_resolver_task(
             await session_service.delete_session(
                 app_name=app.name, user_id=user_id, session_id=session_id
             )
-        except Exception:  # noqa: BLE001
+        except Exception:
             pass
         await _close_runner(runner)
     return _extract_task_payload(structured_output, final_text, output_schema)
@@ -361,7 +361,7 @@ async def run_receipt_deep_resolver(
             tools_used=list(session.tools_used),
             reason_code="timeout",
         )
-    except Exception as exc:  # noqa: BLE001 - propagate auth revocation, degrade provider errors safely
+    except Exception as exc:
         auth_exc = find_authority_error(exc)
         if auth_exc is not None:
             if auth_exc is exc:

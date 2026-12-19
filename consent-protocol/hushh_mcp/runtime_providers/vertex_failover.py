@@ -181,7 +181,7 @@ class VertexRegionalClient:
                         location,
                     )
                 return result
-            except Exception as error:  # noqa: BLE001 - provider boundary
+            except Exception as error:
                 if not is_retryable_vertex_error(error):
                     raise
                 last_error = error
@@ -211,7 +211,7 @@ class VertexRegionalClient:
                         location,
                     )
                 return result
-            except Exception as error:  # noqa: BLE001 - provider boundary
+            except Exception as error:
                 if not is_retryable_vertex_error(error):
                     raise
                 last_error = error

@@ -192,7 +192,7 @@ async def _consent_revocations(request: Request, repo: Any, row: dict, verified:
         if await resolve_serving_owner_hushh_id(owner, registry=repo) != verified.hushh_id:
             return None
         return signed
-    except Exception as exc:  # noqa: BLE001 - optional metadata must not kill the beat
+    except Exception as exc:
         logger.info("pod_heartbeat.revocations_unavailable reason=%s", type(exc).__name__)
         return None
 
@@ -206,7 +206,7 @@ async def _collect_pending_tombstones(
     if applied and callable(clear):
         try:
             await clear(hushh_id=hushh_id, intent_ids=applied)
-        except Exception as exc:  # noqa: BLE001 - a beat never fails on bookkeeping
+        except Exception as exc:
             logger.warning("pod_heartbeat.tombstone_clear_failed err=%s", type(exc).__name__)
     metadata = row.get("backend_metadata") if isinstance(row, dict) else None
     pending = metadata.get("pendingTombstones") if isinstance(metadata, dict) else None
@@ -229,7 +229,7 @@ async def _read_applied_tombstones(request: Request) -> list[str]:
     """Intent ids the pod reports applied. Bounded, strings only, never raises."""
     try:
         payload = await request.json()
-    except Exception:  # noqa: BLE001 - bodyless or non-JSON beats are ordinary
+    except Exception:
         return []
     if not isinstance(payload, dict):
         return []
@@ -252,7 +252,7 @@ async def _read_self_report(request: Request) -> Optional[dict]:
     """
     try:
         payload = await request.json()
-    except Exception:  # noqa: BLE001 - empty or non-JSON body is the common case
+    except Exception:
         return None
     if not isinstance(payload, dict):
         return None
@@ -292,7 +292,7 @@ async def _finish_provisioning(row: dict, *, collector: Any = None) -> str:
 
     collect = collector
     if collect is None:
-        from hushh_mcp.services.pod_key_collector import (  # noqa: PLC0415
+        from hushh_mcp.services.pod_key_collector import (
             collect_pod_key_if_pending,
         )
 
@@ -300,7 +300,7 @@ async def _finish_provisioning(row: dict, *, collector: Any = None) -> str:
 
     try:
         new_status = await collect(row)
-    except Exception as exc:  # noqa: BLE001 - a beat must never fail on this
+    except Exception as exc:
         # THE most important failure of the onboarding journey: the host exists
         # and the handshake that would make it usable did not happen. The class
         # name alone (`err=ClientResponseError`) names neither the pod nor the

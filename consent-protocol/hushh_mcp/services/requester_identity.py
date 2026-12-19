@@ -159,7 +159,7 @@ def resolve_requester_label(
             """,
             {"user_id": uid},
         )
-    except Exception as exc:  # noqa: BLE001 - a name is cosmetic; never break the send
+    except Exception as exc:
         logger.warning("requester_identity.lookup_failed error=%s", exc)
         return ""
 

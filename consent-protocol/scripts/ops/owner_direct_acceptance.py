@@ -374,7 +374,7 @@ async def run_dry_run(tmp_root: Path) -> dict[str, Any]:
                 session=app_claims,
                 stream_fn=puppy_runner,
             )
-        except Exception as exc:  # noqa: BLE001 - the refusal is the observation
+        except Exception as exc:
             refused = getattr(exc, "status_code", None) == 409
         observations["revoked_device_refused"] = refused and closed == 1
 
@@ -443,11 +443,11 @@ async def run_dry_run(tmp_root: Path) -> dict[str, Any]:
 
 def _source_commit() -> str:
     try:
-        out = subprocess.run(  # noqa: S603 - fixed argv, no shell
+        out = subprocess.run(
             ["git", "rev-parse", "HEAD"], cwd=REPO_ROOT, capture_output=True, text=True, timeout=10
         )
         return out.stdout.strip() if out.returncode == 0 else "unknown"
-    except Exception:  # noqa: BLE001
+    except Exception:
         return "unknown"
 
 

@@ -561,7 +561,7 @@ def _schedule_in_process_wakeup(owner_id: str, delay_seconds: float = 61.0) -> N
         try:
             await asyncio.sleep(delay_seconds)
             await drain_due_subagent_emails(owner_id=owner_id, limit=5)
-        except Exception:  # noqa: BLE001
+        except Exception:
             logger.debug("subagent_email.wakeup_skipped", exc_info=True)
 
     task = loop.create_task(_wakeup())

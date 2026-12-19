@@ -157,7 +157,7 @@ async def _run(reps: int) -> dict[str, Any]:
                     timezone="Asia/Kolkata",
                     user_id="eval",
                 )
-            except Exception:  # noqa: BLE001 -- a failed turn counts as a miss
+            except Exception:
                 stats["errors"] += 1
                 stats["fn"] += sum(1 for item in matches if item["label"] == "want")
                 continue

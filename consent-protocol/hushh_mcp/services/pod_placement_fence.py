@@ -86,7 +86,7 @@ async def read_placement_fence(row: dict, standbys: Any) -> Optional[PlacementFe
         return PlacementFence(epoch=epoch)
     try:
         standby = await standbys.read_standby(str(row.get("user_id") or ""))
-    except Exception as exc:  # noqa: BLE001 - cannot rule a standby out: refuse
+    except Exception as exc:
         logger.warning("pod_placement_fence.standby_read_failed %s", type(exc).__name__)
         return None
     if standby is None:

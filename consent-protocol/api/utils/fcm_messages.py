@@ -50,7 +50,7 @@ def _webpush_link(request_url: str) -> str | None:
         from hushh_mcp.services.consent_request_links import frontend_origin
 
         origin = str(frontend_origin() or "").strip().rstrip("/")
-    except Exception:  # noqa: BLE001 - never let link resolution break a push
+    except Exception:
         return None
     if not origin.lower().startswith("https://"):
         return None

@@ -21,7 +21,7 @@ def build_prompt() -> str:
     return (
         service.structure_manifest.system_instruction
         + "\n"
-        + service._build_structure_prompt(  # noqa: SLF001 - the prompt IS the contract
+        + service._build_structure_prompt(
             message="I gravitate toward Cantonese menus when I go out.",
             current_domains=["food"],
             registry_choices=[{"domain_key": "food"}],

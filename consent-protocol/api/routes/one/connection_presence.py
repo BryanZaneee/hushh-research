@@ -41,7 +41,7 @@ def get_directory_presence(
     try:
         response.headers["Cache-Control"] = "private, no-store"
         return connection_presence.get_directory_presence(_execute_one(), user_id=firebase_uid)
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _handle(exc) from exc
 
 
@@ -60,5 +60,5 @@ def update_directory_presence(
             listed=body.listed,
             role_label=body.role_label,
         )
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _handle(exc) from exc

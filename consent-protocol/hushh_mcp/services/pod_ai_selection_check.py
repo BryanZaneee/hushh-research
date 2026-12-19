@@ -35,13 +35,13 @@ def selection_model(provider: str, model: Optional[str], *, gemini_default: str)
     if model:
         return model
     if provider == "openai":
-        from hushh_mcp.runtime_providers.owner_openai import (  # noqa: PLC0415
+        from hushh_mcp.runtime_providers.owner_openai import (
             OWNER_OPENAI_DEFAULT_MODEL,
         )
 
         return OWNER_OPENAI_DEFAULT_MODEL
     if provider == "anthropic":
-        from hushh_mcp.runtime_providers.owner_anthropic import (  # noqa: PLC0415
+        from hushh_mcp.runtime_providers.owner_anthropic import (
             OWNER_ANTHROPIC_DEFAULT_MODEL,
         )
 
@@ -52,7 +52,7 @@ def selection_model(provider: str, model: Optional[str], *, gemini_default: str)
 def selection_client(selection: Any) -> Any:
     """The client a turn on ``selection`` will use, built the same way."""
     if selection.provider == "azure_openai":
-        from hushh_mcp.runtime_providers.owner_azure_key import (  # noqa: PLC0415
+        from hushh_mcp.runtime_providers.owner_azure_key import (
             build_transport,
             credential_bundle,
         )
@@ -65,7 +65,7 @@ def selection_client(selection: Any) -> Any:
             )
         )
     if selection.provider == "openai":
-        from hushh_mcp.runtime_providers.owner_openai import (  # noqa: PLC0415
+        from hushh_mcp.runtime_providers.owner_openai import (
             OWNER_OPENAI_MODE,
             build_owner_openai_transport,
         )
@@ -74,7 +74,7 @@ def selection_client(selection: Any) -> Any:
             runtime_provider="openai", runtime_mode=OWNER_OPENAI_MODE, credential=selection.api_key
         )
     if selection.provider == "anthropic":
-        from hushh_mcp.runtime_providers.owner_anthropic import (  # noqa: PLC0415
+        from hushh_mcp.runtime_providers.owner_anthropic import (
             OWNER_ANTHROPIC_MODE,
             build_owner_anthropic_transport,
         )
@@ -84,7 +84,7 @@ def selection_client(selection: Any) -> Any:
             runtime_mode=OWNER_ANTHROPIC_MODE,
             credential=selection.api_key,
         )
-    from hushh_mcp.runtime_providers.factory import build_runtime_client  # noqa: PLC0415
+    from hushh_mcp.runtime_providers.factory import build_runtime_client
 
     return build_runtime_client(
         "gemini",
@@ -159,7 +159,7 @@ async def live_check(
     timeout_seconds: float = LIVE_CHECK_TIMEOUT_SECONDS,
 ) -> Optional[str]:
     """None when the provider answered on this key and model; otherwise the code."""
-    from google.genai import types  # noqa: PLC0415
+    from google.genai import types
 
     model = selection_model(selection.provider, selection.model, gemini_default=gemini_default)
     try:
@@ -175,7 +175,7 @@ async def live_check(
             runtime.aio.models.generate_content(model=model, contents=contents, config=config),
             timeout=timeout_seconds,
         )
-    except Exception as exc:  # noqa: BLE001 - every failure becomes one typed code
+    except Exception as exc:
         code = classify_check_failure(exc)
         logger.info(
             "pod_ai_selection.check_failed provider=%s code=%s error=%s",
@@ -186,7 +186,7 @@ async def live_check(
         return code
     finally:
         if client is None:
-            from hushh_mcp.runtime_providers.lifecycle import (  # noqa: PLC0415
+            from hushh_mcp.runtime_providers.lifecycle import (
                 close_owned_model_client,
             )
 
@@ -211,32 +211,32 @@ __all__ = [
 
 async def verify_cloud_default(*, gemini_default: str) -> dict[str, str | int]:
     """Probe only a default admitted by the same model authority as pod chat."""
-    import time  # noqa: PLC0415
+    import time
 
-    from google.genai import types  # noqa: PLC0415
+    from google.genai import types
 
-    from hushh_mcp.runtime_providers import azure_openai  # noqa: PLC0415
-    from hushh_mcp.runtime_providers.factory import build_managed_runtime_client  # noqa: PLC0415
+    from hushh_mcp.runtime_providers import azure_openai
+    from hushh_mcp.runtime_providers.factory import build_managed_runtime_client
     from hushh_mcp.runtime_providers.owner_gemini import (
         build_owner_gemini_client,
         require_admitted_model,
     )
     from hushh_mcp.services.pod_ai_effective_connection import cloud_default_fingerprint
-    from hushh_mcp.services.pod_ai_selection import AiSelectionRefused  # noqa: PLC0415
+    from hushh_mcp.services.pod_ai_selection import AiSelectionRefused
 
     azure = azure_openai.owner_azure_model()
     if azure:
         provider, model = azure
         client = azure_openai.owner_azure_client(provider, "user_azure_mi")
     else:
-        from hushh_mcp.services.pod_platform import workload_platform  # noqa: PLC0415
+        from hushh_mcp.services.pod_platform import workload_platform
 
         if workload_platform() == "azure":
             raise AiSelectionRefused("AI_DEFAULT_UNAVAILABLE")
-        from hushh_mcp.runtime_providers.sentinel_gemini import (  # noqa: PLC0415
+        from hushh_mcp.runtime_providers.sentinel_gemini import (
             build_sentinel_genai_client,
         )
-        from hushh_mcp.runtime_settings import (  # noqa: PLC0415
+        from hushh_mcp.runtime_settings import (
             pod_hosted_adc_enabled,
             pod_managed_model_enabled,
             pod_sentinel_model_enabled,

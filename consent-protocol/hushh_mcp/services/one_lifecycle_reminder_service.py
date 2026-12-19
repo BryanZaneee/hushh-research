@@ -1243,7 +1243,7 @@ async def _fetch_display_names(conn: Any, user_ids: list[str] | set[str]) -> dic
             for r in rows
             if r.get("display_name") and str(r["display_name"]).strip()
         }
-    except Exception:  # noqa: BLE001
+    except Exception:
         logger.warning("lifecycle_reminder.display_name_lookup_failed", exc_info=True)
         return {}
 
@@ -1393,7 +1393,7 @@ async def _sweep_location_candidates(conn: Any, now: datetime) -> list[Lifecycle
                         },
                     )
                 )
-    except Exception:  # noqa: BLE001
+    except Exception:
         logger.warning(
             "lifecycle_reminder.sweep_failed trigger=location.checkin_expired", exc_info=True
         )
@@ -1442,7 +1442,7 @@ async def _sweep_location_candidates(conn: Any, now: datetime) -> list[Lifecycle
                         },
                     )
                 )
-        except Exception:  # noqa: BLE001
+        except Exception:
             logger.warning(
                 "lifecycle_reminder.sweep_failed trigger=location.share_checkin_expired",
                 exc_info=True,
@@ -1509,7 +1509,7 @@ async def _sweep_location_candidates(conn: Any, now: datetime) -> list[Lifecycle
                         },
                     )
                 )
-        except Exception:  # noqa: BLE001
+        except Exception:
             logger.warning(
                 "lifecycle_reminder.sweep_failed trigger=location.share_expired_recipient",
                 exc_info=True,
@@ -1562,7 +1562,7 @@ async def _sweep_location_candidates(conn: Any, now: datetime) -> list[Lifecycle
                         },
                     )
                 )
-    except Exception:  # noqa: BLE001
+    except Exception:
         logger.warning(
             "lifecycle_reminder.sweep_failed trigger=location.access_request_pending", exc_info=True
         )
@@ -1615,7 +1615,7 @@ async def _sweep_location_candidates(conn: Any, now: datetime) -> list[Lifecycle
                         },
                     )
                 )
-    except Exception:  # noqa: BLE001
+    except Exception:
         logger.warning(
             "lifecycle_reminder.sweep_failed trigger=location.circle_invite_pending", exc_info=True
         )
@@ -1684,7 +1684,7 @@ async def _sweep_cross_subagent_candidates(
                             },
                         )
                     )
-        except Exception:  # noqa: BLE001
+        except Exception:
             logger.warning(
                 "lifecycle_reminder.sweep_failed trigger=files.share_request_pending", exc_info=True
             )
@@ -1737,7 +1737,7 @@ async def _sweep_cross_subagent_candidates(
                             },
                         )
                     )
-        except Exception:  # noqa: BLE001
+        except Exception:
             logger.warning(
                 "lifecycle_reminder.sweep_failed trigger=files.query_request_pending", exc_info=True
             )
@@ -1802,7 +1802,7 @@ async def _sweep_cross_subagent_candidates(
                             },
                         )
                     )
-        except Exception:  # noqa: BLE001
+        except Exception:
             logger.warning(
                 "lifecycle_reminder.sweep_failed trigger=consent.scope_proposal_pending",
                 exc_info=True,
@@ -1858,7 +1858,7 @@ async def _sweep_cross_subagent_candidates(
                             },
                         )
                     )
-        except Exception:  # noqa: BLE001
+        except Exception:
             logger.warning(
                 "lifecycle_reminder.sweep_failed trigger=consent.answer_request_pending",
                 exc_info=True,
@@ -1913,7 +1913,7 @@ async def _sweep_cross_subagent_candidates(
                             },
                         )
                     )
-        except Exception:  # noqa: BLE001
+        except Exception:
             logger.warning(
                 "lifecycle_reminder.sweep_failed trigger=connect.advisor_review_pending",
                 exc_info=True,
@@ -1968,7 +1968,7 @@ async def _sweep_cross_subagent_candidates(
                             },
                         )
                     )
-        except Exception:  # noqa: BLE001
+        except Exception:
             logger.warning(
                 "lifecycle_reminder.sweep_failed trigger=wallet.card_request_pending", exc_info=True
             )
@@ -2013,7 +2013,7 @@ async def _sweep_cross_subagent_candidates(
                             },
                         )
                     )
-        except Exception:  # noqa: BLE001
+        except Exception:
             logger.warning(
                 "lifecycle_reminder.sweep_failed trigger=calendar.hold_expiring", exc_info=True
             )

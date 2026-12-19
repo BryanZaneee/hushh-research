@@ -1174,7 +1174,7 @@ class DriveLiveReader:
                         # Counts only. The callback never receives a private
                         # title, file ID, source ref or document bytes.
                         on_progress(position + 1, len(file_ids))
-                    except Exception:  # noqa: BLE001 - progress cannot fail a read
+                    except Exception:
                         pass
                 if reason is not None:
                     unreadable.append(

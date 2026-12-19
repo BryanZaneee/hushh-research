@@ -116,8 +116,8 @@ class HubTableRefused(RuntimeError):
 
 
 def _hosted_ace_brokered_gmail() -> bool:
-    from hushh_mcp.services.pod_hub_client import hub_base_url  # noqa: PLC0415
-    from hushh_mcp.services.pod_owner_cloud import (  # noqa: PLC0415
+    from hushh_mcp.services.pod_hub_client import hub_base_url
+    from hushh_mcp.services.pod_owner_cloud import (
         hosted_ace_runtime,
         owner_cloud_agent,
     )
@@ -128,7 +128,7 @@ def _hosted_ace_brokered_gmail() -> bool:
 def _brokered_gmail_accounts() -> list[dict[str, Any]]:
     if not _hosted_ace_brokered_gmail():
         return []
-    from hushh_mcp.services.pod_hub_client import PodHubClient, PodHubUnavailable  # noqa: PLC0415
+    from hushh_mcp.services.pod_hub_client import PodHubClient, PodHubUnavailable
 
     try:
         body = PodHubClient().broker_google_connector_token(service=GMAIL, action="accounts")
@@ -139,7 +139,7 @@ def _brokered_gmail_accounts() -> list[dict[str, Any]]:
 
 def _held(account_id: str = "") -> Optional[store.ConnectorCredential]:
     if account_id and account_id != "default" and _hosted_ace_brokered_gmail():
-        from hushh_mcp.services.pod_hub_client import (  # noqa: PLC0415
+        from hushh_mcp.services.pod_hub_client import (
             PodHubClient,
             PodHubUnavailable,
         )
@@ -503,7 +503,7 @@ class PodLocalEmailReadPort(PodEmailReadPort):
             return status
         except GmailMetadataError as exc:
             return exc.code if exc.code in MAIL_READ_ERROR_CODES else "unavailable"
-        except Exception:  # noqa: BLE001 - storage failure never leaks store details
+        except Exception:
             return "unavailable"
 
     def metadata_reader(
@@ -643,7 +643,7 @@ class PodLocalEmailReadPort(PodEmailReadPort):
                                         require_access=extra_bound,
                                         reader_factory=PodLocalMetadataReader,
                                     )
-                            except Exception:  # noqa: BLE001
+                            except Exception:
                                 return extra_email, None
                         return extra_email, extra_proj
 
@@ -674,7 +674,7 @@ class PodLocalEmailReadPort(PodEmailReadPort):
             raise self._unavailable() from None
         except PermissionError:
             raise
-        except Exception:  # noqa: BLE001 - provider and store detail never reach the model
+        except Exception:
             raise self._unavailable() from None
 
     @staticmethod

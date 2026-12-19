@@ -82,7 +82,7 @@ def anchor_text(anchor: dict[str, str], source_text: str) -> str:
                     raise ValueError(f"{anchor['symbol']} is not a string literal")
                 return value
         raise KeyError(anchor["symbol"])
-    import yaml  # type: ignore[import-untyped]  # noqa: PLC0415 - optional at module load by design
+    import yaml  # type: ignore[import-untyped]
 
     document = yaml.safe_load(source_text)
     for subagent in document.get("subagents", []):

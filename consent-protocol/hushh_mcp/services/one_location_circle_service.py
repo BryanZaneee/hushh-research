@@ -2242,7 +2242,7 @@ class OneLocationCircleService:
                 or []
             )
             recipients.update(str(row.get("user_id") or "").strip() for row in rows)
-        except Exception:  # noqa: BLE001 - notifications cannot undo a committed mutation
+        except Exception:
             logger.warning(
                 "circle.roster_sync_audience_failed circle_id=%s", circle_id, exc_info=True
             )
@@ -2251,7 +2251,7 @@ class OneLocationCircleService:
         recipients.discard("")
         try:
             from hushh_mcp.services.push_notifications import send_circle_roster_changed_push
-        except Exception:  # noqa: BLE001 - a committed mutation cannot be undone by delivery
+        except Exception:
             logger.warning("circle.roster_sync_unavailable circle_id=%s", circle_id, exc_info=True)
             return
 
@@ -2263,7 +2263,7 @@ class OneLocationCircleService:
                     member_user_id=member_user_id,
                     change=change,
                 )
-            except Exception:  # noqa: BLE001 - attempt remaining recipients
+            except Exception:
                 logger.warning("circle.roster_sync_failed circle_id=%s", circle_id, exc_info=True)
 
     @staticmethod

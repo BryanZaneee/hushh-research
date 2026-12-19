@@ -169,7 +169,7 @@ class _Conn:
         row = self.ledger.rows.get(action_id)
         return row if row is not None and row["user_id"] == user_id else None
 
-    def _run(self, query: str, args: tuple[Any, ...]) -> Any:  # noqa: C901 - one SQL table
+    def _run(self, query: str, args: tuple[Any, ...]) -> Any:
         self.ledger.statements.append(query)
         rows = self.ledger.rows
         if query == drain._SCRUB_TERMINAL_ROWS_SQL:

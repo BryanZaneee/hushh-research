@@ -329,7 +329,7 @@ async def test_text_runtime_emits_non_partial_final_memory_summary(monkeypatch):
         def __init__(self, *, app_name, agent, session_service, memory_service=None, plugins=None):
             self.session_service = session_service
 
-        async def run_async(self, **kwargs):  # noqa: ANN003
+        async def run_async(self, **kwargs):
             yield Event(
                 author="one",
                 partial=False,
@@ -369,7 +369,7 @@ async def test_text_runtime_rejects_silent_model_completion(monkeypatch):
         def __init__(self, *, app_name, agent, session_service, memory_service=None, plugins=None):
             self.session_service = session_service
 
-        async def run_async(self, **kwargs):  # noqa: ANN003
+        async def run_async(self, **kwargs):
             if False:
                 yield None
 
@@ -407,7 +407,7 @@ async def test_text_runtime_persists_the_aggregated_final_and_commits_it_to_memo
     committed: list = []
 
     class _Recorder:
-        async def add_session_to_memory(self, session):  # noqa: ANN001
+        async def add_session_to_memory(self, session):
             committed.append(session)
 
     class _FakeRunner:
@@ -482,14 +482,14 @@ async def test_text_runtime_treats_an_all_partial_tool_call_turn_as_silent(monke
     committed: list = []
 
     class _Recorder:
-        async def add_session_to_memory(self, session):  # noqa: ANN001
+        async def add_session_to_memory(self, session):
             committed.append(session)
 
     class _FakeRunner:
         def __init__(self, *, app_name, agent, session_service, memory_service=None, plugins=None):
             self.session_service = session_service
 
-        async def run_async(self, **kwargs):  # noqa: ANN003
+        async def run_async(self, **kwargs):
             yield Event(
                 author="one",
                 partial=True,
@@ -663,7 +663,7 @@ async def test_text_runtime_reports_observed_recall_digest_and_catch_up(monkeypa
         def unreviewed_count(self) -> int:
             return self.pending
 
-        async def add_session_to_memory(self, session) -> None:  # noqa: ANN001
+        async def add_session_to_memory(self, session) -> None:
             self.last_written = 3
 
     memory = _Memory()
@@ -798,7 +798,7 @@ async def test_the_catch_up_review_carries_the_turns_verified_authority(monkeypa
         def unreviewed_count(self) -> int:
             return self.pending
 
-        async def add_session_to_memory(self, session) -> None:  # noqa: ANN001
+        async def add_session_to_memory(self, session) -> None:
             self.last_written = 1
 
     memory = _Memory()
@@ -999,7 +999,7 @@ async def test_a_second_model_step_answer_is_not_discarded_as_a_duplicate(monkey
     """
 
     class _Recorder:
-        async def add_session_to_memory(self, session):  # noqa: ANN001
+        async def add_session_to_memory(self, session):
             pass
 
     class _FakeRunner:
@@ -1149,7 +1149,7 @@ class _CountingRecorder:
     def __init__(self) -> None:
         self.writes = 0
 
-    async def add_session_to_memory(self, session):  # noqa: ANN001
+    async def add_session_to_memory(self, session):
         self.writes += 1
 
 

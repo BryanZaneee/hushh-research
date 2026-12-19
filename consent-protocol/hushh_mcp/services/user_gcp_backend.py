@@ -183,12 +183,12 @@ def _pod_vertex_location(fallback_region: str) -> str:
     supported locations is making no claim, and refusing to render a pod over a missing
     registry annotation would trade a wrong endpoint for no agent at all.
     """
-    from hushh_mcp.constants import GEMINI_MODEL  # noqa: PLC0415
-    from hushh_mcp.runtime_providers.registry import resolve_model_entry  # noqa: PLC0415
+    from hushh_mcp.constants import GEMINI_MODEL
+    from hushh_mcp.runtime_providers.registry import resolve_model_entry
 
     try:
         supported = resolve_model_entry("gemini", GEMINI_MODEL).supported_vertex_locations
-    except Exception:  # noqa: BLE001 - an unknown model is not a reason to refuse a pod
+    except Exception:
         logger.warning("user_gcp.vertex_location_unresolved model=%s", GEMINI_MODEL)
         return fallback_region
     return supported[0] if supported else fallback_region
@@ -246,13 +246,13 @@ async def _create_once_iam_settles(create: Any) -> Any:
     genuine authorization failure -- a revoked grant, a missing role -- and retrying it
     would turn an answer the operator needs into a delay before the same answer.
     """
-    import asyncio  # noqa: PLC0415
+    import asyncio
 
     delays = UserGcpBackend._ACTAS_BACKOFF_SECONDS
     for attempt, delay in enumerate((*delays, None)):
         try:
             return await create()
-        except Exception as exc:  # noqa: BLE001 -- narrowed immediately below
+        except Exception as exc:
             if delay is None or not _is_actas_propagation(exc):
                 raise
             logger.info(
@@ -284,7 +284,7 @@ class _StaticToken:
         self.token = token
         self.valid = True
 
-    def refresh(self, _request: Any) -> None:  # noqa: D401 - deliberate no-op
+    def refresh(self, _request: Any) -> None:
         return None
 
 
@@ -469,7 +469,7 @@ class UserGcpBackend:
                 self._require_private_admission()
         if getattr(self._require_private_admission, "operation", None) == "inspect":
             raise RuntimeError("Update recovery cannot copy or publish an image")
-        from hushh_mcp.services import pod_image_copy  # noqa: PLC0415
+        from hushh_mcp.services import pod_image_copy
 
         source = self._image
         if not source:
@@ -916,7 +916,7 @@ class UserGcpBackend:
                 raise RuntimeError("Managed private lifecycle admission is unavailable")
             self._require_private_admission()
 
-        from hushh_mcp.services.user_gcp_bootstrap import mint_bootstrap_token  # noqa: PLC0415
+        from hushh_mcp.services.user_gcp_bootstrap import mint_bootstrap_token
 
         project = self._user_project
         if not project:
@@ -1135,7 +1135,7 @@ class UserGcpBackend:
     _ACTAS_BACKOFF_SECONDS: tuple[float, ...] = (5.0, 10.0, 20.0, 30.0)
 
     async def _execute_live(self, spec: PodSpec) -> BackendHandle:
-        import asyncio  # noqa: PLC0415
+        import asyncio
 
         from hushh_mcp.services.gcp_run_client import GcpRunClient
         from hushh_mcp.services.hosted_provision_recovery import prepare_live_host
@@ -1818,7 +1818,7 @@ class UserGcpBackend:
 
     async def deprovision(self, external_agent_id: str) -> None:
         if self._live:
-            import asyncio  # noqa: PLC0415
+            import asyncio
 
             client = await asyncio.to_thread(self._client)
             await asyncio.to_thread(client.delete_service, external_agent_id)
@@ -1848,7 +1848,7 @@ class UserGcpBackend:
         """
         if not self._live:
             return None
-        import asyncio  # noqa: PLC0415
+        import asyncio
 
         name = _service_name(hushh_id)
         client = await asyncio.to_thread(self._client)
@@ -1952,7 +1952,7 @@ class UserGcpBackend:
 
     async def get(self, external_agent_id: str) -> BackendStatus:
         if self._live:
-            import asyncio  # noqa: PLC0415
+            import asyncio
 
             client = await asyncio.to_thread(self._client)
             svc = await asyncio.to_thread(client.get_service, external_agent_id)

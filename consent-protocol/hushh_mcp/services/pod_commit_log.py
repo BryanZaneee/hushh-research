@@ -104,7 +104,7 @@ def log_key_from_env() -> bytes:
     for decoder in (base64.b64decode, base64.urlsafe_b64decode):
         try:
             raw = decoder(material + "=" * (-len(material) % 4))
-        except Exception:  # noqa: BLE001 - try the next encoding
+        except Exception:
             continue
         if len(raw) == _KEY_LEN:
             return raw
@@ -363,7 +363,7 @@ class LocalObjectStore:
             new_pair = current_generation == generation and current_digest == record["new_sha256"]
             if not (old_or_interrupted or new_pair):
                 raise ValueError("journal does not match current object")
-        except Exception:  # noqa: BLE001 - preserve corrupt journal and do not expose object bytes
+        except Exception:
             raise PodLogTampered("pending object write cannot be safely recovered") from None
         self._atomic_write(path, data)
         self._atomic_write(path.with_suffix(path.suffix + ".gen"), str(generation).encode())
@@ -373,7 +373,7 @@ class LocalObjectStore:
     @contextlib.contextmanager
     def _lock(self):
         lock_path = self._root / ".lock"
-        with open(lock_path, "a", encoding="utf-8") as handle:  # noqa: PTH123
+        with open(lock_path, "a", encoding="utf-8") as handle:
             if fcntl is not None:
                 fcntl.flock(handle, fcntl.LOCK_EX)
             try:
@@ -1538,12 +1538,12 @@ class PodCommitLog:
         for _ in range(max_pages):
             try:
                 items, next_cursor = await list_fn("records", page_cursor, page_limit)
-            except Exception:  # noqa: BLE001
+            except Exception:
                 if page_limit > 100 and not by_seq and page_cursor == initial_cursor:
                     page_limit = 100
                     try:
                         items, next_cursor = await list_fn("records", page_cursor, page_limit)
-                    except Exception:  # noqa: BLE001
+                    except Exception:
                         return []
                 else:
                     return []
@@ -1670,7 +1670,7 @@ class PodCommitLog:
                     result = await shared.get_many(
                         batch_keys, lambda keys: get_many_fn(keys, prefix="records")
                     )
-            except Exception:  # noqa: BLE001
+            except Exception:
                 result = None
             if not isinstance(result, dict):
                 batch_failed = True

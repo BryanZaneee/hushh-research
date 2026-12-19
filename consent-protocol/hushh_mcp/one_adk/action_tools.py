@@ -725,7 +725,7 @@ async def _run_backend_direct_action(
         logger.info("one_adk_action_decision action=%s status=failed reason=%s", clean_id, exc.code)
         _park_action_result_directive(tool_context, clean_id, status="failed", message=exc.message)
         return {"status": "failed", "message": exc.message}
-    except Exception:  # noqa: BLE001 - the model must be told something failed, not why internally
+    except Exception:
         record_failed_action(session_id, clean_id, fingerprint, "unexpected_error")
         logger.exception(
             "one_adk_action_decision action=%s status=failed reason=unexpected", clean_id
@@ -1132,7 +1132,7 @@ async def _execute_backend_direct_mutation(
                     agent_service.revoke_grant(
                         owner_user_id=user_id, grant_id=str(grant.get("id") or "")
                     )
-                except Exception:  # noqa: BLE001 - one failure must not lose or hide the rest
+                except Exception:
                     logger.exception("one_adk_backend_direct_partial_failure action=%s", action_id)
                     failed_names.append(grant_name)
                     continue
@@ -1182,7 +1182,7 @@ async def _execute_backend_direct_mutation(
                     )
                 else:
                     agent_service.deny_request(owner_user_id=user_id, request_id=request_id)
-            except Exception:  # noqa: BLE001 - one failure must not lose or hide the rest
+            except Exception:
                 logger.exception("one_adk_backend_direct_partial_failure action=%s", action_id)
                 failed_names.append(request_name)
                 continue
@@ -1244,7 +1244,7 @@ async def _execute_backend_direct_mutation(
                     require_recipient_phone_verified=False,
                     enforce_connection=True,
                 )
-            except Exception:  # noqa: BLE001 - one failure must not lose or hide the rest
+            except Exception:
                 # A recipient refused mid-batch (a stale key, a transient DB
                 # error, ...) must never cost the recipients before them
                 # their already-created grant, and must never leave a grant
@@ -1334,7 +1334,7 @@ async def _execute_backend_direct_mutation(
                     requested_duration_mode="timed",
                     enforce_peer_eligibility=True,
                 )
-            except Exception as exc:  # noqa: BLE001 - preserve the rest of the batch
+            except Exception as exc:
                 if isinstance(exc, OneLocationAgentError) and exc.code in {
                     LOCATION_PEER_UNAVAILABLE,
                     "LOCATION_RECIPIENT_NOT_CONNECTED",
@@ -1466,7 +1466,7 @@ async def _execute_backend_direct_mutation(
                             requested_scope_handles=requested_scope_handles,
                             offered_scope_handles=offered_scope_handles,
                         )
-                    except Exception:  # noqa: BLE001 - one failure must not lose or hide the rest
+                    except Exception:
                         # A transient failure sending to person 2 of 3 must
                         # never abort the loop and lose whatever already
                         # sent to person 1 -- the same reasoning every other
@@ -1543,7 +1543,7 @@ async def _execute_backend_direct_mutation(
                     connections_service.remove_connection(
                         user_id=user_id, connection_id=str(connection.get("connectionId") or "")
                     )
-                except Exception:  # noqa: BLE001 - one failure must not lose or hide the rest
+                except Exception:
                     logger.exception("one_adk_backend_direct_partial_failure action=%s", action_id)
                     failed_names.append(connection_name)
                     continue
@@ -1594,7 +1594,7 @@ async def _execute_backend_direct_mutation(
                     connections_service.cancel_request(
                         user_id=user_id, request_id=str(request.get("id") or "")
                     )
-                except Exception:  # noqa: BLE001 - one failure must not lose or hide the rest
+                except Exception:
                     logger.exception("one_adk_backend_direct_partial_failure action=%s", action_id)
                     failed_names.append(request_name)
                     continue
@@ -1653,7 +1653,7 @@ async def _execute_backend_direct_mutation(
                     connections_service.reject_request(
                         user_id=user_id, request_id=str(request.get("id") or "")
                     )
-            except Exception:  # noqa: BLE001 - one failure must not lose or hide the rest
+            except Exception:
                 logger.exception("one_adk_backend_direct_partial_failure action=%s", action_id)
                 failed_names.append(request_name)
                 continue
@@ -1705,7 +1705,7 @@ async def _read_tool_result(label: str, key: str, call: Callable[[], Any]) -> di
     except _BackendDirectError as exc:
         logger.info("one_adk_read_tool_failed label=%s reason=%s", label, exc.code)
         return {"status": "failed", "message": exc.message}
-    except Exception:  # noqa: BLE001 - the model must be told something failed, not why internally
+    except Exception:
         logger.exception("one_adk_read_tool_failed label=%s reason=unexpected", label)
         return {
             "status": "failed",
@@ -1974,7 +1974,7 @@ async def list_my_location_circles(
     pod_loc = None
     try:
         pod_loc = await _pod_location_state(user_id)
-    except Exception:  # noqa: BLE001
+    except Exception:
         logger.exception("list_my_location_circles pod_feed_failed")
         return {
             "status": "failed",
@@ -2045,7 +2045,7 @@ async def list_eligible_location_recipients(tool_context: ToolContext) -> dict[s
         raise AssertionError("_information_read_user_id returned no user_id with blocked=None")
     try:
         pod_summary = await _pod_location_summary_state(user_id)
-    except Exception:  # noqa: BLE001
+    except Exception:
         logger.warning("list_eligible_location_recipients pod_feed_unavailable")
         return {
             "status": "unavailable",
@@ -2069,7 +2069,7 @@ async def list_eligible_location_recipients(tool_context: ToolContext) -> dict[s
                 owner_user_id=user_id
             )
         )
-    except Exception:  # noqa: BLE001
+    except Exception:
         logger.exception("list_eligible_location_recipients failed")
         return {
             "status": "failed",
@@ -2095,7 +2095,7 @@ async def get_location_sharing_history(
     bounded_days = max(1, min(int(days or 7), 30))
     try:
         pod_summary = await _pod_location_summary_state(user_id)
-    except Exception:  # noqa: BLE001
+    except Exception:
         logger.warning("get_location_sharing_history pod_feed_unavailable")
         return {
             "status": "unavailable",
@@ -2140,7 +2140,7 @@ async def get_location_sharing_history(
             }
 
         summary = await asyncio.to_thread(_load_history)
-    except Exception:  # noqa: BLE001
+    except Exception:
         logger.exception("get_location_sharing_history failed")
         return {
             "status": "failed",
@@ -2206,7 +2206,7 @@ async def get_location_checkin_history(
     bounded_days = max(1, min(int(days or 30), 90))
     try:
         pod_summary = await _pod_location_summary_state(user_id)
-    except Exception:  # noqa: BLE001
+    except Exception:
         logger.warning("get_location_checkin_history pod_feed_unavailable")
         return {
             "status": "unavailable",
@@ -2236,7 +2236,7 @@ async def get_location_checkin_history(
                 owner_user_id=user_id, days=bounded_days
             )
         )
-    except Exception:  # noqa: BLE001
+    except Exception:
         logger.exception("get_location_checkin_history failed")
         return {
             "status": "failed",
@@ -2263,7 +2263,7 @@ async def get_last_sos_summary(tool_context: ToolContext) -> dict[str, Any]:
         raise AssertionError("_information_read_user_id returned no user_id with blocked=None")
     try:
         pod_summary = await _pod_location_summary_state(user_id)
-    except Exception:  # noqa: BLE001
+    except Exception:
         logger.warning("get_last_sos_summary pod_feed_unavailable")
         return {
             "status": "unavailable",
@@ -2279,7 +2279,7 @@ async def get_last_sos_summary(tool_context: ToolContext) -> dict[str, Any]:
         summary = await asyncio.to_thread(
             lambda: OneLocationAgentService().get_last_sos_summary(owner_user_id=user_id)
         )
-    except Exception:  # noqa: BLE001
+    except Exception:
         logger.exception("get_last_sos_summary failed")
         return {
             "status": "failed",
@@ -2300,7 +2300,7 @@ async def list_my_public_location_links(tool_context: ToolContext) -> dict[str, 
         raise AssertionError("_information_read_user_id returned no user_id with blocked=None")
     try:
         pod_summary = await _pod_location_summary_state(user_id)
-    except Exception:  # noqa: BLE001
+    except Exception:
         logger.warning("list_my_public_location_links pod_feed_unavailable")
         return {
             "status": "unavailable",
@@ -2314,7 +2314,7 @@ async def list_my_public_location_links(tool_context: ToolContext) -> dict[str, 
         summary = await asyncio.to_thread(
             lambda: OneLocationAgentService().list_owner_public_links_summary(owner_user_id=user_id)
         )
-    except Exception:  # noqa: BLE001
+    except Exception:
         logger.exception("list_my_public_location_links failed")
         return {
             "status": "failed",
@@ -2336,7 +2336,7 @@ async def get_location_setup_status(tool_context: ToolContext) -> dict[str, Any]
         raise AssertionError("_information_read_user_id returned no user_id with blocked=None")
     try:
         pod_summary = await _pod_location_summary_state(user_id)
-    except Exception:  # noqa: BLE001
+    except Exception:
         logger.warning("get_location_setup_status pod_feed_unavailable")
         return {
             "status": "unavailable",
@@ -2350,7 +2350,7 @@ async def get_location_setup_status(tool_context: ToolContext) -> dict[str, Any]
         summary = await asyncio.to_thread(
             lambda: OneLocationAgentService().get_location_setup_status(owner_user_id=user_id)
         )
-    except Exception:  # noqa: BLE001
+    except Exception:
         logger.exception("get_location_setup_status failed")
         return {
             "status": "failed",
@@ -2368,7 +2368,7 @@ async def list_my_location_shares(tool_context: ToolContext) -> dict[str, Any]:
         raise AssertionError("_information_read_user_id returned no user_id with blocked=None")
     try:
         pod_loc = await _pod_location_state(user_id)
-    except Exception:  # noqa: BLE001
+    except Exception:
         logger.exception("list_my_location_shares pod_feed_failed")
         return {
             "status": "failed",
@@ -2419,7 +2419,7 @@ async def list_location_shared_with_me(
         bounded_days = max(1, min(int(days or 7), 30))
         try:
             pod_summary = await _pod_location_summary_state(user_id)
-        except Exception:  # noqa: BLE001
+        except Exception:
             logger.warning(
                 "list_location_shared_with_me(include_expired=True) pod_feed_unavailable"
             )
@@ -2448,7 +2448,7 @@ async def list_location_shared_with_me(
                     recipient_user_id=user_id, include_expired=True, days=bounded_days
                 )
             )
-        except Exception:  # noqa: BLE001
+        except Exception:
             logger.exception("list_location_shared_with_me(include_expired=True) failed")
             return {
                 "status": "failed",
@@ -2457,7 +2457,7 @@ async def list_location_shared_with_me(
         return {"status": "ok", **summary}
     try:
         pod_loc = await _pod_location_state(user_id)
-    except Exception:  # noqa: BLE001
+    except Exception:
         logger.exception("list_location_shared_with_me pod_feed_failed")
         return {
             "status": "failed",
@@ -2501,7 +2501,7 @@ async def list_pending_location_requests(tool_context: ToolContext) -> dict[str,
         raise AssertionError("_information_read_user_id returned no user_id with blocked=None")
     try:
         pod_loc = await _pod_location_state(user_id)
-    except Exception:  # noqa: BLE001
+    except Exception:
         logger.exception("list_pending_location_requests pod_feed_failed")
         return {
             "status": "failed",
@@ -2574,7 +2574,7 @@ async def list_my_connections(tool_context: ToolContext) -> dict[str, Any]:
         from hushh_mcp.services.pod_information_discovery import private_information_discovery
 
         discovery = private_information_discovery(user_id)
-    except Exception:  # noqa: BLE001
+    except Exception:
         logger.exception("list_my_connections discovery_unavailable")
         return {
             "status": "failed",
@@ -2673,7 +2673,7 @@ async def read_my_pkm_domain_summary(domain: str, tool_context: ToolContext) -> 
     # never escape a live-session tool call -- just awaited instead of called.
     try:
         index = await get_pkm_service().get_index_v2(user_id)
-    except Exception:  # noqa: BLE001 - the model must be told something failed, not why internally
+    except Exception:
         logger.exception("one_adk_read_tool_failed label=%s reason=unexpected", label)
         return {
             "status": "failed",
@@ -2855,7 +2855,7 @@ async def discover_person_information(
         return result
     except (ConnectionsError, PersonProfileNotFoundError, ValueError) as exc:
         return {"status": "failed", "message": str(exc)}
-    except Exception:  # noqa: BLE001 - consumer-safe boundary
+    except Exception:
         logger.exception("discover_person_information failed")
         return {
             "status": "failed",
@@ -2956,7 +2956,7 @@ async def list_information_shared_with_me(
         }
     except ConsentLifecycleError as exc:
         return _information_person_error(exc, tool_context, user_id)
-    except Exception:  # noqa: BLE001 - consumer-safe boundary
+    except Exception:
         logger.exception("list_information_shared_with_me failed")
         return {
             "status": "failed",
@@ -3194,7 +3194,7 @@ def _resolve_person_for_information(
             candidates, candidates_complete = _directory_candidates(
                 connections_service, user_id, spoken
             )
-        except Exception:  # noqa: BLE001 - the directory is a fallback, never a blocker
+        except Exception:
             logger.exception("information_request_directory_lookup_failed")
             candidates = []
             candidates_complete = True
@@ -3415,7 +3415,7 @@ async def _already_pending(
                 person_ref=person_ref,
                 scope_refs=[str(item.get("scopeRef") or "") for item in matched],
             )
-    except Exception:  # noqa: BLE001 - a failed check must not block a new request
+    except Exception:
         if read_port is not None:
             raise
         logger.warning("one.proposal_pending_check_unavailable")
@@ -3514,7 +3514,7 @@ async def list_pending_information_requests(
             pending = await asyncio.to_thread(discovery.list_pending_incoming, limit=20)
         else:
             pending = await ConsentLifecycleService().list_pending_incoming(user_id)
-    except Exception:  # noqa: BLE001 - consumer-safe boundary
+    except Exception:
         logger.exception("list_pending_information_requests failed")
         return {
             "status": "failed",
@@ -3604,7 +3604,7 @@ async def list_active_grants(tool_context: ToolContext) -> dict[str, Any]:
             grants = await asyncio.to_thread(discovery.list_active_grants, limit=20)
         else:
             grants = await ConsentLifecycleService().list_active_grants(user_id)
-    except Exception:  # noqa: BLE001 - consumer-safe boundary
+    except Exception:
         logger.exception("list_active_grants failed")
         return {
             "status": "failed",
@@ -3668,7 +3668,7 @@ async def _list_outgoing_information_requests_only(
             sent = await InformationRequestService().list_outgoing(
                 requester_user_id=user_id, limit=11
             )
-    except Exception:  # noqa: BLE001 - consumer-safe boundary
+    except Exception:
         logger.exception("list_my_outgoing_information_requests failed")
         return {
             "status": "failed",
@@ -3736,7 +3736,7 @@ async def list_my_outgoing_information_requests(tool_context: ToolContext) -> di
     else:
         try:
             drive = await DriveSharingProjectionStore().list_outgoing_for_chat(user_id=user_id)
-        except Exception:  # noqa: BLE001 - never turn a failed Drive read into zero requests
+        except Exception:
             logger.exception("list_my_outgoing_information_requests drive_status_failed")
             if information["status"] != "ok":
                 return {
@@ -3998,7 +3998,7 @@ async def propose_information_request(
                     requester_user_id=user_id,
                     person_ref=person_ref,
                 )
-        except Exception:  # noqa: BLE001 - a failed check must not block a new request
+        except Exception:
             logger.warning("one.proposal_granted_check_unavailable")
         if existing_shares:
             granted_refs = {
@@ -4175,7 +4175,7 @@ async def propose_information_request(
         return _information_person_error(exc, tool_context, user_id)
     except (ConnectionsError, PersonProfileNotFoundError, ValueError) as exc:
         return {"status": "failed", "message": str(exc)}
-    except Exception:  # noqa: BLE001 - consumer-safe boundary
+    except Exception:
         logger.exception("propose_information_request failed")
         return {
             "status": "failed",
@@ -4281,7 +4281,7 @@ async def propose_request_counter_offer(
             },
             "message": "Review and tap to send your counter-offer. Nothing has been sent yet.",
         }
-    except Exception:  # noqa: BLE001 - consumer-safe boundary
+    except Exception:
         logger.exception("propose_request_counter_offer failed")
         return {
             "status": "failed",
@@ -4356,7 +4356,7 @@ async def propose_request_revocation(
             },
             "message": "Review and confirm below to revoke access and delete the delivered encrypted copy.",
         }
-    except Exception:  # noqa: BLE001 - consumer-safe boundary
+    except Exception:
         logger.exception("propose_request_revocation failed")
         return {
             "status": "failed",
@@ -4914,7 +4914,7 @@ async def list_pending_connection_requests(
         from hushh_mcp.services.pod_information_discovery import private_information_discovery
 
         discovery = private_information_discovery(user_id)
-    except Exception:  # noqa: BLE001
+    except Exception:
         logger.exception("list_pending_connection_requests discovery_unavailable")
         return {
             "status": "failed",
@@ -4967,7 +4967,7 @@ async def list_my_outgoing_location_requests(tool_context: ToolContext) -> dict[
         raise AssertionError("_information_read_user_id returned no user_id with blocked=None")
     try:
         pod_loc = await _pod_location_state(user_id)
-    except Exception:  # noqa: BLE001
+    except Exception:
         logger.exception("list_my_outgoing_location_requests pod_feed_failed")
         return {
             "status": "failed",
@@ -5026,7 +5026,7 @@ async def get_location_circle_members(circle: str, tool_context: ToolContext) ->
         pod_circles_state = await _pod_circle_chat_state(user_id)
         if pod_circles_state is not None:
             all_circles = verified_circle_rosters(pod_circles_state)
-    except Exception:  # noqa: BLE001
+    except Exception:
         logger.warning("get_location_circle_members pod_feed_unavailable")
         return {
             "status": "unavailable",
@@ -5069,7 +5069,7 @@ async def get_location_circle_members(circle: str, tool_context: ToolContext) ->
             verified_circle_rosters({"circles": [detail]})
         except OneLocationCircleError as exc:
             return {"status": "not_found", "message": str(exc)}
-        except Exception:  # noqa: BLE001 - the model must be told something failed, not why internally
+        except Exception:
             logger.exception(
                 "one_adk_read_tool_failed label=%s reason=unexpected", "circle members"
             )
@@ -5281,7 +5281,7 @@ async def run_app_action(
                             "label": str(hit.get("label") or item.action_id),
                         }
                     )
-        except Exception:  # noqa: BLE001 - repair must not break the tool
+        except Exception:
             logger.exception("unknown_action_repair_failed")
 
         logger.info(
@@ -6435,7 +6435,7 @@ def _query_tokens(query: str) -> list[str]:
     """
     try:
         normalized = action_retrieval._normalize_query(query)  # type: ignore[attr-defined]
-    except Exception:  # noqa: BLE001 - graceful degradation
+    except Exception:
         normalized = str(query or "")
     tokens: list[str] = []
     for raw in re.split(r"\s+", normalized):
@@ -6619,7 +6619,7 @@ async def list_app_actions(query: str, tool_context: ToolContext) -> dict[str, A
                 {"actions": list_action_gateway_actions()},
                 limit=_MAX_LIST_RESULTS * _RETRIEVAL_OVERFETCH,
             )
-        except Exception:  # noqa: BLE001 - graceful degradation to local
+        except Exception:
             logger.exception("semantic_retrieval_failed")
             semantic_results = []
 
@@ -7179,7 +7179,7 @@ async def read_my_profile_status(tool_context: ToolContext) -> dict[str, Any]:
             identities = await ActorIdentityService().get_many([user_id])
             identity = identities.get(user_id) or {}
             return bool(identity.get("phone_verified")), bool(identity.get("email_verified"))
-        except Exception:  # noqa: BLE001 - report the gap, never the internals
+        except Exception:
             logger.exception("one_adk_read_tool_failed label=profile_identity reason=unexpected")
             return None, None
 
@@ -7188,7 +7188,7 @@ async def read_my_profile_status(tool_context: ToolContext) -> dict[str, Any]:
             summary = await ConsentCenterService().get_center_summary(user_id, actor="investor")
             counts = summary.get("counts") if isinstance(summary, dict) else None
             return int(counts.get("pending") or 0) if isinstance(counts, dict) else None
-        except Exception:  # noqa: BLE001
+        except Exception:
             logger.exception("one_adk_read_tool_failed label=profile_consents reason=unexpected")
             return None
 
@@ -7198,7 +7198,7 @@ async def read_my_profile_status(tool_context: ToolContext) -> dict[str, Any]:
             if isinstance(persona_state, dict):
                 return bool(persona_state.get("investor_marketplace_opt_in"))
             return None
-        except Exception:  # noqa: BLE001
+        except Exception:
             logger.exception("one_adk_read_tool_failed label=profile_persona reason=unexpected")
             return None
 

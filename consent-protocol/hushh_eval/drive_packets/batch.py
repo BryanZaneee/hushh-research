@@ -256,7 +256,7 @@ async def materialize(batch: Batch, cases: list[CaseRow], source, *, kind: str, 
                             mime_out, content = await drive.original(
                                 entry["file_id"], mime, max_bytes=MAX_ORIGINAL_BYTES
                             )
-                        except Exception as error:  # noqa: BLE001 - served pages may still exist
+                        except Exception as error:
                             record = {"status": "error", "error_code": f"original_{error}"[:60]}
                         if content is not None and pages_info is None:
                             pages_info = await extract_local(content, mime_out)
@@ -271,7 +271,7 @@ async def materialize(batch: Batch, cases: list[CaseRow], source, *, kind: str, 
                         }
                     elif pages_info is not None:
                         record = {"status": "completed", "error_code": None}
-            except Exception as error:  # noqa: BLE001 - recorded as a failed attempt, never dropped
+            except Exception as error:
                 record = {
                     "status": "error",
                     "error_code": f"materialize_{type(error).__name__}"[:60],

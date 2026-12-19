@@ -306,7 +306,7 @@ async def test_prepare_turn_is_one_transaction_and_history_precedes_current_mess
     calls: list[tuple[str, dict]] = []
 
     class _TransactionalDb:
-        def execute_raw(self, sql, params):  # noqa: ANN001
+        def execute_raw(self, sql, params):
             calls.append((sql, dict(params)))
             return SimpleNamespace(
                 data=[

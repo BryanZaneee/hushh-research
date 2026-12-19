@@ -123,7 +123,7 @@ async def resolve_grounding(
 
     try:
         text = _truncate(await _read_pod_grounding(store, user_id))
-    except Exception as exc:  # noqa: BLE001 - a failed read falls back, never 500s a turn
+    except Exception as exc:
         logger.warning("pkm_grounding.pod_read_failed %s", type(exc).__name__)
         return _client_or_none(client_text, f"pod read failed: {type(exc).__name__}")
 
@@ -167,17 +167,17 @@ async def _read_pod_grounding(store: Any, user_id: str) -> str:
 
 
 def _pod_native_grounding_enabled() -> bool:
-    from hushh_mcp.runtime_settings import pod_native_grounding_enabled  # noqa: PLC0415
+    from hushh_mcp.runtime_settings import pod_native_grounding_enabled
 
     return pod_native_grounding_enabled()
 
 
 def _key_is_durable() -> bool:
     try:
-        from hushh_mcp.services.pod_self_registration import (  # noqa: PLC0415
+        from hushh_mcp.services.pod_self_registration import (
             pod_key_is_durable,
         )
 
         return bool(pod_key_is_durable())
-    except Exception:  # noqa: BLE001 - not in a pod, or no key: treat as not durable
+    except Exception:
         return False

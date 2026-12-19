@@ -105,7 +105,7 @@ def open_worker_run_envelope(run_key: bytes, ciphertext: bytes, *, aad: bytes) -
     try:
         raw = AESGCM(run_key).decrypt(ciphertext[:12], ciphertext[12:], aad)
         parsed = json.loads(raw.decode("utf-8"))
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise WorkspaceRefused("WORKSPACE_DECRYPT_FAILED", 403) from exc
     if not isinstance(parsed, dict):
         raise WorkspaceRefused("WORKSPACE_CIPHERTEXT_CORRUPT", 500)

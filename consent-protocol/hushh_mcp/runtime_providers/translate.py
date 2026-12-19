@@ -143,7 +143,7 @@ def _json_schema(declaration: Any) -> dict[str, Any] | None:
         if not callable(dump):
             return None
         dumped = dump(mode="json", exclude_none=True, by_alias=True)
-    except Exception:  # noqa: BLE001 - no convertible schema leaves the field unset
+    except Exception:
         return None
     return dumped if isinstance(dumped, dict) else None
 

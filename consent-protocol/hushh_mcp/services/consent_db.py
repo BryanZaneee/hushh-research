@@ -1089,7 +1089,7 @@ class ConsentDBService:
 
     async def _tombstoned_user_hashes(self, user_ids: List[str]) -> set[str]:
         """Return hashed user IDs present in `account_deletion_tombstones` in one query."""
-        from hushh_mcp.services.account_deletion_lifecycle_service import (  # noqa: PLC0415
+        from hushh_mcp.services.account_deletion_lifecycle_service import (
             account_deletion_user_hash,
         )
 
@@ -1115,7 +1115,7 @@ class ConsentDBService:
                 for row in (response.data or [])
                 if row.get("user_id_hash")
             }
-        except Exception:  # noqa: BLE001 - lightweight test fakes may omit tombstone table
+        except Exception:
             return set()
 
     async def fetch_expired_consents(self):
@@ -1129,7 +1129,7 @@ class ConsentDBService:
         and returns only expired latest grants. It never reads or returns
         encrypted exports or consent payloads.
         """
-        from hushh_mcp.services.account_deletion_lifecycle_service import (  # noqa: PLC0415
+        from hushh_mcp.services.account_deletion_lifecycle_service import (
             account_deletion_user_hash,
         )
         from hushh_mcp.services.revocation_worker import ExpiredConsent
@@ -1223,7 +1223,7 @@ class ConsentDBService:
         scope = str(record.get("scope") or "")
         if not user_id or not agent_id or not scope:
             return
-        from hushh_mcp.services.account_deletion_lifecycle_service import (  # noqa: PLC0415
+        from hushh_mcp.services.account_deletion_lifecycle_service import (
             account_deletion_user_hash,
         )
 
@@ -3265,7 +3265,7 @@ def resolve_approval_requester_notification_target_sync(
             )
             if bundle_rows:
                 requester_user_id = str(bundle_rows[0].get("requester_user_id") or "").strip()
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             logger.warning("consent.approve.bundle_lookup_failed error=%s", exc)
 
     if (
@@ -3287,7 +3287,7 @@ def resolve_approval_requester_notification_target_sync(
                 )
                 if requester_rows:
                     requester_user_id = str(requester_rows[0].get("user_id") or "").strip()
-            except Exception as exc:  # noqa: BLE001
+            except Exception as exc:
                 logger.warning("consent.approve.requester_lookup_failed error=%s", exc)
 
     if not requester_user_id:

@@ -81,14 +81,14 @@ async def resolve_serving_owner_hushh_id(user_id: str, *, registry: Any = None) 
     if not isinstance(user_id, str) or not user_id.strip():
         return ""
     if registry is None:
-        from hushh_mcp.services.personal_agent_registry_repo import (  # noqa: PLC0415
+        from hushh_mcp.services.personal_agent_registry_repo import (
             PersonalAgentRegistryRepo,
         )
 
         registry = PersonalAgentRegistryRepo()
     try:
         row = await registry.get(user_id)
-    except Exception as exc:  # noqa: BLE001 - never disclose database details
+    except Exception as exc:
         logger.warning("pod_access.binding_unavailable err=%s", type(exc).__name__)
         raise PodAccessUnavailable("pod ownership unavailable") from None
     return "" if _owner_binding_denials(row, None) else row["hushh_id"]

@@ -90,7 +90,7 @@ def build_owner_openai_transport(
     key = require_owner_openai_pair(
         runtime_provider=runtime_provider, runtime_mode=runtime_mode, credential=credential
     )
-    from .openai_responses_transport import OpenAIResponsesTransport  # noqa: PLC0415
+    from .openai_responses_transport import OpenAIResponsesTransport
 
     return OpenAIResponsesTransport(
         api_key=key,
@@ -107,7 +107,7 @@ def build_owner_openai_adk_model(
     key = require_owner_openai_pair(
         runtime_provider=provider, runtime_mode=mode, credential=api_key
     )
-    from .adk_model import ProviderAdkModel  # noqa: PLC0415
+    from .adk_model import ProviderAdkModel
 
     return ProviderAdkModel(
         model=owner_openai_model(model),
@@ -132,7 +132,7 @@ def build_owner_adk_model(model: str, *, mode: str, provider: str, api_key: str 
     """
     clean_provider = str(provider or "").strip().lower()
     if clean_provider == "azure_openai" and mode == "byok":
-        from .owner_azure_key import build_adk_model  # noqa: PLC0415
+        from .owner_azure_key import build_adk_model
 
         return build_adk_model(model, credential=api_key)
     if _is_azure(clean_provider, mode):
@@ -148,7 +148,7 @@ def owner_model_client(runtime_provider: str, runtime_mode: str, credential: str
     """The only client door for an owner-cloud model, for a turn or a specialist."""
     clean_provider = str(runtime_provider or "").strip().lower()
     if clean_provider == "azure_openai" and runtime_mode == "byok":
-        from .owner_azure_key import build_transport  # noqa: PLC0415
+        from .owner_azure_key import build_transport
 
         return build_transport(credential)
     if _is_azure(clean_provider, runtime_mode):

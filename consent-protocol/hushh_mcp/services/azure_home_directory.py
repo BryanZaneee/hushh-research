@@ -51,7 +51,7 @@ def default_directory_domains(email: str) -> list[str]:
 def tenant_for_domain(domain: str, *, session: Any = None) -> Optional[str]:
     """The directory id a domain names, from Microsoft's public OpenID configuration."""
     if session is None:
-        import requests  # type: ignore[import-untyped]  # noqa: PLC0415
+        import requests  # type: ignore[import-untyped]
 
         session = requests
     try:
@@ -61,7 +61,7 @@ def tenant_for_domain(domain: str, *, session: Any = None) -> Optional[str]:
         if getattr(response, "status_code", 0) != 200:
             return None
         match = _ISSUER.match(str(response.json().get("issuer") or ""))
-    except Exception:  # noqa: BLE001 - an unknown domain is a miss, never a crash
+    except Exception:
         return None
     tenant = match.group(1).lower() if match else None
     return tenant if tenant and tenant != CONSUMER_TENANT else None

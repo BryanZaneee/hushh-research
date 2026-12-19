@@ -269,7 +269,7 @@ class PuppyRelayTransport(ProviderTransport):
                 ping_interval=20,
                 ping_timeout=20,
             )
-        except Exception as exc:  # noqa: BLE001 - credentials and endpoint are never logged
+        except Exception as exc:
             raise PuppyRelayUnavailable("Puppy inference connection unavailable") from exc
 
     @staticmethod
@@ -317,7 +317,7 @@ class PuppyRelayTransport(ProviderTransport):
             try:
                 async with asyncio.timeout(self._timeout):
                     ready = self._decode(await socket.recv())
-            except Exception as exc:  # noqa: BLE001
+            except Exception as exc:
                 raise PuppyRelayUnavailable("Puppy relay admission unavailable") from exc
             if ready.get("type") != "relay.ready":
                 raise PuppyRelayUnavailable("Puppy relay admission refused")
@@ -338,7 +338,7 @@ class PuppyRelayTransport(ProviderTransport):
                     raise PuppyInferenceTimedOut("Puppy inference timed out") from exc
                 except PuppyRelayProtocolError:
                     raise
-                except Exception as exc:  # noqa: BLE001
+                except Exception as exc:
                     raise PuppyRelayUnavailable("Puppy inference connection interrupted") from exc
                 if str(frame.get("requestId") or "") != request_id:
                     raise PuppyRelayProtocolError("Puppy returned a mismatched request")
@@ -356,7 +356,7 @@ class PuppyRelayTransport(ProviderTransport):
         finally:
             try:
                 await socket.close()
-            except Exception:  # noqa: BLE001 - connection is already being discarded
+            except Exception:
                 pass
 
     async def _generate(self, request: NeutralRequest, *, model: str) -> NormalizedResponse:

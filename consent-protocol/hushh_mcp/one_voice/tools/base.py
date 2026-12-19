@@ -263,7 +263,7 @@ def restore_context(model: type[Any], stored: Any) -> Any:
     known = {key: value for key, value in raw.items() if key in model.model_fields}
     try:
         return model.model_validate(known)
-    except Exception:  # noqa: BLE001 - a corrupt context is dropped, never trusted
+    except Exception:
         return model()
 
 

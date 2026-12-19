@@ -119,7 +119,7 @@ async def _require_session_access(
         }
     try:
         await access.require_access()
-    except Exception:  # noqa: BLE001
+    except Exception:
         return None, {
             "status": "blocked",
             "code": "POD_CHAT_ACCESS_REFUSED",

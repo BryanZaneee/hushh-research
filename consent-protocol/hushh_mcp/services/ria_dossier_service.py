@@ -153,7 +153,7 @@ class RIADossierService:
         """Cheap cache read so the done screen can show the masked address."""
         try:
             identity = (await self._identity_service.get_many([user_id])).get(user_id) or {}
-        except Exception:  # noqa: BLE001 - the masked line is cosmetic
+        except Exception:
             return ""
         return _clean_text(identity.get("email")).lower()
 
@@ -231,13 +231,13 @@ class RIADossierService:
                 to_email=email,
                 display_name=display_name,
             )
-        except Exception:  # noqa: BLE001 - worker faults land in the row, nowhere else
+        except Exception:
             logger.warning("ria.dossier_worker_failed", exc_info=True)
             try:
                 await self._update_row(
                     dossier_id, completed=True, status="scan_failed", error="worker_error"
                 )
-            except Exception:  # noqa: BLE001 - even the row write is best-effort
+            except Exception:
                 logger.warning("ria.dossier_row_update_failed", exc_info=True)
 
     async def _resolve_email(self, user_id: str) -> str:
@@ -245,14 +245,14 @@ class RIADossierService:
         identity: dict[str, Any] = {}
         try:
             identity = (await self._identity_service.ensure_many([user_id])).get(user_id) or {}
-        except Exception:  # noqa: BLE001 - fall through to the live Firebase read
+        except Exception:
             logger.info("ria.dossier_identity_cache_failed", exc_info=True)
         email = _clean_text(identity.get("email")).lower()
         if email:
             return email
         try:
             refreshed = await self._identity_service.sync_from_firebase(user_id, force=True) or {}
-        except Exception:  # noqa: BLE001 - no email is a row status, not a crash
+        except Exception:
             return ""
         return _clean_text(refreshed.get("email")).lower()
 
@@ -268,7 +268,7 @@ class RIADossierService:
                 )
             if row is not None and row["display_name"]:
                 return str(row["display_name"])
-        except Exception:  # noqa: BLE001 - fall back to the claim snapshot
+        except Exception:
             logger.info("ria.dossier_profile_name_lookup_failed", exc_info=True)
         firm_record_raw = reference_metadata.get("firm_record")
         firm_record = firm_record_raw if isinstance(firm_record_raw, dict) else {}
@@ -313,7 +313,7 @@ class RIADossierService:
         for query, source in public_place_queries(reference_metadata):
             try:
                 resolved = await self._maps_postal_code(query)
-            except Exception:  # noqa: BLE001 - enrichment never breaks the worker
+            except Exception:
                 logger.info("ria.dossier_zip_lookup_failed", exc_info=True)
                 continue
             if resolved:
@@ -514,7 +514,7 @@ class RIADossierService:
                 on_success=_mark_sent,
                 on_failure=_mark_send_failed,
             )
-        except Exception as exc:  # noqa: BLE001 - the mail lane can never crash the worker
+        except Exception as exc:
             logger.warning("ria.dossier_mail_enqueue_failed error=%s", type(exc).__name__)
             await _mark_send_failed(exc)
             return

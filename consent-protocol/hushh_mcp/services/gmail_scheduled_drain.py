@@ -813,7 +813,7 @@ async def start_scheduled_mail_drain_loop(
             except asyncio.CancelledError:
                 logger.info("gmail.scheduled_drain.inprocess_stopped")
                 raise
-            except Exception as exc:  # noqa: BLE001
+            except Exception as exc:
                 logger.warning(
                     "gmail.scheduled_drain.inprocess_tick_failed error=%s",
                     type(exc).__name__,

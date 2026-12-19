@@ -62,20 +62,20 @@ def _read_events_sync(user_id: str, cursor: int, limit: int = BATCH_LIMIT) -> li
     The table is a parked dev-only migration, so this surface must degrade to
     snapshot-only (not 500) anywhere the migration has not run.
     """
-    from hushh_mcp.services.pod_lifecycle_log import read_events_sync  # noqa: PLC0415
+    from hushh_mcp.services.pod_lifecycle_log import read_events_sync
 
     return read_events_sync(user_id, cursor, limit)
 
 
 def _read_head_sync(user_id: str) -> int:
-    from hushh_mcp.services.pod_lifecycle_log import read_head_sync  # noqa: PLC0415
+    from hushh_mcp.services.pod_lifecycle_log import read_head_sync
 
     return read_head_sync(user_id)
 
 
 async def _snapshot_payload(user_id: str, cursor: int) -> dict[str, Any]:
     """The authoritative opener: the registry row's own answer, plus the cursor."""
-    from api.routes.one.personal_agent import resolve_personal_agent_status  # noqa: PLC0415
+    from api.routes.one.personal_agent import resolve_personal_agent_status
 
     status = await resolve_personal_agent_status(user_id=user_id)
     head = await asyncio.to_thread(_read_head_sync, user_id)
@@ -100,7 +100,7 @@ def _frame_payload(row: dict[str, Any]) -> dict[str, Any]:
     client different frames -- the exact parity the dual-transport design
     promises.
     """
-    from api.routes.one.personal_agent import _STATE_BY_REGISTRY_STATUS  # noqa: PLC0415
+    from api.routes.one.personal_agent import _STATE_BY_REGISTRY_STATUS
 
     payload: dict[str, Any] = {
         "cursor": int(row.get("seq") or 0),
@@ -165,7 +165,7 @@ async def pod_lifecycle_stream(
     ``segment_end`` with ``next_cursor``. Heartbeat comments every ~15s keep
     intermediaries from timing out an idle connection inside the segment.
     """
-    from api import pod_lifecycle_listener  # noqa: PLC0415
+    from api import pod_lifecycle_listener
 
     start_cursor = cursor
 

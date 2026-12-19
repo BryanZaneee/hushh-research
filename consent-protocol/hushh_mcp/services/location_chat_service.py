@@ -677,7 +677,7 @@ class LocationChatService:
             return {"error": "consent_denied"}, False, None, None
         except ValueError as exc:
             return {"error": "invalid_argument", "message": str(exc)}, False, None, None
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             logger.warning("Location tool %s failed: %s", name, exc)
             return {"error": "tool_failed"}, False, None, None
         result_dict = _as_response_dict(result)

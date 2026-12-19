@@ -119,7 +119,7 @@ class PodCommandReads(LocationCommandReadService):
                 return self._feed.read(
                     "command", self.user_id, command=metadata.model_dump(mode="json")
                 )
-            except Exception as exc:  # noqa: BLE001 - one typed state, as the door
+            except Exception as exc:
                 raise PodHubUnavailable("Owner feed command read unavailable") from exc
         # Through the client's data door, so the request is signed and its
         # refusals fail loud exactly like every other specialist read.

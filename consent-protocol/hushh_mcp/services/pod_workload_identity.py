@@ -94,7 +94,7 @@ def _local_endpoint(endpoint: str) -> bool:
 
 
 def _azure_identity() -> _AzureIdentity:
-    import os  # noqa: PLC0415 - read per call; the platform owns these values
+    import os
 
     try:
         vm = active_vm_installation()
@@ -147,14 +147,14 @@ def _mint(identity: _AzureIdentity, resource: str, session: Any) -> tuple[str, f
             timeout=_TIMEOUT_SECONDS,
             allow_redirects=False,
         )
-    except Exception:  # noqa: BLE001 - transport errors can echo the identity header
+    except Exception:
         raise PodWorkloadIdentityUnavailable("workload identity endpoint unreachable") from None
     status = getattr(response, "status_code", 0)
     if status != 200:
         raise PodWorkloadIdentityUnavailable(f"workload identity refused ({status})")
     try:
         body = response.json()
-    except Exception:  # noqa: BLE001 - a malformed body is a refusal, never a token
+    except Exception:
         body = None
     token = body.get("access_token") if isinstance(body, dict) else None
     if not isinstance(token, str) or not token.strip() or len(token) > _MAX_TOKEN_CHARS:
@@ -224,7 +224,7 @@ def get_workload_access_token(resource: str, *, session: Any = None) -> Workload
 
 def _mint_aca(identity: _AzureIdentity, resource: str, session: Any) -> tuple[str, float]:
     if session is None:
-        import requests  # type: ignore[import-untyped]  # noqa: PLC0415
+        import requests  # type: ignore[import-untyped]
 
         session = requests
     return _mint(identity, resource, session)

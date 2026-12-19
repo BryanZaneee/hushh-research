@@ -33,5 +33,5 @@ async def register_relay_ticket_nonce(nonce: str, expires_at: int) -> bool:
                 now_epoch,
             )
         return result.endswith("1")
-    except Exception:  # noqa: BLE001 - unavailable authority never admits a ticket
+    except Exception:
         return False

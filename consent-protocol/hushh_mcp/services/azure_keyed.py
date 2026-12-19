@@ -19,7 +19,7 @@ _SEPARATOR = "\x1f"
 
 
 def _master() -> bytes:
-    from hushh_mcp.runtime_settings import get_core_security_settings  # noqa: PLC0415
+    from hushh_mcp.runtime_settings import get_core_security_settings
 
     key = get_core_security_settings().app_signing_key
     if not key:

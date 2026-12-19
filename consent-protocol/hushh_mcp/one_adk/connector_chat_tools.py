@@ -91,7 +91,7 @@ async def _admit_connector_owner(tool_context: ToolContext, provider: str) -> st
                 return None
             try:
                 token = str(resolve_request_secret(reference) or "")
-            except Exception:  # noqa: BLE001
+            except Exception:
                 return None
             return owner if token.startswith(LOCAL_TOKEN_PREFIX) else None
         return None
@@ -129,7 +129,7 @@ async def _stripe_posture(owner: str, screen_state: dict[str, Any]) -> dict[str,
                 payouts_enabled = bool(account.get("payoutsEnabled"))
                 details_submitted = bool(account.get("detailsSubmitted"))
                 connected = True
-        except Exception:  # noqa: BLE001 - DB/Stripe may be unconfigured on Hub/tests
+        except Exception:
             pass
 
     return {

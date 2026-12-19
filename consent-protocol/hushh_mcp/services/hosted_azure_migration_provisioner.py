@@ -424,7 +424,7 @@ def _default_prewarm_source_health(source_url: str) -> None:
             resp = requests.get(health_url, timeout=(10.0, 45.0), allow_redirects=False)
             if int(getattr(resp, "status_code", 0) or 0) == 200:
                 return
-        except Exception as exc:  # noqa: BLE001 - best-effort wakeup before auth probe
+        except Exception as exc:
             logger.info(
                 "hosted_azure_migration.prewarm_attempt attempt=%d err=%s",
                 attempt + 1,
@@ -443,7 +443,7 @@ def _probe_source_upgrade_status(handoff: Any) -> dict[str, Any] | None:
             status = handoff._request("GET", "/api/one/pod/upgrade/status")
             if isinstance(status, dict):
                 return status
-        except Exception as exc:  # noqa: BLE001 - fall back cleanly or retry wakeup
+        except Exception as exc:
             logger.info(
                 "hosted_azure_migration.status_probe_attempt attempt=%d err=%s",
                 attempt + 1,
@@ -742,7 +742,7 @@ async def execute_owner_migration_to_hosted_azure(
         # release the old pod's drain safely so it can still be audited if needed.
         try:
             handoff.release(operation_id=op_id, incarnation=source_incarnation)
-        except Exception:  # noqa: BLE001 - source host is detached; 3-day grace governs cleanup
+        except Exception:
             logger.info("hosted_azure_migration.source_grace_retained")
 
     ctx = MigrationContext(

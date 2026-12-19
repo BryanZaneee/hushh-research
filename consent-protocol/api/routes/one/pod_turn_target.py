@@ -78,11 +78,11 @@ def owner_selected_turn(
     """
     if provider == "puppy":
         return None
-    from hushh_mcp.services.pod_ai_selection import (  # noqa: PLC0415
+    from hushh_mcp.services.pod_ai_selection import (
         AiSelectionUnavailable,
         active_ai_selection,
     )
-    from hushh_mcp.services.pod_ai_selection_check import selection_model  # noqa: PLC0415
+    from hushh_mcp.services.pod_ai_selection_check import selection_model
 
     try:
         selection = active_ai_selection()
@@ -113,11 +113,11 @@ def owner_ai_refusal(exc: BaseException, provider: str) -> dict[str, str] | None
     and the failure is noted for the owner's status read. None for every other
     failure, and for any turn not running on the stored selection.
     """
-    from hushh_mcp.services.pod_ai_selection import (  # noqa: PLC0415
+    from hushh_mcp.services.pod_ai_selection import (
         current_ai_selection,
         note_ai_selection_failure,
     )
-    from hushh_mcp.services.pod_ai_selection_check import provider_refusal  # noqa: PLC0415
+    from hushh_mcp.services.pod_ai_selection_check import provider_refusal
 
     selection = current_ai_selection()
     if selection is None or selection.provider != provider:

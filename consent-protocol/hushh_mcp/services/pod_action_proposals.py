@@ -85,7 +85,7 @@ class PodActionProposalStore:
         if self._log_resolver is not None:
             log = self._log_resolver()
         else:
-            from hushh_mcp.services.pod_memory_service import _resolve_log  # noqa: PLC0415
+            from hushh_mcp.services.pod_memory_service import _resolve_log
 
             log = _resolve_log()
         if log is None:
@@ -244,7 +244,7 @@ class PodActionProposalStore:
 
     async def claim(self, *, proposal_id: str, owner_id: str, kind: str) -> Optional[dict]:
         """Move a live pending proposal to ``executing``; its payload, or None."""
-        from hushh_mcp.services.pod_commit_log import PodLogConflict  # noqa: PLC0415
+        from hushh_mcp.services.pod_commit_log import PodLogConflict
 
         log = self._log()
         for _ in range(_ATTEMPTS):
@@ -398,7 +398,7 @@ class PodActionProposalStore:
             if status == "executed" and calendar_event_id:
                 settlement["calendar_event_id"] = calendar_event_id
             await self._log().append(SETTLED_KIND, settlement)
-        except Exception as exc:  # noqa: BLE001 - the action's outcome already stands
+        except Exception as exc:
             logger.warning("pod_action_proposals.settle_failed reason=%s", type(exc).__name__)
 
     async def recent_calendar_booking(self, *, owner_id: str, conversation_id: str) -> dict | None:

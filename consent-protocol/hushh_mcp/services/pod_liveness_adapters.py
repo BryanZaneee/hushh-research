@@ -49,13 +49,13 @@ def _identity_token(audience: str) -> Optional[str]:
     holding the other's key.
     """
     try:
-        import google.auth.transport.requests  # noqa: PLC0415
-        import google.oauth2.id_token  # noqa: PLC0415
+        import google.auth.transport.requests
+        import google.oauth2.id_token
 
         request = google.auth.transport.requests.Request()
         token = google.oauth2.id_token.fetch_id_token(request, audience)
         return str(token) if token else None
-    except Exception as exc:  # noqa: BLE001 - an unauthenticated probe is simply refused
+    except Exception as exc:
         logger.info("pod_liveness.identity_token_failed %s", type(exc).__name__)
         return None
 
@@ -74,7 +74,7 @@ async def probe_pod(row: dict, *, session: Any = None) -> bool:
 
     client: Any = session
     if client is None:
-        import requests  # type: ignore[import-untyped]  # noqa: PLC0415
+        import requests  # type: ignore[import-untyped]
 
         client = requests
 
@@ -84,7 +84,7 @@ async def probe_pod(row: dict, *, session: Any = None) -> bool:
         response = await run_in_threadpool(
             lambda: client.get(f"{url}/health", headers=headers, timeout=_PROBE_TIMEOUT_SECONDS)
         )
-    except Exception as exc:  # noqa: BLE001 - unreachable is a False, never a raise
+    except Exception as exc:
         logger.info("pod_liveness.probe_unreachable %s", type(exc).__name__)
         return False
     return getattr(response, "status_code", 0) == 200
@@ -149,7 +149,7 @@ async def heal_pod(row: dict, *, client: Any = None, registry: Any = None) -> bo
 
     run_client = client
     if run_client is None:
-        from hushh_mcp.services.gcp_run_client import GcpRunClient  # noqa: PLC0415
+        from hushh_mcp.services.gcp_run_client import GcpRunClient
 
         # `GcpRunClient()` with no arguments raises TypeError -- `project` and
         # `region` are required keyword-only. Because that call sat OUTSIDE the try
@@ -195,7 +195,7 @@ async def heal_pod(row: dict, *, client: Any = None, registry: Any = None) -> bo
                 revision_nonce=secrets.token_hex(8),
             )
         )
-    except Exception as exc:  # noqa: BLE001 - a failed heal is reported, never raised
+    except Exception as exc:
         logger.warning("pod_liveness.heal_failed service=%s %s", name, type(exc).__name__)
         return False
 
@@ -203,10 +203,10 @@ async def heal_pod(row: dict, *, client: Any = None, registry: Any = None) -> bo
     # key re-pull did not would make the sweep re-heal a pod that is already coming
     # back up. A stale key is re-collected on the next pass either way.
     try:
-        from hushh_mcp.services.pod_key_collector import refresh_pod_key  # noqa: PLC0415
+        from hushh_mcp.services.pod_key_collector import refresh_pod_key
 
         await refresh_pod_key(row)
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         logger.warning("pod_liveness.key_refresh_failed service=%s %s", name, type(exc).__name__)
 
     logger.warning("pod_liveness.healed service=%s", name)
@@ -222,14 +222,14 @@ def _restartable_backend(row: dict) -> Optional[tuple[Any, Any]]:
     Cloud Run client. A non-GCP owner backend that cannot be resolved or does not
     declare restart remains unavailable; only GCP keeps its existing path.
     """
-    from hushh_mcp.services.compute_backend import (  # noqa: PLC0415
+    from hushh_mcp.services.compute_backend import (
         PodSpec,
         RestartableBackend,
         adoption_expectations,
         is_owner_cloud_target,
         resolve_compute_backend_for_spec,
     )
-    from hushh_mcp.services.user_cloud_service import spec_coordinates_from_row  # noqa: PLC0415
+    from hushh_mcp.services.user_cloud_service import spec_coordinates_from_row
 
     if not is_owner_cloud_target(row.get("deployment_target")) or not row.get("hushh_id"):
         return None
@@ -244,7 +244,7 @@ def _restartable_backend(row: dict) -> Optional[tuple[Any, Any]]:
     )
     try:
         backend = resolve_compute_backend_for_spec(spec)
-    except Exception:  # noqa: BLE001 - caller refuses a non-GCP fallback
+    except Exception:
         return None
     return (backend, spec) if isinstance(backend, RestartableBackend) else None
 
@@ -253,14 +253,14 @@ async def _restart_through_backend(row: dict, backend: Any, spec: Any) -> bool:
     """Restart in place through the backend, then re-pull the key, as the GCP heal does."""
     try:
         await backend.restart(spec)
-    except Exception as exc:  # noqa: BLE001 - a failed heal is reported, never raised
+    except Exception as exc:
         logger.warning("pod_liveness.heal_failed path=backend %s", type(exc).__name__)
         return False
     try:
-        from hushh_mcp.services.pod_key_collector import refresh_pod_key  # noqa: PLC0415
+        from hushh_mcp.services.pod_key_collector import refresh_pod_key
 
         await refresh_pod_key(row)
-    except Exception as exc:  # noqa: BLE001 - the restart itself succeeded
+    except Exception as exc:
         logger.warning("pod_liveness.key_refresh_failed path=backend %s", type(exc).__name__)
     logger.warning("pod_liveness.healed path=backend")
     return True
@@ -273,7 +273,7 @@ def build_liveness_seams(registry: Any = None) -> dict:
     :func:`wake_pod` as the sweep's probe.
     """
     if registry is None:
-        from hushh_mcp.services.personal_agent_registry_repo import (  # noqa: PLC0415
+        from hushh_mcp.services.personal_agent_registry_repo import (
             PersonalAgentRegistryRepo,
         )
 

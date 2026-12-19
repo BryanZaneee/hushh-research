@@ -36,7 +36,7 @@ async def first_connect_insights(
         )
     except PermissionError:
         raise HTTPException(status_code=403, detail="Unlock your vault to continue.") from None
-    except Exception as error:  # noqa: BLE001 - never surface provider or model detail
+    except Exception as error:
         logger.warning("one.first_connect_insights_failed error=%s", type(error).__name__)
         result = {"status": "unavailable"}
     return JSONResponse(result, headers=_NO_STORE)

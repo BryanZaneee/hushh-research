@@ -161,7 +161,7 @@ async def dispatch_authenticated_pod_tick(
         if vm_waker is not None:
             vm_state = await vm_waker(owner_user_id, metadata)
         else:
-            from api.routes.one.pod_wake import _wake_vm  # noqa: PLC0415
+            from api.routes.one.pod_wake import _wake_vm
 
             vm_state = await _wake_vm(owner_user_id, metadata)
         url = _pod_url(row)
@@ -194,7 +194,7 @@ async def dispatch_authenticated_pod_tick(
         headers["Authorization"] = f"Bearer {token}"
 
     if http_post is None:
-        import requests  # type: ignore[import-untyped]  # noqa: PLC0415
+        import requests  # type: ignore[import-untyped]
 
         post_fn = requests.post
     else:
@@ -210,7 +210,7 @@ async def dispatch_authenticated_pod_tick(
                 allow_redirects=False,
             )
         )
-    except Exception as exc:  # noqa: BLE001 - unreachable pod stays safely queued/reported
+    except Exception as exc:
         logger.info("pod_wake_coalescer.unreachable err=%s", type(exc).__name__)
         return {"dispatched": False, "reason": "POD_UNREACHABLE", "hostingTarget": target}
 
@@ -219,7 +219,7 @@ async def dispatch_authenticated_pod_tick(
         return {"dispatched": False, "reason": "REDIRECT_REFUSED", "hostingTarget": target}
     try:
         resp_body = response.json()
-    except Exception:  # noqa: BLE001
+    except Exception:
         resp_body = {}
     bg_status = (
         resp_body.get("backgroundPrep", {}).get("status")

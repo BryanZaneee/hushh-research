@@ -504,7 +504,7 @@ async def fetch_shared_sec_facts(
                 timeout=timeout_seconds,
             )
             return dict(data) if isinstance(data, Mapping) and data else None
-        except Exception as exc:  # noqa: BLE001 - degrades softly so evidence gate handles absence
+        except Exception as exc:
             logger.info(
                 "[KaiStockCommittee] Shared SEC filings unavailable for %s: %s",
                 symbol,
@@ -624,7 +624,7 @@ async def fetch_shared_sec_facts(
 
     try:
         return await asyncio.wait_for(_load_public_sec(), timeout=timeout_seconds)
-    except Exception as exc:  # noqa: BLE001 - degrades softly so evidence gate marks unavailable
+    except Exception as exc:
         logger.info(
             "[KaiStockCommittee] Public cached SEC filings unavailable for %s: %s", symbol, exc
         )
@@ -691,7 +691,7 @@ async def fetch_shared_news(
         if not isinstance(raw_articles, list):
             return []
         return [dict(item) for item in raw_articles if isinstance(item, Mapping)]
-    except Exception as exc:  # noqa: BLE001 - degrades softly so evidence gate handles absence
+    except Exception as exc:
         logger.info(
             "[KaiStockCommittee] Shared news unavailable for %s: %s",
             symbol,
@@ -741,7 +741,7 @@ async def fetch_shared_peer_quotes(
             if isinstance(runtime_peers, Sequence) and not isinstance(runtime_peers, str):
                 for peer in runtime_peers:
                     _add_peer(peer)
-        except Exception as exc:  # noqa: BLE001 - optional peer discovery degrades softly
+        except Exception as exc:
             logger.info(
                 "[KaiStockCommittee] Shared peer discovery unavailable for %s: %s",
                 symbol,
@@ -783,7 +783,7 @@ async def fetch_shared_peer_quotes(
                     sym = str(row.get("ticker") or row.get("symbol") or "").strip().upper()
                     if sym and _positive_finite_float(row.get("price")):
                         quotes_by_symbol[sym] = dict(row)
-    except Exception as exc:  # noqa: BLE001 - peer quote fetch degrades softly
+    except Exception as exc:
         logger.info(
             "[KaiStockCommittee] Shared peer quotes unavailable for %s: %s",
             symbol,
@@ -835,7 +835,7 @@ async def enrich_quote_with_shared_company_facts(
                 val = facts.get(field)
                 if val is not None and enriched.get(field) in (None, 0, "", "Unknown"):
                     enriched[field] = val
-    except Exception as exc:  # noqa: BLE001 - optional ratio enrichment degrades softly
+    except Exception as exc:
         logger.debug("[KaiStockCommittee] Company facts enrichment skipped for %s: %s", ticker, exc)
     return enriched
 
@@ -1818,7 +1818,7 @@ async def prepare_ticker_dossier(
             return None, False
         try:
             fresh = await sec_fetcher(symbol)
-        except Exception:  # noqa: BLE001 - SEC failure degrades softly to None
+        except Exception:
             return None, False
         if isinstance(fresh, dict) and fresh:
             if use_dossier_cache:
@@ -1831,7 +1831,7 @@ async def prepare_ticker_dossier(
             return sym, None
         try:
             return sym, await quote_fetcher(sym)
-        except Exception:  # noqa: BLE001 - peer failure degrades softly to None
+        except Exception:
             return sym, None
 
     async def _load_news() -> list[dict[str, Any]]:
@@ -1839,7 +1839,7 @@ async def prepare_ticker_dossier(
             return []
         try:
             items = await news_fetcher(symbol)
-        except Exception:  # noqa: BLE001 - news failure degrades softly
+        except Exception:
             return []
         cleaned: list[dict[str, Any]] = []
         for item in (items or [])[:8]:
@@ -1869,7 +1869,7 @@ async def prepare_ticker_dossier(
             return None
         try:
             res = await screening_fetcher(symbol)
-        except Exception:  # noqa: BLE001
+        except Exception:
             return None
         if not isinstance(res, dict):
             return None
@@ -1893,7 +1893,7 @@ async def prepare_ticker_dossier(
             return [], {}
         try:
             raw_peers = await peers_fetcher(symbol)
-        except Exception:  # noqa: BLE001 - peer failure degrades softly
+        except Exception:
             return [], {}
         if isinstance(raw_peers, Mapping):
             prefetched: dict[str, dict[str, Any]] = {}

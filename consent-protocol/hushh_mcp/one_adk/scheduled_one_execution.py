@@ -317,7 +317,7 @@ class _Segment:
                 wiki_hot = await build_wiki_hot_digest_context(self._wiki_lib)
             except PodLogFenced:
                 raise
-            except Exception:  # noqa: BLE001 - ordinary empty/unreadable wiki degrades safely
+            except Exception:
                 wiki_hot = ""
 
         migration_state = await read_pod_wiki_migration_state(self._wiki_lib)
@@ -338,7 +338,7 @@ class _Segment:
                 pkm_text = await local_grounding(self.owner.owner, log=self.lease.journal.log)
             except (PodLogFenced, PodPkmOwnerMismatch):
                 raise
-            except Exception:  # noqa: BLE001
+            except Exception:
                 pkm_text = None
             if pkm_text:
                 grounding_parts.append(pkm_text)

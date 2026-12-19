@@ -167,7 +167,7 @@ def inspect_migration_sql_governance(
     try:
         statements = scan_top_level_sql_statements(sql, filename=filename)
         prepare_execution_sql(entry, sql, mode_value="ledger")
-    except Exception as exc:  # noqa: BLE001 - report structured violation
+    except Exception as exc:
         violations.append(f"invalid_ledger_sql_envelope:{filename}:{exc}")
         return violations
 

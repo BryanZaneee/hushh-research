@@ -109,7 +109,7 @@ def _start_heartbeat(jobs: Any, *, user_id: str, job_id: str) -> Optional[asynci
             try:
                 if not await touch(user_id=user_id, job_id=job_id):
                     return
-            except Exception as exc:  # noqa: BLE001 - a heartbeat failure must not end the job
+            except Exception as exc:
                 logger.warning("azure_setup_job.heartbeat_failed err=%s", type(exc).__name__)
 
     return asyncio.create_task(pulse())
@@ -144,7 +144,7 @@ async def _guarded(
     except ArmError as exc:
         code, message = arm_refusal(exc)
         await _finish_failed(jobs, user_id=user_id, job_id=job_id, code=code, message=message)
-    except Exception as exc:  # noqa: BLE001 - the record must never die silently
+    except Exception as exc:
         logger.exception(
             "azure_setup_job.unexpected user=%s job=%s err=%s",
             user_id,
@@ -292,7 +292,7 @@ async def run_azure_upgrade_job(
 ) -> None:
     """The approved update under the person's JIT token, through the orchestrator."""
     from hushh_mcp.services.azure_hosted_authority import hosted_job
-    from hushh_mcp.services.user_azure_backend import jit_person_authority  # noqa: PLC0415
+    from hushh_mcp.services.user_azure_backend import jit_person_authority
 
     jobs = repo or ByocSetupJobRepo()
 
@@ -335,7 +335,7 @@ class _RebuildRecord:
         return getattr(self._jobs, name)
 
     async def finish(self, *, error_code: Optional[str] = None, **fields: Any) -> None:
-        from hushh_mcp.services.azure_hosting_rebuild import REBUILD_CODE_PREFIX  # noqa: PLC0415
+        from hushh_mcp.services.azure_hosting_rebuild import REBUILD_CODE_PREFIX
 
         if error_code and not error_code.startswith(REBUILD_CODE_PREFIX):
             error_code = REBUILD_CODE_PREFIX + error_code

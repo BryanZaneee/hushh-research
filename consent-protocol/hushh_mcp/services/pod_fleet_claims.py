@@ -21,7 +21,7 @@ def resolve_gcp_claim(
     row: dict[str, Any], project: str, region: str
 ) -> tuple[str, dict[str, str] | None]:
     """Validate recorded host coordinates; unrelated regions produce no claim."""
-    from hushh_mcp.services.compute_backend import BACKEND_GCP, BACKEND_USER_GCP  # noqa: PLC0415
+    from hushh_mcp.services.compute_backend import BACKEND_GCP, BACKEND_USER_GCP
 
     def text(value: Any) -> str:
         return value.strip() if isinstance(value, str) else ""

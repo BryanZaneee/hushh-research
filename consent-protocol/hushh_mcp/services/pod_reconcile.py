@@ -21,7 +21,7 @@ ACTIVE_STATUSES = frozenset({"provisioning", "connecting", "provisioned", "migra
 def _expected_service(hushh_id: str) -> str:
     # The deterministic name provisioning would give this HusshID -- the join key.
     # Imported lazily so this module stays light and pure to import.
-    from hushh_mcp.services.gcp_backend import _service_name  # noqa: PLC0415
+    from hushh_mcp.services.gcp_backend import _service_name
 
     return _service_name(hushh_id)
 
@@ -79,11 +79,11 @@ def _classify_scoped_inventory(
     region: str | None,
 ) -> dict[str, list[dict[str, Any]]]:
     """Report candidates only; unresolved claims suppress orphan conclusions."""
-    from hushh_mcp.services.compute_backend import (  # noqa: PLC0415
+    from hushh_mcp.services.compute_backend import (
         BACKEND_NULL,
         BACKEND_USER_AZURE,
     )
-    from hushh_mcp.services.pod_fleet_claims import (  # noqa: PLC0415
+    from hushh_mcp.services.pod_fleet_claims import (
         expand_retained_claims,
         resolve_gcp_claim,
         validate_fleet_scope,
@@ -163,7 +163,7 @@ async def reclaim_orphan(
     ``deleter`` is the async callable that actually deletes the Cloud Run service
     (injected so this is testable without a live backend, and so the destructive
     dependency is explicit at the call site)."""
-    from hushh_mcp.runtime_settings import (  # noqa: PLC0415
+    from hushh_mcp.runtime_settings import (
         personal_agent_fleet_reclaim_enabled,
     )
 

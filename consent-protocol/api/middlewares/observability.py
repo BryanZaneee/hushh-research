@@ -251,7 +251,7 @@ def _unverified_jwt_subject(token: str) -> str | None:
     try:
         payload_raw = parts[1] + "=" * (-len(parts[1]) % 4)
         claims = json.loads(base64.urlsafe_b64decode(payload_raw))
-    except Exception:  # noqa: BLE001 - malformed tokens just fall to the IP bucket
+    except Exception:
         return None
     subject = claims.get("sub") or claims.get("user_id")
     if isinstance(subject, str) and 0 < len(subject) <= 128:

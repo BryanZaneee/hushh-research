@@ -62,10 +62,10 @@ def _resource_metadata(**overrides):
 
 
 def _install_common(monkeypatch, *, payload=None, local=False):
-    async def _validate(_token, expected_scope=None):  # noqa: ANN001
+    async def _validate(_token, expected_scope=None):
         return True, None, _token_obj()
 
-    async def _resolve(user_id, **_kwargs):  # noqa: ANN001
+    async def _resolve(user_id, **_kwargs):
         return user_id
 
     async def _fetch(**_kwargs):

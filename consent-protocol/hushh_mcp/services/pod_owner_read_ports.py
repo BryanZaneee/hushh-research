@@ -27,7 +27,7 @@ from hushh_mcp.services.pod_specialist_runtime import (
 def _feed_read(feed: Any, door: str, owner: str, **params: Any) -> dict[str, Any]:
     try:
         state = feed.read(door, owner, params=params or None)
-    except Exception as exc:  # noqa: BLE001 - one typed state for the specialist
+    except Exception as exc:
         trace = current_dependency_trace()
         if trace is not None:
             trace.record_unavailable(door)
@@ -116,7 +116,7 @@ def owner_read_ports(
 
     local = private_pod_runtime()
     if feed is None:
-        from hushh_mcp.services.pod_owner_feed_client import owner_feed_client  # noqa: PLC0415
+        from hushh_mcp.services.pod_owner_feed_client import owner_feed_client
 
         feed = owner_feed_client()
     if local or feed is not None:

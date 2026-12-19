@@ -149,7 +149,7 @@ class GmailLabelsDraftsSettingsService:
                     "Allow Gmail settings permission before managing filters, signatures, or vacation responder.",
                 )
             raise _err("GMAIL_REAUTH_REQUIRED", "Reconnect Gmail in Connections to continue.")
-        from hushh_mcp.services.pod_gmail_local import PodGmailConnection  # noqa: PLC0415
+        from hushh_mcp.services.pod_gmail_local import PodGmailConnection
 
         if isinstance(self._gmail, PodGmailConnection) and required_scope != _GMAIL_READONLY_SCOPE:
             return await self._gmail.get_modify_access_token(
@@ -272,7 +272,7 @@ class GmailLabelsDraftsSettingsService:
                                 r = await client.get(f"{_BASE}/labels/{lid}", headers=headers)
                             if r.status_code == 200:
                                 details_by_id[lid] = r.json()
-                        except Exception:  # noqa: BLE001
+                        except Exception:
                             return
 
                 await asyncio.gather(*(fetch_one(lid) for lid in to_fetch))
@@ -512,7 +512,7 @@ class GmailLabelsDraftsSettingsService:
                                 params={"format": "metadata"},
                             )
                         return r.json() if r.status_code == 200 else None
-                    except Exception:  # noqa: BLE001
+                    except Exception:
                         return None
 
             valid_ids = [
@@ -937,7 +937,7 @@ _service: GmailLabelsDraftsSettingsService | None = None
 
 
 def get_gmail_labels_drafts_settings_service() -> GmailLabelsDraftsSettingsService:
-    from hushh_mcp.services.pod_owner_cloud import (  # noqa: PLC0415
+    from hushh_mcp.services.pod_owner_cloud import (
         personal_sandbox_workspace_runtime,
         pod_owner_user_id,
     )
@@ -945,7 +945,7 @@ def get_gmail_labels_drafts_settings_service() -> GmailLabelsDraftsSettingsServi
     if personal_sandbox_workspace_runtime():
         owner = pod_owner_user_id()
         if owner:
-            from hushh_mcp.services.pod_gmail_local import PodGmailConnection  # noqa: PLC0415
+            from hushh_mcp.services.pod_gmail_local import PodGmailConnection
 
             return GmailLabelsDraftsSettingsService(gmail=PodGmailConnection(owner))
     global _service

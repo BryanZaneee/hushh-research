@@ -48,7 +48,7 @@ async def test_resolve_pick_source_rows_uses_preloaded_ria_sources(monkeypatch):
         async def get_all_investable(self):
             return [{"ticker": "AAPL"}]
 
-    async def _unexpected_list_sources(self, user_id: str):  # noqa: ANN001
+    async def _unexpected_list_sources(self, user_id: str):
         raise AssertionError(f"RIA source lookup should not run for {user_id}")
 
     monkeypatch.setattr(

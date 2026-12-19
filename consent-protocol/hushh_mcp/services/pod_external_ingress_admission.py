@@ -78,7 +78,7 @@ def admission_due(row: Optional[dict]) -> Optional[dict[str, str]]:
 
 
 def _app_origin() -> str:
-    from hushh_mcp.runtime_settings import get_app_runtime_settings  # noqa: PLC0415
+    from hushh_mcp.runtime_settings import get_app_runtime_settings
 
     return _clean(get_app_runtime_settings().app_frontend_origin)
 
@@ -126,7 +126,7 @@ async def _cloud_holds(row: dict, due: dict[str, str], cloud_check: Any) -> Opti
     ):
         return None
     if cloud_check is None:
-        from hushh_mcp.services.owner_direct_widen import (  # noqa: PLC0415
+        from hushh_mcp.services.owner_direct_widen import (
             google_public_ingress_failure as cloud_check,
         )
     metadata = row.get("backend_metadata") or {}
@@ -160,26 +160,26 @@ async def admit_external_ingress_if_due(
             failed = await _ingress_holds(client, due["url"], app_origin)
         if not failed and row is not None:
             failed = await _cloud_holds(row, due, cloud_check)
-    except Exception as exc:  # noqa: BLE001 - an unreachable pod is retried next beat
+    except Exception as exc:
         logger.info("pod_external_ingress.unreachable %s", type(exc).__name__)
         return False
     if failed:
         logger.warning("pod_external_ingress.check_failed check=%s", failed)
         return False
 
-    from hushh_mcp.services.personal_agent_direct_admission import (  # noqa: PLC0415
+    from hushh_mcp.services.personal_agent_direct_admission import (
         promote_external_ingress,
     )
 
     if db is None:
-        from db.db_client import get_db  # noqa: PLC0415
+        from db.db_client import get_db
 
         db = get_db()
     try:
         admitted = await promote_external_ingress(
             db, verified_at=datetime.now(timezone.utc).isoformat(), observed_row=row, **due
         )
-    except Exception as exc:  # noqa: BLE001 - the next beat retries
+    except Exception as exc:
         logger.warning("pod_external_ingress.record_failed %s", type(exc).__name__)
         return False
     logger.info("pod_external_ingress.admitted=%s", admitted)

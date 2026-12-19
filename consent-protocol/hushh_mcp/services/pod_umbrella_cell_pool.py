@@ -49,12 +49,12 @@ def _default_replenish_trigger(cell_id: str) -> None:
     if deploy_lane() != "dev":
         return
     try:
-        from hushh_mcp.services.umbrella_cell_replenisher import (  # noqa: PLC0415
+        from hushh_mcp.services.umbrella_cell_replenisher import (
             trigger_umbrella_cell_replenish,
         )
 
         trigger_umbrella_cell_replenish(cell_id)
-    except Exception:  # noqa: BLE001 - best-effort reactive wake
+    except Exception:
         logger.debug("umbrella_pool.replenish_wake_skipped", exc_info=True)
 
 
@@ -620,14 +620,14 @@ class PodSkeletonPoolService:
             if bool(getattr(probe_backend, "_live", False)):
                 arm = getattr(probe_backend, "_arm_client", None)
                 try:
-                    from hushh_mcp.services.umbrella_cell_scaler import (  # noqa: PLC0415
+                    from hushh_mcp.services.umbrella_cell_scaler import (
                         discover_azure_umbrella_cells_sync,
                     )
 
                     discovered = discover_azure_umbrella_cells_sync(static_azure[0], arm_client=arm)
                     if discovered:
                         self._registry.upsert_cells(discovered)
-                except Exception as exc:  # noqa: BLE001 - static cells remain authoritative on probe miss
+                except Exception as exc:
                     logger.info(
                         "umbrella_pool.cell_discovery_skipped err=%s",
                         type(exc).__name__,
@@ -744,7 +744,7 @@ class PodSkeletonPoolService:
                             zero_scale_verified.append(slot_cfg.slot_id)
                         if not warm_ok:
                             cost_guard_healthy = False
-            except Exception as exc:  # noqa: BLE001 - fall back cleanly in tests or unreachable ARM
+            except Exception as exc:
                 logger.info(
                     "umbrella_pool.list_cell_apps_skipped cell=%s err=%s",
                     cell.cell_id,
@@ -775,7 +775,7 @@ class PodSkeletonPoolService:
                                 cost_guard_healthy = False
                         else:
                             arm_tags[slot.slot_id] = dict(app.get("tags") or {})
-                except Exception as exc:  # noqa: BLE001
+                except Exception as exc:
                     logger.info(
                         "umbrella_pool.slot_precheck_failed slot=%s err=%s",
                         slot.slot_id,
@@ -978,7 +978,7 @@ class PodSkeletonPoolService:
             if replenish and self._replenish_callback is not None:
                 try:
                     self._replenish_callback(cell.cell_id)
-                except Exception:  # noqa: BLE001 - async replenish is best effort
+                except Exception:
                     logger.info("umbrella_pool.replenish_callback_failed", exc_info=True)
 
             return ClaimedSkeletonResult(
@@ -1057,12 +1057,12 @@ class PodSkeletonPoolService:
     @staticmethod
     def _replenisher_telemetry() -> dict[str, Any]:
         try:
-            from hushh_mcp.services.umbrella_cell_replenisher import (  # noqa: PLC0415
+            from hushh_mcp.services.umbrella_cell_replenisher import (
                 get_replenisher_telemetry,
             )
 
             return get_replenisher_telemetry()
-        except Exception:  # noqa: BLE001
+        except Exception:
             return {"enabled": False}
 
     def snapshot_status(

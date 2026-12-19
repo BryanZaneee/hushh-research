@@ -832,7 +832,7 @@ def build_sentinel_direct_genai_client(
     http_options: Any,
 ) -> Any:
     """Build the Sentinel :8082 Vertex ``genai.Client`` through the centralized factory."""
-    from google import genai  # noqa: PLC0415
+    from google import genai
 
     return genai.Client(
         vertexai=True,

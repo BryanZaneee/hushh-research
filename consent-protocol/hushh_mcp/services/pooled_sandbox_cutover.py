@@ -190,12 +190,12 @@ def derive_pooled_owner_public_keys(seed: bytes, hushh_id: str) -> dict[str, str
 
 async def has_blocking_byoc_setup_job(user_id: str, *, job_repo: Any = None) -> bool:
     """Return True if the owner has an active, unresolved, or failed provider-mutating BYOC job."""
-    from hushh_mcp.services.byoc_setup_job_service import ByocSetupJobRepo  # noqa: PLC0415
+    from hushh_mcp.services.byoc_setup_job_service import ByocSetupJobRepo
 
     repo = job_repo or ByocSetupJobRepo()
     try:
         job = await repo._current(user_id)
-    except Exception:  # noqa: BLE001 - fail safe: never overwrite an owner whose setup job is unreadable
+    except Exception:
         return True
     if not isinstance(job, Mapping):
         return False
@@ -275,14 +275,14 @@ async def ensure_pooled_sandbox_placement(
     if not sandbox_pool_cutover_enabled():
         return existing_row
 
-    from hushh_mcp.services.owner_hosting_choice import (  # noqa: PLC0415
+    from hushh_mcp.services.owner_hosting_choice import (
         write_cloud_setup_marker,
     )
-    from hushh_mcp.services.personal_agent_hosting import (  # noqa: PLC0415
+    from hushh_mcp.services.personal_agent_hosting import (
         _last_detach,
         _unassigned_placement_clear,
     )
-    from hushh_mcp.services.personal_agent_registry_repo import (  # noqa: PLC0415
+    from hushh_mcp.services.personal_agent_registry_repo import (
         PersonalAgentRegistryRepo,
     )
 
@@ -528,7 +528,7 @@ def _record_grace_retirement_from_detach(
     detached = meta.get("detachedPlacements")
     if not isinstance(detached, list) or not detached or not isinstance(detached[-1], Mapping):
         return False
-    from hushh_mcp.services.source_pod_retirement import compute_placement_id  # noqa: PLC0415
+    from hushh_mcp.services.source_pod_retirement import compute_placement_id
 
     newest = detached[-1]
     pid = compute_placement_id(newest)
@@ -605,7 +605,7 @@ def _release_handoff_best_effort(
         return
     try:
         handoff.release(operation_id=operation_id, incarnation=incarnation)
-    except Exception:  # noqa: BLE001 - best-effort release on fallback or post-sync completion
+    except Exception:
         logger.info("pooled_sandbox_cutover.handoff_release_skipped op=%s", operation_id)
 
 
@@ -804,16 +804,16 @@ async def adopt_pooled_sandbox_for_owner(
     if not sandbox_pool_cutover_enabled():
         raise PermissionError("POOLED_SANDBOX_UNAVAILABLE")
 
-    from hushh_mcp.services.actor_identity_service import ActorIdentityService  # noqa: PLC0415
-    from hushh_mcp.services.byoc_setup_job_service import ByocSetupJobRepo  # noqa: PLC0415
-    from hushh_mcp.services.personal_agent_placement_detach import (  # noqa: PLC0415
+    from hushh_mcp.services.actor_identity_service import ActorIdentityService
+    from hushh_mcp.services.byoc_setup_job_service import ByocSetupJobRepo
+    from hushh_mcp.services.personal_agent_placement_detach import (
         detach_placement,
     )
-    from hushh_mcp.services.personal_agent_registry_repo import (  # noqa: PLC0415
+    from hushh_mcp.services.personal_agent_registry_repo import (
         PersonalAgentRegistryRepo,
     )
-    from hushh_mcp.services.pod_migration_service import PodMigrationJobRepo  # noqa: PLC0415
-    from hushh_mcp.services.source_pod_retirement import (  # noqa: PLC0415
+    from hushh_mcp.services.pod_migration_service import PodMigrationJobRepo
+    from hushh_mcp.services.source_pod_retirement import (
         trigger_source_pod_retirement_sweep,
     )
 
@@ -827,12 +827,12 @@ async def adopt_pooled_sandbox_for_owner(
     if isinstance(setup_job, Mapping) and str(setup_job.get("status") or "").strip() == "running":
         raise ValueError("A cloud setup job is currently running. Wait for it to finish first.")
     if isinstance(setup_job, Mapping):
-        from hushh_mcp.services import byoc_setup_intent  # noqa: PLC0415
+        from hushh_mcp.services import byoc_setup_intent
 
         if byoc_setup_intent.is_untouched_intent(dict(setup_job)):
             try:
                 await byoc_setup_intent.clear_intent(user_id)
-            except Exception:  # noqa: BLE001 - best-effort intent cleanup when returning to ACE
+            except Exception:
                 logger.info("pooled_sandbox_cutover.clear_intent_skipped user=%s", user_id)
 
     mig_repo = migration_job_repo or PodMigrationJobRepo()

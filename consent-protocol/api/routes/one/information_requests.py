@@ -68,7 +68,7 @@ async def preview_information_request_price(
             scope_refs=payload.scope_refs,
             duration_seconds=payload.duration_seconds,
         )
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _http(exc) from exc
 
 
@@ -89,7 +89,7 @@ async def create_information_request(
             **({"prevent_pending_duplicate": True} if payload.prevent_pending_duplicate else {}),
             **({"price_binding": payload.price_binding} if payload.price_binding else {}),
         )
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _http(exc) from exc
 
 
@@ -104,7 +104,7 @@ async def list_information_shared_with_me(
     """
     try:
         shares = await _service().list_granted_shares(requester_user_id=str(token["user_id"]))
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _http(exc) from exc
     return {"shares": shares}
 
@@ -118,7 +118,7 @@ async def get_information_request(
         return await _service().get(
             requester_user_id=str(token["user_id"]), bundle_id=str(bundle_id)
         )
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _http(exc) from exc
 
 
@@ -131,7 +131,7 @@ async def cancel_information_request(
         return await _service().cancel(
             requester_user_id=str(token["user_id"]), bundle_id=str(bundle_id)
         )
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _http(exc) from exc
 
 
@@ -144,7 +144,7 @@ async def get_information_request_exports(
         return await _service().exports(
             requester_user_id=str(token["user_id"]), bundle_id=str(bundle_id)
         )
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _http(exc) from exc
 
 

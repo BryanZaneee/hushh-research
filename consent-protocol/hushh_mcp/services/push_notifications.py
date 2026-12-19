@@ -141,16 +141,16 @@ def send_user_data_push(
             except (messaging.UnregisteredError, messaging.SenderIdMismatchError):
                 try:
                     remove_stale_push_token(get_db(), user_id, token)
-                except Exception as cleanup_exc:  # noqa: BLE001
+                except Exception as cleanup_exc:
                     logger.warning(
                         "push.token_cleanup_failed type=%s error=%s",
                         notification_type,
                         cleanup_exc,
                     )
-            except Exception as send_exc:  # noqa: BLE001
+            except Exception as send_exc:
                 logger.warning("push.send_failed type=%s error=%s", notification_type, send_exc)
         return sent
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         logger.warning("push.notify_skipped type=%s error=%s", notification_type, exc)
         return 0
 
@@ -229,7 +229,7 @@ def _publish_connection_user_event(user_id: str, payload: dict[str, str]) -> Non
 
         if not publish_user_state_event_threadsafe(user_id, payload):
             push_to_consent_queue_threadsafe(user_id, payload)
-    except Exception as exc:  # noqa: BLE001 - delivery is best-effort
+    except Exception as exc:
         logger.warning("push.sse_queue_failed type=%s error=%s", payload.get("type"), exc)
 
 
@@ -665,7 +665,7 @@ def _send_circle_user_event(
                 **client_data,
             },
         )
-    except Exception as exc:  # noqa: BLE001 - delivery is best-effort
+    except Exception as exc:
         logger.warning("circle.sse_notify_skipped type=%s error=%s", notification_type, exc)
 
     return send_user_data_push(

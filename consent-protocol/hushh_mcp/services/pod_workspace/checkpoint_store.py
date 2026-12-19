@@ -337,7 +337,7 @@ class WorkspaceCheckpointLibrary:
             raise WorkspaceRefused("WORKSPACE_CIPHERTEXT_CORRUPT", 500)
         try:
             return AESGCM(aead_key).decrypt(payload[:12], payload[12:], aad)
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             raise WorkspaceRefused("WORKSPACE_DECRYPT_FAILED", 403) from exc
 
     async def _get_bounded(self, path: str, *, max_bytes: int) -> tuple[bytes | None, Any]:

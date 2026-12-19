@@ -105,7 +105,7 @@ def _raise_service_error(exc: Exception) -> None:
 async def get_profile_discovery(firebase_uid: str = Depends(require_firebase_auth)):
     try:
         return {"job": _status_only(await _service().status(user_id=firebase_uid))}
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         _raise_service_error(exc)
 
 
@@ -138,7 +138,7 @@ async def start_profile_discovery(
                 )
             )
         }
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         _raise_service_error(exc)
 
 
@@ -160,7 +160,7 @@ async def submit_profile_anchors(
                 )
             )
         }
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         _raise_service_error(exc)
 
 
@@ -179,7 +179,7 @@ async def complete_profile_claim(
                 accepted_count=payload.accepted_count,
             )
         }
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         _raise_service_error(exc)
 
 
@@ -187,7 +187,7 @@ async def complete_profile_claim(
 async def get_profile_review(token_data: dict[str, Any] = Depends(require_vault_owner_token)):
     try:
         return {"job": await _service().status(user_id=_user_id(token_data))}
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         _raise_service_error(exc)
 
 
@@ -207,7 +207,7 @@ async def save_encrypted_profile_draft(
                 algorithm=payload.algorithm,
             )
         }
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         _raise_service_error(exc)
 
 
@@ -215,7 +215,7 @@ async def save_encrypted_profile_draft(
 async def cancel_profile_discovery(firebase_uid: str = Depends(require_firebase_auth)):
     try:
         return {"job": _status_only(await _service().cancel(user_id=firebase_uid))}
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         _raise_service_error(exc)
 
 
@@ -230,5 +230,5 @@ async def prepare_profile_claim(
             operation_key=payload.operation_key,
             cards=[card.model_dump() for card in payload.cards],
         )
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         _raise_service_error(exc)

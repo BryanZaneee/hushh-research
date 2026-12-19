@@ -942,7 +942,7 @@ def _missing_required_argument(tool: Any, args: dict) -> bool:
     safe_args = args if isinstance(args, Mapping) else {}
     try:
         declaration = tool._get_declaration()
-    except Exception:  # noqa: BLE001 - an undeclared tool keeps the existing barrier
+    except Exception:
         return False
     schema = getattr(declaration, "parameters_json_schema", None)
     required = schema.get("required") if isinstance(schema, Mapping) else None

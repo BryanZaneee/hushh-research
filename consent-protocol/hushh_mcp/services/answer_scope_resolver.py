@@ -151,7 +151,7 @@ class AnswerScopeResolver:
             )
         except AnswerScopeResolverError:
             raise
-        except Exception as error:  # noqa: BLE001 - model FAILURE -> recorded skip
+        except Exception as error:
             raise AnswerScopeResolverError(str(type(error).__name__)) from error
 
 

@@ -189,7 +189,7 @@ def decrypt(
         shared = private_key.exchange(X25519PublicKey.from_public_bytes(epk))
         key = derive_key(shared, epk, raw_public(private_key.public_key()), info=purpose.hkdf_info)
         return AESGCM(key).decrypt(iv, ct, aad_bytes(aad))
-    except Exception:  # noqa: BLE001 - one code for every failure: no oracle
+    except Exception:
         raise purpose.refuse(BAD_ENVELOPE) from None
 
 

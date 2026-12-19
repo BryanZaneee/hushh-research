@@ -208,14 +208,14 @@ class LocationCircleDirectExecutor:
             valid, _reason, token_owner = await self._token_validator(
                 token, ConsentScope.VAULT_OWNER
             )
-        except Exception:  # noqa: BLE001 - auth backend detail must not escape command UI
+        except Exception:
             return False
         return bool(valid and token_owner is not None and str(token_owner.user_id) == user_id)
 
     def _contract(self) -> tuple[str, int] | None:
         try:
             graph = self._graph_loader()
-        except Exception:  # noqa: BLE001 - a stale or unavailable graph never executes
+        except Exception:
             return None
         return _circle_contract(graph) if isinstance(graph, Mapping) else None
 
@@ -395,7 +395,7 @@ class LocationCircleDirectExecutor:
             return LocationCircleDirectExecutionResultV1(
                 status="settling", run_id=run.run_id, reason_code="settlement_pending"
             )
-        except Exception:  # noqa: BLE001 - same fail-closed recovery boundary
+        except Exception:
             return LocationCircleDirectExecutionResultV1(
                 status="settling", run_id=run.run_id, reason_code="settlement_pending"
             )
@@ -501,7 +501,7 @@ class LocationCircleDirectExecutor:
             return LocationCircleDirectExecutionResultV1(
                 status="failed", reason_code="run_unavailable"
             )
-        except Exception:  # noqa: BLE001 - store implementation detail is private
+        except Exception:
             return LocationCircleDirectExecutionResultV1(
                 status="failed", reason_code="run_unavailable"
             )
@@ -523,7 +523,7 @@ class LocationCircleDirectExecutor:
                     owner_user_id=owner,
                     capability_run_id=run.run_id,
                 )
-            except Exception:  # noqa: BLE001 - never claim a missing receipt
+            except Exception:
                 return LocationCircleDirectExecutionResultV1(
                     status="settling", run_id=run.run_id, reason_code="settlement_pending"
                 )
@@ -561,7 +561,7 @@ class LocationCircleDirectExecutor:
             return LocationCircleDirectExecutionResultV1(
                 status="failed", run_id=run.run_id, reason_code="execution_failed"
             )
-        except Exception:  # noqa: BLE001 - no service detail, no false success
+        except Exception:
             await self._mark_failed(run=run, user_id=owner)
             return LocationCircleDirectExecutionResultV1(
                 status="failed", run_id=run.run_id, reason_code="execution_failed"

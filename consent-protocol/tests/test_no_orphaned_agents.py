@@ -98,8 +98,8 @@ def _dynamic_specialist_targets() -> set[str]:
 
 
 def _registered_specialist_ids() -> set[str]:
-    import hushh_mcp.adk_bridge  # noqa: F401,PLC0415 - side-effect registration
-    from hushh_mcp.adk_bridge.dispatch import _REGISTRY  # noqa: PLC0415
+    import hushh_mcp.adk_bridge  # noqa: F401 - side-effect registration
+    from hushh_mcp.adk_bridge.dispatch import _REGISTRY
 
     return set(_REGISTRY)
 

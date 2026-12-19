@@ -368,7 +368,7 @@ async def run_migration(
     an acknowledged switch, cleanup runs last. If switch acknowledgement is
     lost, neither host is removed or unfrozen: routing must be reconciled first.
     """
-    from hushh_mcp.services.pod_migration_bundle import (  # noqa: PLC0415
+    from hushh_mcp.services.pod_migration_bundle import (
         PodMigrationBundleError,
         verify_rebuilt_head,
     )
@@ -457,7 +457,7 @@ async def run_migration(
         # A newer attempt owns the row. Stop writing and get out of its way --
         # unfreezing here would unfreeze a migration that is currently running.
         raise
-    except Exception:  # noqa: BLE001 - preserve the recovery outcome before retry
+    except Exception:
         logger.warning("pod_migration.failed_before_switch")
         return await _recover_and_fail(
             "MIGRATION_FAILED", "The move stopped before routing changed."
@@ -469,7 +469,7 @@ async def run_migration(
         await steps.switch_over(destination_url)
     except MigrationJobSuperseded:
         raise
-    except Exception:  # noqa: BLE001 - publication may have committed before acknowledgement
+    except Exception:
         # A transport failure is not evidence that routing stayed on the source.
         # Retain BOTH hosts: rollback could destroy the now-serving destination,
         # while unfreezing could reopen the old source. Reconciliation must first
@@ -487,7 +487,7 @@ async def run_migration(
         await steps.reap_source()
     except MigrationJobSuperseded:
         raise
-    except Exception:  # noqa: BLE001
+    except Exception:
         logger.warning("pod_migration.source_cleanup_pending")
         await repo.finish(
             user_id=user_id,

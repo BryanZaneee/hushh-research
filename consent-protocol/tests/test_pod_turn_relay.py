@@ -21,7 +21,6 @@ ambiguous.
 
 from __future__ import annotations
 
-# ruff: noqa: S105, S106 -- token fixtures for arguments genuinely named token.
 import pytest
 from fastapi import HTTPException
 

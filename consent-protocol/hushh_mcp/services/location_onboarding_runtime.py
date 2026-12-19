@@ -478,7 +478,7 @@ def _load_compiled_location_transition_map() -> Mapping[str, Mapping[str, str]]:
         from hushh_mcp.services.app_intelligence_runtime import load_capability_graph
 
         graph = load_capability_graph()
-    except Exception as exc:  # noqa: BLE001 - never advance from an unverified graph
+    except Exception as exc:
         raise LocationOnboardingAuthorityError(
             "Location workflow transition authority is unavailable."
         ) from exc
@@ -692,7 +692,7 @@ class VaultLocationOnboardingPreflightAdapter:
             from hushh_mcp.services.vault_keys_service import VaultKeysService
 
             state = await VaultKeysService().get_pre_vault_state(user_id)
-        except Exception:  # noqa: BLE001 - preflight cannot continue on an unverified snapshot
+        except Exception:
             logger.info("location_onboarding_preflight_unavailable")
             return LocationPreflightResult("state_unavailable", "preflight_unavailable")
         # The coarse setup marker predates CapabilityRunV1 and has no
@@ -707,7 +707,7 @@ class VaultLocationOnboardingPreflightAdapter:
             logger.info("location_onboarding_legacy_marker_unverified")
         try:
             persisted = await asyncio.to_thread(self._resolve_persisted_domain_state, user_id)
-        except Exception:  # noqa: BLE001 - partial server state must fail closed
+        except Exception:
             logger.info("location_onboarding_domain_preflight_unavailable")
             return LocationPreflightResult("state_unavailable", "preflight_unavailable")
         place_digest = None
@@ -806,7 +806,7 @@ class PkmLocationPlaceEvidenceAdapter:
                 """,
                 {"commit_id": commit_id, "user_id": user_id, "not_before": not_before},
             )
-        except Exception:  # noqa: BLE001 - raw DB failures never cross the workflow boundary
+        except Exception:
             logger.info("location_onboarding_place_evidence_unavailable")
             return LocationAdapterResult.waiting("place_evidence_unavailable")
         rows = result.data or []
@@ -846,7 +846,7 @@ class OneLocationCircleProvisioningAdapter:
                 user_id=user_id,
                 name="My Circle",
             )
-        except Exception:  # noqa: BLE001 - domain detail must not enter workflow output/logs
+        except Exception:
             logger.info("location_onboarding_circle_provisioning_unavailable")
             return LocationAdapterResult.waiting("circle_provisioning_unavailable")
         circle_id = str(result.get("circleId") or "").strip()
@@ -904,7 +904,7 @@ class VaultLocationCompletionAdapter:
                 )
             await service.update_pre_vault_state(**update)
             after = await service.get_pre_vault_state(user_id)
-        except Exception:  # noqa: BLE001 - stale/outage remains a retryable waiting state
+        except Exception:
             logger.info("location_onboarding_completion_marker_unavailable")
             return LocationAdapterResult.waiting("completion_marker_unavailable")
         if "location" not in {
@@ -3345,7 +3345,7 @@ class LocationOnboardingRuntimeService:
                 user_id=current.user_id, run_id=current.run_id
             )
             await self.ledger_store.consume_receipts(user_id=current.user_id, run_id=current.run_id)
-        except Exception:  # noqa: BLE001 - receipts remain run-bound and cannot authorize another run
+        except Exception:
             logger.info("location_onboarding_receipt_consumption_pending")
         # Generic transitions intentionally omit encrypted slots. Completion
         # projection needs the stored receipt locators, not that redacted row;

@@ -30,7 +30,7 @@ def _fleet_service_names(project: str, region: str) -> list[str]:
     # (an identity that cannot list the project's services) SURFACES as an error rather
     # than an empty list -- a report that shows a project swept-clean when it was merely
     # unreadable would send an operator hunting for orphans that were never gone (R8).
-    from hushh_mcp.services.gcp_run_client import GcpRunClient  # noqa: PLC0415
+    from hushh_mcp.services.gcp_run_client import GcpRunClient
 
     items = GcpRunClient(project=project, region=region).list_services(POD_LABEL)
     return [str((svc.get("metadata") or {}).get("name") or "") for svc in items]

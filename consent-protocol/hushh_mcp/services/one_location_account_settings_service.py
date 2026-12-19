@@ -254,7 +254,7 @@ class OneLocationAccountSettingsService:
                 },
                 required=False,
             )
-        except Exception:  # noqa: BLE001
+        except Exception:
             logger.warning("one_location.settings.timed_pause_audit_failed")
         return settings
 
@@ -505,7 +505,7 @@ class OneLocationAccountSettingsService:
                     },
                 ):
                     notified += 1
-            except Exception:  # noqa: BLE001 - best effort after commit
+            except Exception:
                 logger.warning("location.account_settings.notify_failed")
         return SharingTransition(
             settings=settings,

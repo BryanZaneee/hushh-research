@@ -331,7 +331,7 @@ async def send_feed_attention_push(user_id: str, payload: dict[str, Any]) -> int
     try:
         async with asyncio.timeout(_PUSH_TIMEOUT_SECONDS):
             return await asyncio.to_thread(send_user_data_push, user_id, **payload)
-    except Exception:  # noqa: BLE001 - a wake-up is best-effort; no provider detail in logs
+    except Exception:
         logger.warning("one.feed_attention_push_skipped")
         return 0
 
@@ -383,7 +383,7 @@ async def _feed_attention_loop(store: FeedAttentionStore, interval_seconds: floa
                 )
         except asyncio.CancelledError:
             return
-        except Exception as error:  # noqa: BLE001 - a sweep failure must not end the loop
+        except Exception as error:
             logger.warning("one.feed_attention_sweep_failed error=%s", type(error).__name__)
         await asyncio.sleep(interval_seconds)
 

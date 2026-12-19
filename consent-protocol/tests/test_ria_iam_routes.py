@@ -121,7 +121,7 @@ def test_ria_clients_query_filters_are_bounded(monkeypatch):
 
 
 def test_marketplace_rias_public_read(monkeypatch):
-    async def _mock_search(self, **kwargs):  # noqa: ANN003
+    async def _mock_search(self, **kwargs):
         assert kwargs.get("limit") == 20
         return [
             {
@@ -143,7 +143,7 @@ def test_marketplace_rias_public_read(monkeypatch):
 
 
 def test_marketplace_investors_exposes_public_sec_discovery_contract(monkeypatch):
-    async def _mock_search(self, **kwargs):  # noqa: ANN003
+    async def _mock_search(self, **kwargs):
         assert kwargs.get("limit") == 20
         assert kwargs.get("persona") == "ria"
         assert kwargs.get("deck") == "qualified"
@@ -193,7 +193,7 @@ def test_marketplace_investors_exposes_public_sec_discovery_contract(monkeypatch
 
 
 def test_marketplace_investors_forwards_deck_and_location_filters(monkeypatch):
-    async def _mock_search(self, **kwargs):  # noqa: ANN003
+    async def _mock_search(self, **kwargs):
         assert kwargs == {
             "query": "98033",
             "limit": 32,
@@ -222,7 +222,7 @@ def test_marketplace_investors_forwards_deck_and_location_filters(monkeypatch):
 
 
 def test_marketplace_investor_deck_is_authenticated_and_returns_metadata(monkeypatch):
-    async def _mock_deck(self, user_id: str, **kwargs):  # noqa: ANN003
+    async def _mock_deck(self, user_id: str, **kwargs):
         assert user_id == "user_test_123"
         assert kwargs == {
             "query": "98033",
@@ -265,7 +265,7 @@ def test_marketplace_investor_deck_is_authenticated_and_returns_metadata(monkeyp
 def test_marketplace_investor_action_routes_are_authenticated_and_forwarded(
     monkeypatch,
 ):
-    async def _mock_record(self, user_id: str, **kwargs):  # noqa: ANN003
+    async def _mock_record(self, user_id: str, **kwargs):
         assert user_id == "user_test_123"
         assert kwargs == {
             "action": "shortlist",
@@ -284,7 +284,7 @@ def test_marketplace_investor_action_routes_are_authenticated_and_forwarded(
             "status": "shortlisted",
         }
 
-    async def _mock_list(self, user_id: str, **kwargs):  # noqa: ANN003
+    async def _mock_list(self, user_id: str, **kwargs):
         assert user_id == "user_test_123"
         assert kwargs == {"status": "shortlisted", "action": None, "limit": 20}
         return [
@@ -334,7 +334,7 @@ def test_marketplace_query_filters_are_bounded():
 
 
 def test_ria_onboarding_submit_maps_professional_capabilities(monkeypatch):
-    async def _mock_submit(self, user_id: str, **kwargs):  # noqa: ANN003
+    async def _mock_submit(self, user_id: str, **kwargs):
         assert user_id == "user_test_123"
         assert kwargs["requested_capabilities"] == ["advisory", "brokerage"]
         assert kwargs["individual_legal_name"] == "Advisor Alpha"
@@ -422,7 +422,7 @@ def test_ria_name_verification_route_maps_stage1_lookup(monkeypatch):
 
 
 def test_marketplace_schema_not_ready_returns_503(monkeypatch):
-    async def _mock_search(self, **kwargs):  # noqa: ANN003
+    async def _mock_search(self, **kwargs):
         _ = kwargs
         raise IAMSchemaNotReadyError("IAM schema is not ready")
 
@@ -466,7 +466,7 @@ def test_ria_invites_create(monkeypatch):
     async def _mock_require(self, user_id: str):
         return
 
-    async def _mock_create(self, user_id: str, **kwargs):  # noqa: ANN003
+    async def _mock_create(self, user_id: str, **kwargs):
         assert user_id == "user_test_123"
         assert kwargs["scope_template_id"] == "ria_financial_summary_v1"
         return {
@@ -801,7 +801,7 @@ def test_generic_consent_request_routes_to_ria_request_creation(monkeypatch):
     async def _mock_require(self, user_id: str):
         return
 
-    async def _mock_create(self, user_id: str, **kwargs):  # noqa: ANN003
+    async def _mock_create(self, user_id: str, **kwargs):
         assert user_id == "user_test_123"
         assert kwargs["scope_template_id"] == "ria_financial_summary_v1"
         return {"request_id": "req_generic_1", "status": "REQUESTED"}

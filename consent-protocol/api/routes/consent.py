@@ -1196,7 +1196,7 @@ async def approve_consent(
                     data={"person_ref": subject_person_ref, "request_id": requestId},
                     show_alert=True,
                 )
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         logger.warning("consent.approve.notification_dispatch_failed error=%s", exc)
 
     return {

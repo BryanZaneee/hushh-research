@@ -123,7 +123,7 @@ def model_access_for(backend_id: str, provider: str) -> ModelAccessVerdict:
     # deployments that never configured one, which is backwards.
     if backend in (BACKEND_GCP, BACKEND_ACE, BACKEND_NULL, "none", ""):
         if managed:
-            from hushh_mcp.runtime_settings import pod_managed_model_enabled  # noqa: PLC0415
+            from hushh_mcp.runtime_settings import pod_managed_model_enabled
 
             allowed = bool(pod_managed_model_enabled())
             return ModelAccessVerdict(
@@ -228,7 +228,7 @@ def byoc_vertex_preconditions(
     way in and the caller decides whether that blocks the provision.
     """
     if session is None:
-        import requests as session  # noqa: PLC0415
+        import requests as session
 
     headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
     result: dict[str, Any] = {
@@ -302,16 +302,16 @@ def byoc_aws_bedrock_preconditions(
     without an injected ``iam_client`` enforces ``require_floci_only_aws_readiness_endpoint()``
     so zero accidental calls reach ``*.amazonaws.com``.
     """
-    import json  # noqa: PLC0415
-    import urllib.parse  # noqa: PLC0415
+    import json
+    import urllib.parse
 
     if iam_client is None:
-        import boto3  # noqa: PLC0415
+        import boto3
 
-        from hushh_mcp.services.aws_setup_plan import (  # noqa: PLC0415
+        from hushh_mcp.services.aws_setup_plan import (
             require_floci_only_aws_readiness_endpoint,
         )
-        from hushh_mcp.services.pod_s3_object_store import (  # noqa: PLC0415
+        from hushh_mcp.services.pod_s3_object_store import (
             resolve_aws_boto3_client_kwargs,
         )
 
@@ -334,7 +334,7 @@ def byoc_aws_bedrock_preconditions(
         listed = iam_client.list_role_policies(RoleName=pod_task_role_name)
         result["roleExists"] = True
         policy_names = list(listed.get("PolicyNames") or [])
-    except Exception:  # noqa: BLE001
+    except Exception:
         result["missing"].append(f"IAM role {pod_task_role_name} is missing or unreadable")
         return result
 
@@ -349,7 +349,7 @@ def byoc_aws_bedrock_preconditions(
                 doc = raw_doc
             else:
                 doc = {}
-        except Exception:  # noqa: BLE001
+        except Exception:
             continue
         stmts = doc.get("Statement") or []
         if isinstance(stmts, dict):
@@ -395,7 +395,7 @@ def resolve_backend_id(explicit: Optional[str] = None) -> str:
     """
     if explicit:
         return str(explicit).strip().lower()
-    from hushh_mcp.runtime_settings import personal_agent_backend  # noqa: PLC0415
+    from hushh_mcp.runtime_settings import personal_agent_backend
 
     return str(personal_agent_backend() or "").strip().lower()
 

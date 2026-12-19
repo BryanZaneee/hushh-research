@@ -54,11 +54,11 @@ def mint_operator_id_token(audience: str) -> str:
     raw = os.getenv(_SA_KEY_ENV, "")
     if raw:
         try:
-            import base64  # noqa: PLC0415
-            import json  # noqa: PLC0415
+            import base64
+            import json
 
-            from google.auth.transport.requests import Request  # noqa: PLC0415
-            from google.oauth2 import service_account  # noqa: PLC0415
+            from google.auth.transport.requests import Request
+            from google.oauth2 import service_account
 
             info = json.loads(base64.b64decode(raw))
             creds = service_account.IDTokenCredentials.from_service_account_info(
@@ -68,12 +68,12 @@ def mint_operator_id_token(audience: str) -> str:
             if creds.token:
                 logger.info("operator_identity.minted source=env_key")
                 return str(creds.token)
-        except Exception as exc:  # noqa: BLE001 - try the next source, name this one
+        except Exception as exc:
             errors.append(f"env-key: {type(exc).__name__}")
 
     try:
-        import google.auth.transport.requests  # noqa: PLC0415
-        import google.oauth2.id_token  # noqa: PLC0415
+        import google.auth.transport.requests
+        import google.oauth2.id_token
 
         token = google.oauth2.id_token.fetch_id_token(
             google.auth.transport.requests.Request(), audience
@@ -81,14 +81,14 @@ def mint_operator_id_token(audience: str) -> str:
         if token:
             logger.info("operator_identity.minted source=attached")
             return str(token)
-    except Exception as exc:  # noqa: BLE001 - a user ADC cannot do this; fall through
+    except Exception as exc:
         errors.append(f"attached: {type(exc).__name__}")
 
     try:
-        import subprocess  # noqa: PLC0415
+        import subprocess
 
         completed = subprocess.run(  # noqa: S603
-            ["gcloud", "auth", "print-identity-token", "--audiences", audience],  # noqa: S607
+            ["gcloud", "auth", "print-identity-token", "--audiences", audience],
             capture_output=True,
             text=True,
             timeout=_GCLOUD_TIMEOUT_SECONDS,
@@ -98,7 +98,7 @@ def mint_operator_id_token(audience: str) -> str:
             logger.info("operator_identity.minted source=gcloud")
             return token
         errors.append(f"gcloud: rc={completed.returncode} {(completed.stderr or '').strip()[:80]}")
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         errors.append(f"gcloud: {type(exc).__name__}")
 
     raise RuntimeError("could not mint an operator ID token from any source: " + "; ".join(errors))

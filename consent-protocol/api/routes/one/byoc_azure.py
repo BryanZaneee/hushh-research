@@ -77,7 +77,7 @@ async def _registry_row(user_id: str) -> Optional[dict]:
 
     try:
         row = await PersonalAgentRegistryRepo().get(user_id)
-    except Exception as exc:  # noqa: BLE001 - an unreadable registry is not "no agent"
+    except Exception as exc:
         raise _refuse(
             503, "POD_ASSIGNMENT_UNVERIFIED", "Cloud setup could not verify your agent record."
         ) from exc
@@ -135,7 +135,7 @@ async def _approved_image() -> str:
     try:
         token, _email = await asyncio.to_thread(pod_image_copy.attached_identity)
         digest = await asyncio.to_thread(pod_image_copy.resolve_source_digest, source, token)
-    except Exception as exc:  # noqa: BLE001 - an unresolvable image is a typed refusal
+    except Exception as exc:
         raise _refuse(503, "IMAGE_UNAVAILABLE", "The agent image could not be resolved.") from exc
     return f"{source.rsplit(':', 1)[0]}@{digest}"
 

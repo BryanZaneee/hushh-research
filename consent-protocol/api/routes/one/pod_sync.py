@@ -95,7 +95,7 @@ def _authorize(purpose: str, body: _Strict, proof: Optional[str]) -> None:
 
 def _sync_log() -> Any:
     """This pod's role-aware commit log, or a loud refusal."""
-    from hushh_mcp.services.pod_role_log import RoleAwareCommitLog  # noqa: PLC0415
+    from hushh_mcp.services.pod_role_log import RoleAwareCommitLog
 
     log = pod_migration._commit_log()
     if not isinstance(log, RoleAwareCommitLog):
@@ -123,7 +123,7 @@ def _refuse_role(expected: str) -> HTTPException:
 async def _head(log: Any) -> tuple[int, str]:
     try:
         cursor = await log.verified_head()
-    except Exception:  # noqa: BLE001 - storage errors may carry private coordinates
+    except Exception:
         logger.warning("pod_sync.head_unavailable")
         raise HTTPException(status_code=409, detail="this pod's log head is unavailable") from None
     return (cursor.seq, cursor.sha) if cursor else (0, "")
@@ -136,7 +136,7 @@ async def sync_head(
 ) -> dict[str, Any]:
     """This pod's head, key and role. Works on both roles (E7)."""
     _authorize(PURPOSE_SYNC_HEAD, body, x_hussh_hub_proof)
-    from hushh_mcp.services.pod_self_registration import (  # noqa: PLC0415
+    from hushh_mcp.services.pod_self_registration import (
         pod_keypair,
         pod_signing_public_payload,
     )
@@ -171,11 +171,11 @@ async def sync_export(
 ) -> dict[str, Any]:
     """Seal the records after the standby's head to the standby. Primary only."""
     _authorize(PURPOSE_SYNC_EXPORT, body, x_hussh_hub_proof)
-    from hushh_mcp.services.pod_self_registration import (  # noqa: PLC0415
+    from hushh_mcp.services.pod_self_registration import (
         pod_keypair,
         pod_signing_key,
     )
-    from hushh_mcp.services.pod_sync_bundle import (  # noqa: PLC0415
+    from hushh_mcp.services.pod_sync_bundle import (
         PodSyncBundleError,
         seal_range_bundle,
     )
@@ -216,7 +216,7 @@ def _resume_point(contents: Any, own_seq: int, own_sha: str) -> Optional[int]:
 
 async def _apply(log: Any, contents: Any, start_seq: int) -> str:
     """Append the records after ``start_seq``, each against the expected head."""
-    from hushh_mcp.services.pod_commit_log import PodLogConflict  # noqa: PLC0415
+    from hushh_mcp.services.pod_commit_log import PodLogConflict
 
     head_sha: str = contents.chain[start_seq]
     with sync_import_scope():
@@ -241,7 +241,7 @@ async def _reload_owner_ai(log: Any) -> None:
     Startup alone is not enough. A standby that booted before the owner chose, or
     before they removed a key, would otherwise serve a stale choice after promotion.
     """
-    from hushh_mcp.services.pod_ai_selection import load_active_ai_selection  # noqa: PLC0415
+    from hushh_mcp.services.pod_ai_selection import load_active_ai_selection
 
     await load_active_ai_selection(log)
 
@@ -253,8 +253,8 @@ async def sync_import(
 ) -> dict[str, Any]:
     """Verify, place on this pod's own head, then append. Standby only (E8)."""
     _authorize(PURPOSE_SYNC_IMPORT, body, x_hussh_hub_proof)
-    from hushh_mcp.services.pod_self_registration import pod_keypair  # noqa: PLC0415
-    from hushh_mcp.services.pod_sync_bundle import (  # noqa: PLC0415
+    from hushh_mcp.services.pod_self_registration import pod_keypair
+    from hushh_mcp.services.pod_sync_bundle import (
         PodSyncBundleError,
         open_range_bundle,
     )
@@ -288,8 +288,8 @@ async def sync_import(
 
 
 def _role_from(body: SetRoleRequest) -> PodRole:
-    from hushh_mcp.services.pod_role import validate_role  # noqa: PLC0415
-    from hushh_mcp.services.pod_self_registration import (  # noqa: PLC0415
+    from hushh_mcp.services.pod_role import validate_role
+    from hushh_mcp.services.pod_self_registration import (
         pod_signing_public_payload,
     )
 
@@ -332,7 +332,7 @@ async def sync_set_role(
         raise HTTPException(
             status_code=503, detail={"code": "POD_ROLE_UNREADABLE", "message": "role unreadable"}
         ) from None
-    except Exception:  # noqa: BLE001 - storage errors may carry private coordinates
+    except Exception:
         logger.warning("pod_sync.role_write_unconfirmed")
         raise HTTPException(status_code=503, detail="the role write was not confirmed") from None
     await _reload_owner_ai(log)

@@ -269,7 +269,7 @@ def _is_transient(exc: BaseException) -> bool:
 
 def _git_sha() -> str:
     try:
-        completed = subprocess.run(  # noqa: S603
+        completed = subprocess.run(
             ["git", "rev-parse", "HEAD"],
             cwd=CONSENT_PROTOCOL_ROOT,
             capture_output=True,
@@ -440,7 +440,7 @@ def _observe(probe: ProbeFn, case: Case) -> Observation:
         started = time.monotonic()
         try:
             first_tool, first_args, all_tools = probe(case)
-        except Exception as exc:  # noqa: BLE001 - a provider failure is a result
+        except Exception as exc:
             last_error = exc
             if _is_transient(exc) and attempt < QUOTA_RETRY_ATTEMPTS:
                 time.sleep(min(CALL_GAP_S * (2 ** (attempt - 1)), 60.0))

@@ -790,7 +790,7 @@ async def _prepare_stream(
             # session handling a 200 stream cannot trigger.
             events.put_nowait(None)
             return
-        except Exception as error:  # noqa: BLE001 - only the public error boundary
+        except Exception as error:
             logger.warning("drive_sharing.prepare_stream_failed type=%s", type(error).__name__)
             detail = cast(dict, _error(error).detail)
             events.put_nowait(("error", {"code": detail["code"], "message": detail["message"]}))
@@ -1017,7 +1017,7 @@ async def _compile_stream(
             # A stream cannot switch its HTTP status after the first 200.
             # End without a terminal result; the client treats it as interrupted.
             events.put_nowait(None)
-        except Exception as error:  # noqa: BLE001 - sanitized stream boundary
+        except Exception as error:
             code, message = _compilation_error(error)
             logger.warning("drive_compilation.failed code=%s type=%s", code, type(error).__name__)
             events.put_nowait(("error", {"code": code, "message": message}))

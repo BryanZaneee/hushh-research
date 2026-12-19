@@ -176,7 +176,7 @@ class MemoryReviewResult:
         }
 
     def directives(self) -> list[dict[str, Any]]:
-        from hushh_mcp.one_adk.memory_review_tools import PKM_MEMORY_PROPOSAL_TYPE  # noqa: PLC0415
+        from hushh_mcp.one_adk.memory_review_tools import PKM_MEMORY_PROPOSAL_TYPE
 
         return [
             {
@@ -224,7 +224,7 @@ def render_review_prompt(*, records: list[dict[str, Any]], facts: list[dict[str,
 
 def build_memory_review_agent(*, model: Any, sink: MemoryReviewSink) -> Any:
     """The bounded reviewer. Four tools, no history, no product roster."""
-    from google.adk.agents import LlmAgent  # noqa: PLC0415
+    from google.adk.agents import LlmAgent
 
     return LlmAgent(
         name=REVIEW_AGENT_NAME,
@@ -422,12 +422,12 @@ async def _sync_sink_to_optional_pod_wiki(
     wiki_library: Any = None,
 ) -> dict[str, Any] | None:
     """Mirror reviewed durable operations into the opted-in Personal Wiki writer."""
-    from hushh_mcp.one_adk.wiki_recall_tools import optional_pod_wiki_library  # noqa: PLC0415
-    from hushh_mcp.services.wiki_memory import (  # noqa: PLC0415
+    from hushh_mcp.one_adk.wiki_recall_tools import optional_pod_wiki_library
+    from hushh_mcp.services.wiki_memory import (
         WikiKnowledgeWriter,
         WikiProjectionEngine,
     )
-    from hushh_mcp.services.wiki_memory.writer import DEFAULT_WORKING_PAGE_ID  # noqa: PLC0415
+    from hushh_mcp.services.wiki_memory.writer import DEFAULT_WORKING_PAGE_ID
 
     wiki = wiki_library if wiki_library is not None else optional_pod_wiki_library()
     if wiki is None:
@@ -499,7 +499,7 @@ async def _sync_sink_to_optional_pod_wiki(
                     owner_confirmed=False,
                     require_owner_confirmation=True,
                 )
-            except Exception:  # noqa: BLE001 - forbidden domains remain private to one_wiki
+            except Exception:
                 continue
     return dict(result)
 
@@ -664,15 +664,15 @@ async def run_memory_review(
     sink_type = MemoryReviewSink if may_retire else AdditiveOnlyReviewSink
     sink = sink_type(known_ids=frozenset(str(f["memory_id"]) for f in facts))
 
-    from google.adk.agents.run_config import RunConfig, StreamingMode  # noqa: PLC0415
-    from google.adk.apps import App  # noqa: PLC0415
-    from google.adk.runners import Runner  # noqa: PLC0415
-    from google.adk.sessions.in_memory_session_service import (  # noqa: PLC0415
+    from google.adk.agents.run_config import RunConfig, StreamingMode
+    from google.adk.apps import App
+    from google.adk.runners import Runner
+    from google.adk.sessions.in_memory_session_service import (
         InMemorySessionService,
     )
-    from google.genai import types as genai_types  # noqa: PLC0415
+    from google.genai import types as genai_types
 
-    from hushh_mcp.hushh_adk.product_activity import product_activity_plugins  # noqa: PLC0415
+    from hushh_mcp.hushh_adk.product_activity import product_activity_plugins
 
     session_service = InMemorySessionService()
     runner = Runner(
@@ -725,12 +725,12 @@ async def run_memory_review(
                     model=model_name,
                     outcome="timeout",
                 )
-            except Exception as exc:  # noqa: BLE001 - the checkpoint is bookkeeping
+            except Exception as exc:
                 logger.warning("one_memory_review.checkpoint_failed reason=%s", type(exc).__name__)
         return finish(
             "timeout", through_seq=through_seq, records=len(records), checkpoint_seq=checkpoint
         )
-    except Exception as exc:  # noqa: BLE001 - a review failure never fails a turn or a close
+    except Exception as exc:
         logger.warning("one_memory_review.failed reason=%s", type(exc).__name__)
         return finish("failed", through_seq=through_seq, records=len(records))
 
@@ -753,7 +753,7 @@ async def run_memory_review(
             ops["prose_only"] = 1
     else:
         outcome = "applied"
-        from hushh_mcp.one_adk.wiki_recall_tools import (  # noqa: PLC0415
+        from hushh_mcp.one_adk.wiki_recall_tools import (
             is_classic_writer_retired,
             optional_pod_wiki_library,
             read_pod_wiki_migration_state,
@@ -776,7 +776,7 @@ async def run_memory_review(
                     memory_service=memory_service,
                     wiki_library=active_wiki,
                 )
-            except Exception as exc:  # noqa: BLE001 - sole writer failure must hold checkpoint
+            except Exception as exc:
                 logger.warning(
                     "one_memory_review.wiki_primary_failed reason=%s", type(exc).__name__
                 )
@@ -796,7 +796,7 @@ async def run_memory_review(
                     source_seqs=source_seqs,
                     may_retire=may_retire,
                 )
-            except Exception as exc:  # noqa: BLE001 - partial application is reported, never hidden
+            except Exception as exc:
                 logger.warning("one_memory_review.apply_failed reason=%s", type(exc).__name__)
                 return finish("failed", through_seq=through_seq, records=len(records), ops=ops)
             try:
@@ -807,7 +807,7 @@ async def run_memory_review(
                     memory_service=memory_service,
                     wiki_library=active_wiki,
                 )
-            except Exception as exc:  # noqa: BLE001 - wiki mirror must never fail review completion
+            except Exception as exc:
                 logger.warning("one_memory_review.wiki_sync_failed reason=%s", type(exc).__name__)
     if outcome == "refused_authority":
         # THE CHECKPOINT DOES NOT MOVE. An earlier revision advanced it here and

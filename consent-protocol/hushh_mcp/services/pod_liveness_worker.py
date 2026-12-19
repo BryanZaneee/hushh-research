@@ -100,7 +100,7 @@ async def run_liveness_pass(
             )
             states: dict = summary["states"]  # type: ignore[assignment]
             states[decision.health_state] = states.get(decision.health_state, 0) + 1
-        except Exception as exc:  # noqa: BLE001 - one bad row never ends the pass
+        except Exception as exc:
             summary["errors"] += 1
             logger.warning("pod_liveness.row_failed %s", type(exc).__name__)
 
@@ -229,7 +229,7 @@ async def start_liveness_loop(
                         record_state=record_state,
                     )
                     logger.info("pod_liveness.pass %s", summary)
-                except Exception as exc:  # noqa: BLE001 - a failed pass must not end the loop
+                except Exception as exc:
                     logger.warning("pod_liveness.pass_failed %s", type(exc).__name__)
             # Inside the turn on purpose: the holder sleeping with the lock still held
             # is what spaces the fleet's passes an interval apart. A refused turn has

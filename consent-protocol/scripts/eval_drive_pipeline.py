@@ -122,7 +122,7 @@ async def run_dataset(path: Path, *, extractor, pipeline=None, timeout_seconds=3
                     )
                 else:
                     row["error_stage"] = "pipeline_not_configured"
-        except Exception as error:  # noqa: BLE001 - retain failures without private exception text
+        except Exception as error:
             row.update(
                 status="timeout" if isinstance(error, TimeoutError) else "error",
                 error_stage=stage,

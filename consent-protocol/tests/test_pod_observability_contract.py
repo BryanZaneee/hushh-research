@@ -81,10 +81,10 @@ def test_liveness_answers_in_pod_mode(monkeypatch: pytest.MonkeyPatch):
     os.environ.setdefault("APP_SIGNING_KEY", "pod_observability_contract_key_32_chars")
 
     try:
-        from fastapi.testclient import TestClient  # noqa: PLC0415
+        from fastapi.testclient import TestClient
 
-        import pod_server  # noqa: PLC0415
-    except Exception as exc:  # noqa: BLE001
+        import pod_server
+    except Exception as exc:
         pytest.skip(f"pod app not importable here: {type(exc).__name__}")
 
     with TestClient(pod_server.app, raise_server_exceptions=False) as client:
@@ -106,7 +106,7 @@ def test_a_pod_actually_emits_a_request_line(monkeypatch: pytest.MonkeyPatch, ca
     Asserted on the emitted line rather than on the middleware being in some list, so
     it fails if the mount is present but non-functional.
     """
-    import logging  # noqa: PLC0415
+    import logging
 
     monkeypatch.setenv("HUSSH_POD_MODE", "1")
     monkeypatch.setenv("PERSONAL_AGENT_ENABLED", "1")
@@ -114,10 +114,10 @@ def test_a_pod_actually_emits_a_request_line(monkeypatch: pytest.MonkeyPatch, ca
     os.environ.setdefault("APP_SIGNING_KEY", "pod_observability_contract_key_32_chars")
 
     try:
-        from fastapi.testclient import TestClient  # noqa: PLC0415
+        from fastapi.testclient import TestClient
 
-        import pod_server  # noqa: PLC0415
-    except Exception as exc:  # noqa: BLE001
+        import pod_server
+    except Exception as exc:
         pytest.skip(f"pod app not importable here: {type(exc).__name__}")
 
     with caplog.at_level(logging.INFO):

@@ -84,7 +84,7 @@ class ImageCopyError(RuntimeError):
 
 
 def _requests() -> Any:
-    import requests  # noqa: PLC0415
+    import requests
 
     return requests
 
@@ -101,7 +101,7 @@ def _acting_identity_via_metadata(session: Any) -> Optional[tuple[str, str]]:
     try:
         email_resp = session.get(f"{_METADATA_IDENTITY}/email", headers=headers, timeout=5)
         token_resp = session.get(f"{_METADATA_IDENTITY}/token", headers=headers, timeout=5)
-    except Exception:  # noqa: BLE001 - metadata server absent off-GCP; fall through to ADC
+    except Exception:
         return None
     if getattr(email_resp, "status_code", 0) != 200 or getattr(token_resp, "status_code", 0) != 200:
         return None
@@ -119,9 +119,9 @@ def _acting_identity_via_adc() -> tuple[str, str]:
     refuses -- that assertion, not this resolver, is the trust decision.
     """
     try:
-        import google.auth  # noqa: PLC0415
-        from google.auth.transport.requests import Request  # noqa: PLC0415
-    except Exception as exc:  # noqa: BLE001
+        import google.auth
+        from google.auth.transport.requests import Request
+    except Exception as exc:
         raise ImageCopyError(
             "no metadata server and google-auth is unavailable to resolve ADC"
         ) from exc

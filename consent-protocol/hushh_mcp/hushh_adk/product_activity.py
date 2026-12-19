@@ -72,7 +72,7 @@ class ProductActivityPlugin(BasePlugin):
             return
         try:
             await asyncio.wait(tuple(self._pending_tasks), timeout=timeout)
-        except Exception:  # noqa: BLE001 - telemetry drain never affects callers
+        except Exception:
             return
 
     def _observe_adk_event_async(
@@ -107,7 +107,7 @@ class ProductActivityPlugin(BasePlugin):
         async def _runner() -> None:
             try:
                 await asyncio.wait_for(asyncio.to_thread(persist), timeout=0.3)
-            except Exception:  # noqa: BLE001 - best-effort metadata never changes execution
+            except Exception:
                 return
 
         task = asyncio.create_task(_runner())
@@ -142,7 +142,7 @@ class ProductActivityPlugin(BasePlugin):
             admitted = await asyncio.wait_for(asyncio.to_thread(admit), timeout=0.3)
             if admitted and key in self._runs:
                 self._runs[key] = (now, admitted["generation"])
-        except Exception:  # noqa: BLE001 - observation failures cannot change execution
+        except Exception:
             pass
         return None
 
@@ -179,7 +179,7 @@ class ProductActivityPlugin(BasePlugin):
                 operation=operation,
                 surface=_surface(context, self.default_surface),
             )
-        except Exception:  # noqa: BLE001 - best-effort metadata never changes product execution
+        except Exception:
             return
 
     async def before_agent_callback(self, *, agent, callback_context):
@@ -198,7 +198,7 @@ class ProductActivityPlugin(BasePlugin):
                     )
 
                     asyncio.create_task(record_subagent_touch(uid, f"agent:{agent_slug}"))
-        except Exception:  # noqa: BLE001
+        except Exception:
             pass
         return None
 

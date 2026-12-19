@@ -220,7 +220,7 @@ async def match_marketplace_contacts(
         return _iam_schema_not_ready_response(str(exc))
     except RIAIAMPolicyError as exc:
         raise HTTPException(status_code=exc.status_code, detail=str(exc)) from exc
-    except Exception as exc:  # noqa: BLE001 - contact proofs must stay out of exception logs
+    except Exception as exc:
         logger.error("contact_match.failed error=%s", type(exc).__name__)
         raise HTTPException(status_code=500, detail="Contact matching failed.") from None
 

@@ -470,7 +470,7 @@ def main() -> int:
         # One strict HTTP-200 readiness call precedes the bounded attribution
         # call. Neither performs search or sends owner information.
         asyncio.run(asyncio.wait_for(probe(), timeout=360))
-    except Exception as error:  # noqa: BLE001 - print only the error class, never a token
+    except Exception as error:
         print(
             json.dumps(
                 {

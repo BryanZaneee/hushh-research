@@ -285,7 +285,7 @@ class OneLocationGeofenceService:
                 },
                 required=False,
             )
-        except Exception:  # noqa: BLE001
+        except Exception:
             logger.warning("one_location.geofence.create_audit_failed")
         return serialized
 
@@ -360,7 +360,7 @@ class OneLocationGeofenceService:
                 metadata={"rule_id": rule_id, "place_label": serialized.get("placeLabel")},
                 required=False,
             )
-        except Exception:  # noqa: BLE001
+        except Exception:
             logger.warning("one_location.geofence.cancel_audit_failed")
         return serialized
 
@@ -378,7 +378,7 @@ class OneLocationGeofenceService:
                 """,
                 {"rule_id": rule_id, "owner_user_id": owner_user_id},
             )
-        except Exception:  # noqa: BLE001
+        except Exception:
             logger.exception("one_location.geofence.rearm_after_failure_failed rule_id=%s", rule_id)
 
     def trigger_rule(
@@ -499,7 +499,7 @@ class OneLocationGeofenceService:
                                 grant_id=str(grant["id"]),
                                 envelope=envelope_for_recipient,
                             )
-                        except Exception:  # noqa: BLE001 - grant is still live; bridge publishes next fix
+                        except Exception:
                             logger.warning("one_location.geofence.initial_envelope_store_failed")
                     created_grants.append(grant)
                 if target_recipient_ids and not created_grants:
@@ -526,7 +526,7 @@ class OneLocationGeofenceService:
                 },
                 required=False,
             )
-        except Exception:  # noqa: BLE001
+        except Exception:
             logger.warning("one_location.geofence.trigger_audit_failed")
 
         return {

@@ -286,13 +286,13 @@ class PersonalAgentGrantService:
 
         service: Any = None
         if lookup is None or validator is None:
-            from hushh_mcp.services.consent_db import ConsentDBService  # noqa: PLC0415
+            from hushh_mcp.services.consent_db import ConsentDBService
 
             service = ConsentDBService()
         if lookup is None:
             lookup = service.get_active_tokens
         if validator is None:
-            from hushh_mcp.consent.token import validate_token_with_db  # noqa: PLC0415
+            from hushh_mcp.consent.token import validate_token_with_db
 
             validator = validate_token_with_db
 
@@ -302,7 +302,7 @@ class PersonalAgentGrantService:
         floor_ms = min(60 * 60 * 1000, expires_in_ms // 4)
         try:
             rows = await lookup(user_id, agent_id=pod_agent_id, scope=ConsentScope.PKM_READ.value)
-        except Exception as exc:  # noqa: BLE001 - unavailable authority cannot permit minting
+        except Exception as exc:
             logger.info("personal_agent.standing_read_lookup_failed %s", type(exc).__name__)
             raise PersonalAgentConsentLookupUnavailable(
                 "personal agent consent lookup unavailable"
@@ -416,13 +416,13 @@ class PersonalAgentGrantService:
 
         service: Any = None
         if lookup is None or validator is None:
-            from hushh_mcp.services.consent_db import ConsentDBService  # noqa: PLC0415
+            from hushh_mcp.services.consent_db import ConsentDBService
 
             service = ConsentDBService()
         if lookup is None:
             lookup = service.get_active_tokens
         if validator is None:
-            from hushh_mcp.consent.token import validate_token_with_db  # noqa: PLC0415
+            from hushh_mcp.consent.token import validate_token_with_db
 
             validator = validate_token_with_db
 
@@ -430,7 +430,7 @@ class PersonalAgentGrantService:
         floor_ms = min(60 * 60 * 1000, expires_in_ms // 4)
         try:
             rows = await lookup(user_id, agent_id=pod_agent_id, scope=scope.value)
-        except Exception as exc:  # noqa: BLE001 - unavailable authority cannot permit minting
+        except Exception as exc:
             logger.info(
                 "personal_agent.standing_scope_lookup_failed scope=%s %s",
                 scope.value,
@@ -503,7 +503,7 @@ class PersonalAgentGrantService:
         )
 
         if ledger is None:
-            from hushh_mcp.services.consent_db import ConsentDBService  # noqa: PLC0415
+            from hushh_mcp.services.consent_db import ConsentDBService
 
             ledger = ConsentDBService()
 

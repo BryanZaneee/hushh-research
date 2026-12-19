@@ -50,7 +50,7 @@ async def _outcome(coro) -> tuple[BaseException | None, float]:
     started = time.monotonic()
     try:
         await coro
-    except BaseException as exc:  # noqa: BLE001 - the test inspects it
+    except BaseException as exc:
         return exc, time.monotonic() - started
     return None, time.monotonic() - started
 

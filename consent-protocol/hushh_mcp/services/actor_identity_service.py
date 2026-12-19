@@ -401,7 +401,7 @@ class ActorIdentityService:
         # the call stack: the caller states which trigger it is, so the two can
         # never both fire for one user and no future caller can be misclassified by
         # where it happens to live.
-        from hushh_mcp.runtime_settings import provision_on_ai_connection  # noqa: PLC0415
+        from hushh_mcp.runtime_settings import provision_on_ai_connection
 
         if provision_on_ai_connection() and not via_ai_connection:
             logger.info("personal_agent.provision_deferred reason=awaiting_ai_connection")
@@ -1186,18 +1186,18 @@ class ActorIdentityService:
     def _schedule_phone_resume(self, user_id: str, phone: str) -> None:
         """Hand the resume to the background; never raises into phone verify."""
         try:
-            from hushh_mcp.services.owner_cloud_attach import run_after_phone  # noqa: PLC0415
+            from hushh_mcp.services.owner_cloud_attach import run_after_phone
 
             run_after_phone(user_id, self._resume_ai_connection, phone)
-        except Exception:  # noqa: BLE001 -- the resume must never break phone verify
+        except Exception:
             logger.warning("personal_agent.phone_resume_unscheduled")
 
     async def _resume_ai_connection(self, user_id: str, phone: str = "") -> None:
         """Resume pre-phone choices: own-cloud attach, then managed AI; BYOK fires on its proof."""
         try:
-            from hushh_mcp.services import ai_connection_gate as gate  # noqa: PLC0415
-            from hushh_mcp.services import owner_cloud_attach as attach  # noqa: PLC0415
-            from hushh_mcp.services.vault_keys_service import VaultKeysService  # noqa: PLC0415
+            from hushh_mcp.services import ai_connection_gate as gate
+            from hushh_mcp.services import owner_cloud_attach as attach
+            from hushh_mcp.services.vault_keys_service import VaultKeysService
 
             await attach.resume_attach_after_phone(user_id, phone)
             state = await VaultKeysService().get_pre_vault_state(user_id)
@@ -1211,7 +1211,7 @@ class ActorIdentityService:
                 bool(verdict.get("scheduled")),
                 str(verdict.get("reason") or "")[:80],
             )
-        except Exception:  # noqa: BLE001 - phone verification must complete regardless
+        except Exception:
             logger.warning("personal_agent.ai_connection_resume_failed", exc_info=True)
 
     async def list_verified_email_aliases(self, user_id: str) -> list[dict[str, Any]]:
@@ -1930,7 +1930,7 @@ class ActorIdentityService:
                     phone_verified=None,
                     source="firebase_auth",
                 )
-        except Exception as exc:  # noqa: BLE001 - post-commit shadow errors are opaque
+        except Exception as exc:
             logger.warning(
                 "identity.display_name.shadow_sync_pending error=%s",
                 type(exc).__name__,

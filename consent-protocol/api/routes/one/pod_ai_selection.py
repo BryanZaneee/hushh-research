@@ -48,7 +48,7 @@ def _refused(code: str) -> JSONResponse:
 
 
 def _log() -> Any:
-    from hushh_mcp.services.pod_memory_service import _resolve_log  # noqa: PLC0415
+    from hushh_mcp.services.pod_memory_service import _resolve_log
 
     return _resolve_log()
 
@@ -59,7 +59,7 @@ def _no_store() -> HTTPException:
 
 def _gemini_default() -> str:
     """The manifest's model, which a Gemini selection with no model of its own runs on."""
-    from api.routes.one.pod_turn import _resolve_model  # noqa: PLC0415
+    from api.routes.one.pod_turn import _resolve_model
 
     return _resolve_model()[1]
 
@@ -90,14 +90,14 @@ async def run_ai_selection_put(
     ``read_envelope`` is how the route hands over the body: it is read only after
     admission, so an unadmitted caller never learns anything about an envelope.
     """
-    from hushh_mcp.services import pod_ai_selection as store  # noqa: PLC0415
-    from hushh_mcp.services.pod_ai_selection_check import live_check  # noqa: PLC0415
-    from hushh_mcp.services.pod_ai_selection_seal import (  # noqa: PLC0415
+    from hushh_mcp.services import pod_ai_selection as store
+    from hushh_mcp.services.pod_ai_selection_check import live_check
+    from hushh_mcp.services.pod_ai_selection_seal import (
         AiSelectionRefused,
         open_ai_selection,
     )
-    from hushh_mcp.services.pod_self_registration import pod_keypair  # noqa: PLC0415
-    from hushh_mcp.services.pod_session_authority import SCOPE_POD_CONFIG  # noqa: PLC0415
+    from hushh_mcp.services.pod_self_registration import pod_keypair
+    from hushh_mcp.services.pod_session_authority import SCOPE_POD_CONFIG
 
     await _admit_owner_local(
         consent_token, verifier=verifier, session=session, scope=SCOPE_POD_CONFIG
@@ -156,18 +156,18 @@ async def _verify_default_for_clear(
     verifier: Any,
     session: Optional[dict],
 ) -> dict[str, Any]:
-    from hushh_mcp.services import pod_ai_selection as store  # noqa: PLC0415
-    from hushh_mcp.services.pod_ai_selection_check import (  # noqa: PLC0415
+    from hushh_mcp.services import pod_ai_selection as store
+    from hushh_mcp.services.pod_ai_selection_check import (
         classify_check_failure,
         verify_cloud_default,
     )
-    from hushh_mcp.services.pod_session_authority import SCOPE_POD_CONFIG  # noqa: PLC0415
+    from hushh_mcp.services.pod_session_authority import SCOPE_POD_CONFIG
 
     try:
         verified = await verify_cloud_default(gemini_default=_gemini_default())
     except store.AiSelectionRefused as exc:
         raise HTTPException(status_code=409, detail={"code": exc.code}) from None
-    except Exception as exc:  # noqa: BLE001 - typed refusal preserves prior selection
+    except Exception as exc:
         raise HTTPException(status_code=422, detail={"code": classify_check_failure(exc)}) from None
     # Provider calls are asynchronous; admission must still be current before
     # replacing the owner's working selection.
@@ -186,8 +186,8 @@ async def run_ai_selection_deactivate(
     verify_default: bool = False,
 ) -> dict:
     """Deactivate active BYOK and fall back to built-in AI without wiping saved configs."""
-    from hushh_mcp.services import pod_ai_selection as store  # noqa: PLC0415
-    from hushh_mcp.services.pod_session_authority import SCOPE_POD_CONFIG  # noqa: PLC0415
+    from hushh_mcp.services import pod_ai_selection as store
+    from hushh_mcp.services.pod_session_authority import SCOPE_POD_CONFIG
 
     await _admit_owner_local(
         consent_token, verifier=verifier, session=session, scope=SCOPE_POD_CONFIG
@@ -237,10 +237,10 @@ async def run_ai_selection_activate(
     """Switch active BYOK provider to a previously saved configuration after live probe."""
     from collections.abc import Mapping
 
-    from hushh_mcp.services import pod_ai_selection as store  # noqa: PLC0415
-    from hushh_mcp.services.pod_ai_selection_check import live_check  # noqa: PLC0415
-    from hushh_mcp.services.pod_ai_selection_seal import SUPPORTED_PROVIDERS  # noqa: PLC0415
-    from hushh_mcp.services.pod_session_authority import SCOPE_POD_CONFIG  # noqa: PLC0415
+    from hushh_mcp.services import pod_ai_selection as store
+    from hushh_mcp.services.pod_ai_selection_check import live_check
+    from hushh_mcp.services.pod_ai_selection_seal import SUPPORTED_PROVIDERS
+    from hushh_mcp.services.pod_session_authority import SCOPE_POD_CONFIG
 
     await _admit_owner_local(
         consent_token, verifier=verifier, session=session, scope=SCOPE_POD_CONFIG
@@ -301,9 +301,9 @@ async def run_ai_selection_delete(
     deactivate_only: bool = False,
 ) -> dict:
     """Clear the selection (or delete/deactivate a saved provider); returns to default."""
-    from hushh_mcp.services import pod_ai_selection as store  # noqa: PLC0415
-    from hushh_mcp.services.pod_ai_selection_seal import SUPPORTED_PROVIDERS  # noqa: PLC0415
-    from hushh_mcp.services.pod_session_authority import SCOPE_POD_CONFIG  # noqa: PLC0415
+    from hushh_mcp.services import pod_ai_selection as store
+    from hushh_mcp.services.pod_ai_selection_seal import SUPPORTED_PROVIDERS
+    from hushh_mcp.services.pod_session_authority import SCOPE_POD_CONFIG
 
     if provider is not None:
         await _admit_owner_local(
@@ -380,8 +380,8 @@ async def run_ai_selection_get(
     log: Any = None,
 ) -> dict:
     """What the owner chose, when it was checked, and the newest refusal. Never the key."""
-    from hushh_mcp.services import pod_ai_selection as store  # noqa: PLC0415
-    from hushh_mcp.services.pod_session_authority import SCOPE_POD_STATUS  # noqa: PLC0415
+    from hushh_mcp.services import pod_ai_selection as store
+    from hushh_mcp.services.pod_session_authority import SCOPE_POD_STATUS
 
     await _admit_owner_local(
         consent_token, verifier=verifier, session=session, scope=SCOPE_POD_STATUS
@@ -417,7 +417,7 @@ async def pod_ai_selection_put_route(
     x_consent_token: Optional[str] = Header(default=None, alias="X-Consent-Token"),
     authorization: Optional[str] = Header(default=None),
 ) -> Any:
-    from hushh_mcp.services.pod_session_authority import SCOPE_POD_CONFIG  # noqa: PLC0415
+    from hushh_mcp.services.pod_session_authority import SCOPE_POD_CONFIG
 
     return await run_ai_selection_put(
         read_envelope=lambda: _envelope(request),
@@ -433,7 +433,7 @@ async def pod_ai_selection_activate_route(
     x_consent_token: Optional[str] = Header(default=None, alias="X-Consent-Token"),
     authorization: Optional[str] = Header(default=None),
 ) -> Any:
-    from hushh_mcp.services.pod_session_authority import SCOPE_POD_CONFIG  # noqa: PLC0415
+    from hushh_mcp.services.pod_session_authority import SCOPE_POD_CONFIG
 
     return await run_ai_selection_activate(
         read_body=lambda: _envelope(request),
@@ -449,7 +449,7 @@ async def pod_ai_selection_deactivate_route(
     authorization: Optional[str] = Header(default=None),
     verify_default: bool = False,
 ) -> dict:
-    from hushh_mcp.services.pod_session_authority import SCOPE_POD_CONFIG  # noqa: PLC0415
+    from hushh_mcp.services.pod_session_authority import SCOPE_POD_CONFIG
 
     return await run_ai_selection_deactivate(
         verify_default=verify_default,
@@ -467,7 +467,7 @@ async def pod_ai_selection_delete_route(
     provider: Optional[str] = None,
     deactivate_only: bool = False,
 ) -> dict:
-    from hushh_mcp.services.pod_session_authority import SCOPE_POD_CONFIG  # noqa: PLC0415
+    from hushh_mcp.services.pod_session_authority import SCOPE_POD_CONFIG
 
     return await run_ai_selection_delete(
         verify_default=verify_default,
@@ -485,7 +485,7 @@ async def pod_ai_selection_default_route(
     x_consent_token: Optional[str] = Header(default=None, alias="X-Consent-Token"),
     authorization: Optional[str] = Header(default=None),
 ) -> dict:
-    from hushh_mcp.services.pod_session_authority import SCOPE_POD_CONFIG  # noqa: PLC0415
+    from hushh_mcp.services.pod_session_authority import SCOPE_POD_CONFIG
 
     door = await _owner_local_door(
         x_consent_token, authorization, scope=SCOPE_POD_CONFIG, held=True
@@ -504,7 +504,7 @@ async def pod_ai_selection_get_route(
     x_consent_token: Optional[str] = Header(default=None, alias="X-Consent-Token"),
     authorization: Optional[str] = Header(default=None),
 ) -> dict:
-    from hushh_mcp.services.pod_session_authority import SCOPE_POD_STATUS  # noqa: PLC0415
+    from hushh_mcp.services.pod_session_authority import SCOPE_POD_STATUS
 
     return await run_ai_selection_get(
         **await _owner_local_door(

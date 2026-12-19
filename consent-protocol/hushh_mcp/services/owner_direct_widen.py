@@ -58,7 +58,7 @@ def _clean(value: Any) -> str:
 
 
 def _service_name(row: dict, metadata: dict) -> str:
-    from hushh_mcp.services.gcp_backend import _service_name as derive  # noqa: PLC0415
+    from hushh_mcp.services.gcp_backend import _service_name as derive
 
     return _clean(metadata.get("service")) or derive(_clean(row.get("hushh_id")))
 
@@ -112,7 +112,7 @@ def bootstrap_run_client(row: dict) -> Any:
         has_hosted_evidence,
         retained_hosted_placement,
     )
-    from hushh_mcp.services.user_gcp_backend import UserGcpBackend  # noqa: PLC0415
+    from hushh_mcp.services.user_gcp_backend import UserGcpBackend
 
     if has_hosted_evidence(row):
         placement = retained_hosted_placement(row)
@@ -140,7 +140,7 @@ def bootstrap_run_client(row: dict) -> Any:
 def _db(db: Any) -> Any:
     if db is not None:
         return db
-    from db.db_client import get_db  # noqa: PLC0415
+    from db.db_client import get_db
 
     return get_db()
 
@@ -253,7 +253,7 @@ async def clear_direct_ingress_blocker(user_id: str, *, db: Any = None) -> bool:
 
 async def _open_service(client: Any, due: dict[str, str]) -> Optional[dict]:
     """Bind the public invoker, then ingress ``all``; the Ready service, or None."""
-    from hushh_mcp.services.gcp_run_client import GcpRunClient  # noqa: PLC0415
+    from hushh_mcp.services.gcp_run_client import GcpRunClient
 
     name, uid = due["service"], due["service_uid"]
     service = await asyncio.to_thread(client.get_service, name)
@@ -309,11 +309,11 @@ async def widen_existing_if_due(
         logger.warning("owner_direct_widen.url_changed")
         return "url_changed"
     if key_refresher is None:
-        from hushh_mcp.services.pod_key_collector import refresh_pod_key  # noqa: PLC0415
+        from hushh_mcp.services.pod_key_collector import refresh_pod_key
 
         key_refresher = refresh_pod_key
     await key_refresher(row)
-    from hushh_mcp.services.personal_agent_direct_admission import (  # noqa: PLC0415
+    from hushh_mcp.services.personal_agent_direct_admission import (
         promote_internal_to_external,
     )
 
@@ -331,7 +331,7 @@ async def widen_existing_if_due(
 async def _run_widen(user_id: str, row: Optional[dict], db: Any) -> str:
     try:
         if row is None:
-            from hushh_mcp.services.personal_agent_registry_repo import (  # noqa: PLC0415
+            from hushh_mcp.services.personal_agent_registry_repo import (
                 PersonalAgentRegistryRepo,
             )
 
@@ -342,7 +342,7 @@ async def _run_widen(user_id: str, row: Optional[dict], db: Any) -> str:
         if not await claim_widen_attempt(row, due, db=db):
             return "not_claimed"
         return await widen_existing_if_due(row, db=db)
-    except Exception as exc:  # noqa: BLE001 - the marker's backoff retries
+    except Exception as exc:
         logger.warning("owner_direct_widen.failed %s", type(exc).__name__)
         return "failed"
     finally:

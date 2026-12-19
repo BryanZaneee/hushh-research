@@ -61,7 +61,7 @@ from typing import Any, Optional
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from hushh_mcp.services.gcp_backend import _liveness_mode, _rendered_min_scale  # noqa: E402
+from hushh_mcp.services.gcp_backend import _liveness_mode, _rendered_min_scale
 
 _VALID = ("warm", "economy")
 
@@ -127,12 +127,12 @@ def _read_service(row: dict[str, Any]) -> tuple[Optional[dict[str, Any]], str]:
             session = _bootstrap_session(bootstrap_sa)
         else:
             session = _operator_session()
-    except Exception as exc:  # noqa: BLE001 - an unreadable pod is reported, never assumed
+    except Exception as exc:
         return None, f"credential unavailable: {type(exc).__name__}"
 
     try:
         response = session.get(_service_url(project, region, service), timeout=60)
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         return None, f"service unreachable: {type(exc).__name__}"
     if response.status_code == 404:
         return None, "service does not exist (reaped or never created)"

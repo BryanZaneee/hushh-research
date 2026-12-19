@@ -113,7 +113,7 @@ async def prepare_exchange(
             request=payload,
         )
         return result.to_dict()
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _http(exc) from exc
 
 
@@ -127,7 +127,7 @@ async def allow_and_seal_envelope(
             owner_user_id=str(token["user_id"]),
             payload=payload,
         )
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _http(exc) from exc
 
 
@@ -143,7 +143,7 @@ async def list_envelopes(
             role=role,
             limit=limit,
         )
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _http(exc) from exc
 
 
@@ -157,7 +157,7 @@ async def get_envelope_status(
             envelope_id=envelope_id,
             actor_user_id=actor_user_id,
         )
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _http(exc) from exc
 
 
@@ -171,7 +171,7 @@ async def open_released_envelope(
             envelope_id=envelope_id,
             recipient_user_id=actor_user_id,
         )
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _http(exc) from exc
 
 
@@ -185,7 +185,7 @@ async def cancel_or_revoke_envelope(
             envelope_id=envelope_id,
             actor_user_id=str(token["user_id"]),
         )
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _http(exc) from exc
 
 
@@ -201,7 +201,7 @@ async def list_secret_shares(
             secret_id=secret_id,
             limit=limit,
         )
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _http(exc) from exc
 
 
@@ -215,7 +215,7 @@ async def create_secret_share(
             owner_user_id=actor_user_id,
             payload=payload,
         )
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _http(exc) from exc
 
 
@@ -232,7 +232,7 @@ async def access_secret_share(
             action=payload.action,
             reason=payload.reason,
         )
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _http(exc) from exc
 
 
@@ -246,7 +246,7 @@ async def revoke_secret_share(
             share_id=share_id,
             owner_user_id=actor_user_id,
         )
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _http(exc) from exc
 
 
@@ -261,7 +261,7 @@ async def cascade_wipe_secret_shares(
             secret_id=payload.secret_id,
             reason=payload.reason,
         )
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _http(exc) from exc
 
 
@@ -275,7 +275,7 @@ async def get_secret_share_audit_history(
             share_id=share_id,
             owner_user_id=actor_user_id,
         )
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _http(exc) from exc
 
 
@@ -289,5 +289,5 @@ async def verify_secret_share_audit_chain(
             share_id=share_id,
             owner_user_id=actor_user_id,
         )
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise _http(exc) from exc

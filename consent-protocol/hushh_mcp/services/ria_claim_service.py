@@ -584,7 +584,7 @@ async def enrich_business_location(
     for query, source in public_place_queries(reference_metadata):
         try:
             place = await service.resolve_place(query=query)
-        except Exception:  # noqa: BLE001 - enrichment never fails a claim
+        except Exception:
             logger.info("ria.claim_place_lookup_failed", exc_info=True)
             continue
         postal = str(place.get("postal_code") or "").strip()
@@ -839,7 +839,7 @@ class RIAClaimService:
             try:
                 fetched = await self._client.advisor_record(individual_crd)
                 advisor_record = _shape_advisor_record(fetched.get("individual"))
-            except Exception as exc:  # noqa: BLE001 - enrichment is best-effort
+            except Exception as exc:
                 # A claim must never fail because the profile could not be
                 # enriched. Any upstream fault, timeout, or shape change leaves
                 # the person claimed with a thinner profile rather than blocked.
@@ -965,7 +965,7 @@ class RIAClaimService:
                 claim_type=claim_type,
                 reference_metadata=reference_metadata,
             )
-        except Exception:  # noqa: BLE001 - dossier is best-effort; the claim stands
+        except Exception:
             logger.warning("ria.dossier_dispatch_failed", exc_info=True)
             return None
 
@@ -1270,7 +1270,7 @@ class RIAClaimService:
                 confidence=1.0,
                 metadata={"regulator_profile": facts},
             )
-        except Exception as exc:  # noqa: BLE001 - enrichment is best-effort
+        except Exception as exc:
             logger.info("ria.claim_pkm_event_skipped error=%s", type(exc).__name__)
 
         try:
@@ -1279,7 +1279,7 @@ class RIAClaimService:
             await get_pkm_service().update_domain_summary(
                 user_id, "ria", {"has_regulator_profile": True}
             )
-        except Exception as exc:  # noqa: BLE001 - enrichment is best-effort
+        except Exception as exc:
             logger.info("ria.claim_pkm_summary_skipped error=%s", type(exc).__name__)
 
         try:
@@ -1293,7 +1293,7 @@ class RIAClaimService:
                     user_id=user_id,
                     setup_capability_ids=sorted({*capability_ids, "ria"}),
                 )
-        except Exception as exc:  # noqa: BLE001 - enrichment is best-effort
+        except Exception as exc:
             logger.info("ria.claim_setup_mirror_skipped error=%s", type(exc).__name__)
 
         try:
@@ -1309,5 +1309,5 @@ class RIAClaimService:
                 ria_profile_id=ria_profile_id,
                 reference_metadata=reference_metadata or {},
             )
-        except Exception as exc:  # noqa: BLE001 - enrichment is best-effort
+        except Exception as exc:
             logger.info("ria.claim_brochure_dispatch_skipped error=%s", type(exc).__name__)

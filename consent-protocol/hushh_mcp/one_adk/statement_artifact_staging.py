@@ -77,7 +77,7 @@ async def cleanup_staged_statement_artifact(
                 session_id=session_id,
                 filename=stale_name,
             )
-        except Exception:  # noqa: BLE001 - best-effort raw byte cleanup
+        except Exception:
             pass
 
 
@@ -557,7 +557,7 @@ async def commit_staged_statement_artifact(
                 "holding_diff_preview": diff_preview,
             }
         )
-    except Exception as exc:  # noqa: BLE001 - clean up raw statement bytes on commit failure
+    except Exception as exc:
         await cleanup_staged_statement_artifact(
             artifact_service,
             owner_id=owner_id,

@@ -104,6 +104,6 @@ async def request_review(request_id: UUID, owner: Owner = Depends(_owner)):
     try:
         # The owner's push is queued with the ask; this only shortens the wait.
         await wake_drive_work("sharing")
-    except Exception as error:  # noqa: BLE001 - the ask already committed.
+    except Exception as error:
         logger.warning("drive_review_request.wake_failed %s", type(error).__name__)
     return result

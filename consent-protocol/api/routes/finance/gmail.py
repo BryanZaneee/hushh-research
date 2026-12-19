@@ -648,10 +648,10 @@ def _temporary_unavailable_message(operation: str) -> str:
 
 
 def _to_http_exception(exc: Exception, *, operation: str) -> HTTPException:
-    from hushh_mcp.services.google_connection_service import (  # noqa: PLC0415
+    from hushh_mcp.services.google_connection_service import (
         GoogleConnectionError,
     )
-    from hushh_mcp.services.google_connector_transition_store import (  # noqa: PLC0415
+    from hushh_mcp.services.google_connector_transition_store import (
         TransitionRefused,
     )
 

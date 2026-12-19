@@ -216,7 +216,7 @@ def _query_series(project: str, service: str, metric: str, window: str) -> dict[
     # `requests` rather than urllib: it ships its own CA bundle, and the stdlib
     # opener fails CERTIFICATE_VERIFY_FAILED on a stock macOS Python. The repo's
     # other operator scripts already use it for the same reason.
-    import requests  # noqa: PLC0415
+    import requests
 
     code, token = _sh(["gcloud", "auth", "print-access-token"])
     if code != 0 or not token.strip():

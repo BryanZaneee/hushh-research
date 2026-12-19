@@ -77,7 +77,7 @@ def resolve_key(
         if not resolved:
             raise ValueError("KMS returned empty plaintext")
         return resolved
-    except Exception as exc:  # noqa: BLE001 -- surface as fail-closed or fail-safe per `strict`
+    except Exception as exc:
         if strict:
             raise RuntimeError(f"KMS unwrap failed for {label}: {exc}") from exc
         logger.warning("KMS unwrap failed for %s (%s); falling back to plaintext env", label, exc)

@@ -463,7 +463,7 @@ async def _run_reconciler_llm(
             await session_service.delete_session(
                 app_name=app.name, user_id=user_id, session_id=session_id
             )
-        except Exception:  # noqa: BLE001 - best-effort cleanup before closing runner
+        except Exception:
             pass
         await _close_runner(runner)
     return _decode("".join(raw_chunks), output_schema)

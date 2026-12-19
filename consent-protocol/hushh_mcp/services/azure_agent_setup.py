@@ -76,7 +76,7 @@ class AzureSetupResult:
 
 def hub_caller_identity() -> str:
     """The hub's Google identity the agent's wall admits (same as the GCP tier)."""
-    import os  # noqa: PLC0415
+    import os
 
     value = (os.getenv("HUSSH_CONSENT_PLANE_SA") or "").strip()
     return value.removeprefix("serviceAccount:").strip()
@@ -132,7 +132,7 @@ def setup_nonce(arm: ArmClient, *, subscription_id: str, spec: PodSpec, adopt: b
     """
     if not adopt:
         return bound_nonce(arm, subscription_id=subscription_id, hushh_id=spec.hushh_id)
-    from hushh_mcp.services.azure_hosting_rebuild import survey_custody  # noqa: PLC0415
+    from hushh_mcp.services.azure_hosting_rebuild import survey_custody
 
     return survey_custody(
         arm,
@@ -201,7 +201,7 @@ def _await_health(fqdn: str, *, http: Any, sleep: Callable[[float], None]) -> bo
         try:
             if http.get(f"https://{fqdn}/health", timeout=10).status_code == 200:
                 return True
-        except Exception:  # noqa: BLE001 - a cold start refuses connections for a while
+        except Exception:
             continue
     return False
 
@@ -364,7 +364,7 @@ def run_agent_setup(
         raise
     advance("proving")
     if http is None:
-        import requests  # type: ignore[import-untyped]  # noqa: PLC0415
+        import requests  # type: ignore[import-untyped]
 
         http = requests
     plan = result.plan or plan_for(inputs)

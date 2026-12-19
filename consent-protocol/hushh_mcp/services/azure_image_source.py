@@ -69,7 +69,7 @@ HubIdentity = Callable[[], tuple[str, str]]
 def _session(session: Any) -> Any:
     if session is not None:
         return session
-    import requests  # type: ignore[import-untyped]  # noqa: PLC0415
+    import requests  # type: ignore[import-untyped]
 
     return requests
 
@@ -77,7 +77,7 @@ def _session(session: Any) -> Any:
 def _hub_identity(hub_identity: Optional[HubIdentity]) -> tuple[str, str]:
     if hub_identity is not None:
         return hub_identity()
-    from hushh_mcp.services.pod_image_copy import attached_identity  # noqa: PLC0415
+    from hushh_mcp.services.pod_image_copy import attached_identity
 
     token, email = attached_identity()
     return str(token), str(email)
@@ -159,7 +159,7 @@ def mint_reader_token(
     """
     try:
         hub_token, hub_email = _hub_identity(hub_identity)
-    except Exception as exc:  # noqa: BLE001 - no acting identity is a typed refusal
+    except Exception as exc:
         logger.warning("azure_image_source.hub_identity_unavailable err=%s", type(exc).__name__)
         raise _reader_unavailable() from exc
     if hub_email.strip().lower() == reader.lower():
@@ -169,7 +169,7 @@ def mint_reader_token(
         )
     try:
         status, token = _generate_access_token(reader, hub_token, _session(session))
-    except Exception as exc:  # noqa: BLE001 - an unreachable IAM is a typed refusal
+    except Exception as exc:
         logger.warning("azure_image_source.reader_token_failed err=%s", type(exc).__name__)
         raise _reader_unavailable() from exc
     if not token or token == hub_token:
@@ -236,7 +236,7 @@ def source_is_public(registry: str, repository: str, digest: str, *, session: An
             if not token:
                 return False
             response = _head_manifest(http, registry, repository, digest, token)
-    except Exception as exc:  # noqa: BLE001 - an unreachable source is not a public one
+    except Exception as exc:
         logger.info("azure_image_source.anonymous_probe_failed err=%s", type(exc).__name__)
         return False
     return getattr(response, "status_code", 0) == 200
@@ -248,7 +248,7 @@ def _read_status(token: str, registry: str, repository: str, digest: str, sessio
         return 0
     try:
         response = _head_manifest(_session(session), registry, repository, digest, token)
-    except Exception as exc:  # noqa: BLE001 - an unreachable source is not a readable one
+    except Exception as exc:
         logger.info("azure_image_source.reader_probe_failed err=%s", type(exc).__name__)
         return 0
     return int(getattr(response, "status_code", 0) or 0)

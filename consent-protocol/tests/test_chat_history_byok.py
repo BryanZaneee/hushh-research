@@ -267,7 +267,7 @@ def _app(observed: dict):
         return {}
 
     @app.middleware("http")
-    async def capture(request, call_next):  # noqa: ANN001
+    async def capture(request, call_next):
         observed["headers"] = dict(request.headers)
         return await call_next(request)
 
@@ -459,11 +459,11 @@ async def test_durable_manager_finds_thread_with_one_exact_read(monkeypatch) -> 
 
 
 class _RecordingDb:
-    def __init__(self, rows=None):  # noqa: ANN001
+    def __init__(self, rows=None):
         self.rows = rows or []
         self.calls: list[tuple[str, dict]] = []
 
-    def execute_raw(self, sql: str, params: dict):  # noqa: ANN001
+    def execute_raw(self, sql: str, params: dict):
         self.calls.append((" ".join(sql.split()), dict(params)))
         return SimpleNamespace(data=list(self.rows))
 
@@ -596,7 +596,7 @@ async def test_mcp_review_refuses_instead_of_reporting_an_outage() -> None:
     from api.routes.external_connectors import _mcp_review_response
     from hushh_mcp.services.chat_key import ChatKeyUnavailableError
 
-    async def needs_history(**_kwargs):  # noqa: ANN003
+    async def needs_history(**_kwargs):
         raise ChatKeyUnavailableError("Unlock your vault to open chat history.")
 
     with pytest.raises(ChatKeyUnavailableError):
@@ -668,7 +668,7 @@ async def test_agent_run_ends_with_an_error_rather_than_stream_the_key(monkeypat
     from tests.helpers.chat_keys import bound_request_chat_key
     from tests.test_agui_turn_timing import _input
 
-    async def leaking_run(self, input):  # noqa: ANN001
+    async def leaking_run(self, input):
         yield StateSnapshotEvent(type=EventType.STATE_SNAPSHOT, snapshot={"k": PERSON_KEY.hex()})
         yield TextMessageContentEvent(
             type=EventType.TEXT_MESSAGE_CONTENT, message_id="m", delta="after"
@@ -734,7 +734,7 @@ async def test_stream_maps_a_stringified_key_error_to_the_recovery_message(monke
     )
     from tests.test_agui_turn_timing import _input
 
-    async def failing_background_run(self, input):  # noqa: ANN001
+    async def failing_background_run(self, input):
         # What ag_ui_adk emits when its background task raises the key error.
         yield RunErrorEvent(
             message="Chat history did not open with this vault.",

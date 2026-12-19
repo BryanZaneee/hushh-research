@@ -142,7 +142,7 @@ class MemoryReviewSink:
 
 def build_review_tools(sink: MemoryReviewSink) -> list[Any]:
     """ADK function tools bound to ``sink``. Docstrings are what the model reads."""
-    from google.adk.tools import FunctionTool  # noqa: PLC0415
+    from google.adk.tools import FunctionTool
 
     def remember(fact: str) -> dict:
         """Save one durable fact about the person, in one plain sentence.

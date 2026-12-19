@@ -90,14 +90,14 @@ class _CapturingRunClient:
         self.created: list[dict] = []
         self.invoker_bindings: list[tuple[str, str]] = []
 
-    def get_service(self, name):  # noqa: ARG002 - nothing exists before first provision
+    def get_service(self, name):
         return None
 
     def create_service(self, config):
         self.created.append(config)
         return {"metadata": {"uid": "created-uid"}}
 
-    def wait_ready(self, name, *, expected_uid):  # noqa: ARG002
+    def wait_ready(self, name, *, expected_uid):
         assert expected_uid == "created-uid"
         return True, {"status": {"url": "https://one-pod-ha1abc.run.app"}}
 
@@ -141,7 +141,7 @@ class _ServiceClient:
     def __init__(self, svc):
         self._svc = svc
 
-    def get_service(self, name):  # noqa: ARG002
+    def get_service(self, name):
         return self._svc
 
     @staticmethod
@@ -196,12 +196,12 @@ class _FakeRegistry(ProvisionAdmissionFake):
     async def get(self, user_id):
         return self.rows.get(user_id)
 
-    async def tombstone_exists(self, hushh_id):  # noqa: ARG002
+    async def tombstone_exists(self, hushh_id):
         return False
 
 
 class _FakeGrant:
-    async def issue_standing_pkm_read(self, user_id, *, ledger=None):  # noqa: ARG002
+    async def issue_standing_pkm_read(self, user_id, *, ledger=None):
         return {
             "token": "HCT:fake",
             "expiresAt": 9_999_999_999_999,
@@ -209,7 +209,7 @@ class _FakeGrant:
             "agentId": "personal_agent",
         }
 
-    async def revoke_standing_pkm_read(self, user_id, *, ledger=None):  # noqa: ARG002
+    async def revoke_standing_pkm_read(self, user_id, *, ledger=None):
         return {"revoked": True, "scope": "pkm.read", "agentId": "personal_agent"}
 
 

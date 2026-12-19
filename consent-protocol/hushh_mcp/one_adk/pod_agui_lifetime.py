@@ -370,7 +370,7 @@ class PodTimedADKAgent(TimedADKAgent):
                                 if saw_assistant_text:
                                     try:
                                         await self._run_hook(self._pod_after_run, input)
-                                    except Exception:  # noqa: BLE001 - never overwrite streamed answer
+                                    except Exception:
                                         logger.warning("pod_chat.after_run_degraded_after_stream")
                                 else:
                                     await self._run_hook(self._pod_after_run, input)

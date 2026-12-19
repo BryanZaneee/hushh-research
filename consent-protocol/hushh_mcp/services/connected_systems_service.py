@@ -2080,7 +2080,7 @@ class ConnectedSystemsService:
         self._schema_refresh_tasks.pop(key, None)
         try:
             task.result()
-        except Exception:  # noqa: BLE001 - stale display remains safe on refresh failure
+        except Exception:
             logger.info("crm_schema.background_refresh_failed cache_key=%s", key)
 
     def _require_operation(

@@ -32,7 +32,7 @@ def _submit(callback: Callable[[], T]) -> Future[T | None] | None:
     def run() -> T | None:
         try:
             return callback()
-        except Exception:  # noqa: BLE001 - late failures must not log private diagnostics
+        except Exception:
             return None
         finally:
             _capacity.release()
@@ -48,7 +48,7 @@ def _optional_sync(callback: Callable[[], T]) -> T | None:
     try:
         future = _submit(callback)
         return future.result(timeout=0.3) if future else None
-    except Exception:  # noqa: BLE001 - checkout, SQL and capacity loss are optional
+    except Exception:
         return None
 
 
@@ -57,7 +57,7 @@ async def _optional_async(callback: Callable[[], T]) -> T | None:
         future = _submit(callback)
         if future:
             return await asyncio.wait_for(asyncio.shield(asyncio.wrap_future(future)), timeout=0.3)
-    except Exception:  # noqa: BLE001 - measurement never gates a product operation
+    except Exception:
         pass
     return None
 

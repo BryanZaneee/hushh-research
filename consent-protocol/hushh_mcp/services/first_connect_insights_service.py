@@ -277,7 +277,7 @@ async def collect_drive(
     reader = factory(user_id=user_id, require_access=require_access)
     try:
         result = await reader.find(query=[], recent=True, max_results=25, title_only=True)
-    except Exception as error:  # noqa: BLE001 - any Drive refusal means "not readable here"
+    except Exception as error:
         raise SourceUnreadable(type(error).__name__) from None
     await require_access()
     return {
@@ -421,7 +421,7 @@ async def offer_first_connect_insights(
     except PermissionError:
         await store.settle(user_id, source, "failed")
         raise
-    except Exception as error:  # noqa: BLE001 - provider detail never leaves the server
+    except Exception as error:
         logger.warning(
             "one.first_connect_insights_read_failed source=%s error=%s",
             source,
@@ -446,7 +446,7 @@ async def offer_first_connect_insights(
     except PermissionError:
         await store.settle(user_id, source, "failed")
         raise
-    except Exception as error:  # noqa: BLE001 - model FAILURE: retry after the window
+    except Exception as error:
         logger.warning(
             "one.first_connect_insights_gene_failed source=%s error=%s",
             source,

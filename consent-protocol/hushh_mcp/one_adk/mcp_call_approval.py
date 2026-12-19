@@ -195,7 +195,7 @@ async def supersede_unanswered_reviews(
         await (store or ActionDirectiveStore()).cancel_unconfirmed_adk_chat(
             user_id=owner_id, session_id=conversation_id, action_id=MCP_ACTION_ID
         )
-    except Exception:  # noqa: BLE001 - expiry still bounds an undisarmed review
+    except Exception:
         logger.warning("one.mcp_review_supersede_failed")
 
 

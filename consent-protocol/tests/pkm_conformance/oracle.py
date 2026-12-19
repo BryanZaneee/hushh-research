@@ -202,7 +202,7 @@ async def scenario_commit_id_never_binds_two_payloads(peer: ConformancePeer) -> 
                 fingerprint=FINGERPRINT_B,
             )
         )
-    except Exception as exc:  # noqa: BLE001 - the assertion is on the message
+    except Exception as exc:
         raised = exc
     assert raised is not None, "a reused commit id with a different payload was accepted"
     assert "pkm_commit_id_binding_mismatch" in str(raised)

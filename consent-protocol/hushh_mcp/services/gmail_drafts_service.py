@@ -533,7 +533,7 @@ async def send_gmail_draft(
             message_id=message_id,
             thread_id=thread_id if isinstance(thread_id, str) else None,
         )
-    except Exception:  # noqa: BLE001 - delivered; the ledger must not claim otherwise
+    except Exception:
         return await unknown("terminal_persist_failed")
     return {"state": "sent", "action_id": action_id}
 

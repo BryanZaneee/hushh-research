@@ -66,7 +66,7 @@ def create_finance_share(service, owner, body):
                     "grant_id": str(item.grantId),
                 },
             )
-        except Exception:  # noqa: BLE001 - committed grant must remain delivered
+        except Exception:
             pass
     return delivered
 

@@ -123,7 +123,7 @@ async def note_subscription_offer(
         await record_subscription_offer(jobs, user_id=user_id, job_id=job_id, offer=offer)
     except JobSuperseded:
         raise
-    except Exception as exc:  # noqa: BLE001 - a missing notice must never stop a setup
+    except Exception as exc:
         logger.info("azure_subscription_offer.unrecorded err=%s", type(exc).__name__)
         return None
     logger.info(

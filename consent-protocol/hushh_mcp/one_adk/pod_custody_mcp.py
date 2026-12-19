@@ -63,7 +63,7 @@ def _same_origin(a: str, b: str) -> bool:
 
 
 async def _http_get_json(url: str) -> tuple[int, dict]:
-    import httpx  # noqa: PLC0415
+    import httpx
 
     async with httpx.AsyncClient(timeout=10.0, follow_redirects=False) as client:
         response = await client.get(url)
@@ -95,7 +95,7 @@ class CustodyMcpTokens:
     def _log(self) -> Any:
         if self._log_resolver is not None:
             return self._log_resolver()
-        from hushh_mcp.services.pod_memory_service import _resolve_log  # noqa: PLC0415
+        from hushh_mcp.services.pod_memory_service import _resolve_log
 
         return _resolve_log()
 
@@ -116,12 +116,12 @@ class CustodyMcpTokens:
                 if current is None or current.credential_id != credential.credential_id:
                     return None
                 return await self._token(current)
-            except Exception as exc:  # noqa: BLE001 - never expose discovery/provider credentials
+            except Exception as exc:
                 logger.info("pod_custody_mcp.unavailable reason=%s", type(exc).__name__)
                 return None
 
     async def _token(self, credential: store.ConnectorCredential) -> Optional[tuple[str, int]]:
-        from hushh_mcp.services.pod_connector_tokens import _advance_or_false  # noqa: PLC0415
+        from hushh_mcp.services.pod_connector_tokens import _advance_or_false
 
         mcp = credential.mcp or {}
         issuer, client_id = str(mcp.get("issuer") or ""), str(mcp.get("clientId") or "")
@@ -203,8 +203,8 @@ def _held_custody() -> list[store.ConnectorCredential]:
 
 async def custody_configurations(tokens: Optional[CustodyMcpTokens] = None) -> list[dict]:
     """Turn configurations for every curated connector whose login this agent holds."""
-    from hushh_mcp.one_adk.mcp_turn_scope import validate_mcp_turn_configurations  # noqa: PLC0415
-    from hushh_mcp.services.pod_owner_cloud import private_pod_runtime  # noqa: PLC0415
+    from hushh_mcp.one_adk.mcp_turn_scope import validate_mcp_turn_configurations
+    from hushh_mcp.services.pod_owner_cloud import private_pod_runtime
 
     if not private_pod_runtime():
         return []
@@ -233,7 +233,7 @@ async def custody_configurations(tokens: Optional[CustodyMcpTokens] = None) -> l
         }
         try:
             validate_mcp_turn_configurations([record])
-        except Exception:  # noqa: BLE001 - an unadmittable record is left out, never relaxed
+        except Exception:
             logger.info("pod_custody_mcp.refused connector=%s", credential.connector_id)
             continue
         records.append(record)
@@ -278,9 +278,9 @@ def custody_configuration_admissions(records: list[dict]) -> dict[str, Callable[
 def _configuration_admission(
     record: dict, credential: store.ConnectorCredential
 ) -> Callable[[dict], None]:
-    import json  # noqa: PLC0415
+    import json
 
-    from hushh_mcp.services.external_mcp_client import ExternalMcpError  # noqa: PLC0415
+    from hushh_mcp.services.external_mcp_client import ExternalMcpError
 
     fingerprint = hashlib.sha256(json.dumps(record, sort_keys=True).encode()).digest()
     connector, identifier, generation = (
@@ -306,7 +306,7 @@ def _configuration_admission(
                 and held.credential_id == identifier
                 and held.generation == generation
             )
-        except Exception:  # noqa: BLE001 - a missing or unreadable custody is unavailable
+        except Exception:
             same_record = current = False
         if not same_record or not current:
             raise ExternalMcpError("Connector connection changed.", code="MCP_CONNECTION_CHANGED")
@@ -319,7 +319,7 @@ async def private_turn_connectors(
     device: list[dict],
 ) -> tuple[list[dict], dict[str, Callable[[dict], None]]]:
     """This turn's connectors. One that cannot be trusted is left out, never fatal."""
-    from hushh_mcp.services.external_mcp_client import ExternalMcpError  # noqa: PLC0415
+    from hushh_mcp.services.external_mcp_client import ExternalMcpError
 
     if not await store.ensure_loaded():
         # Without the full list of held logins, a device record cannot be told apart

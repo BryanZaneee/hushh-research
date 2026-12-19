@@ -239,7 +239,7 @@ async def list_recent_messages(
     bounded_limit = max(1, min(int(limit or 10), 25))
     try:
         state = await _load_messages_state(owner)
-    except Exception:  # noqa: BLE001
+    except Exception:
         return {
             "status": "unavailable",
             "code": "MESSAGES_UNAVAILABLE",
@@ -287,7 +287,7 @@ async def read_message_thread(
     bounded_limit = max(1, min(int(limit or 15), 25))
     try:
         state = await _load_messages_state(owner)
-    except Exception:  # noqa: BLE001
+    except Exception:
         return {
             "status": "unavailable",
             "code": "MESSAGES_UNAVAILABLE",
@@ -340,7 +340,7 @@ async def list_circle_messages(
     bounded_limit = max(1, min(int(limit or 15), 25))
     try:
         state = await _load_circle_chat_state(owner)
-    except Exception:  # noqa: BLE001
+    except Exception:
         return {
             "status": "unavailable",
             "code": "CIRCLE_CHAT_UNAVAILABLE",
@@ -435,7 +435,7 @@ async def list_circle_members(
         return err or {"status": "blocked", "code": "MESSAGES_AUTH_REQUIRED"}
     try:
         all_circles = verified_circle_rosters(await _load_circle_chat_state(owner))
-    except Exception:  # noqa: BLE001
+    except Exception:
         return {
             "status": "unavailable",
             "code": "CIRCLE_ROSTER_UNAVAILABLE",
@@ -579,7 +579,7 @@ async def propose_send_message(
                 raise ValueError("recipient unavailable")
             resolved_name = str(matched.get("peerDisplayName") or resolved_name)
             can_send = bool(matched.get("canSend", True))
-    except Exception:  # noqa: BLE001 - don't guess when the owner feed is unavailable
+    except Exception:
         return {
             "status": "unavailable",
             "code": "MESSAGES_UNAVAILABLE",
@@ -605,7 +605,7 @@ async def propose_send_message(
                 }
             if not resolved_person_ref and matches:
                 resolved_person_ref, resolved_name = next(iter(matches.items()))
-        except Exception:  # noqa: BLE001
+        except Exception:
             return {
                 "status": "unavailable",
                 "code": "MESSAGES_UNAVAILABLE",
@@ -726,7 +726,7 @@ async def propose_send_circle_message(
             or not member_names
         ):
             raise ValueError("circle audience unavailable")
-    except Exception:  # noqa: BLE001
+    except Exception:
         return {
             "status": "unavailable",
             "code": "CIRCLE_ROSTER_UNAVAILABLE",

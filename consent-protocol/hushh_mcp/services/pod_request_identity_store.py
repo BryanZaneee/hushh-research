@@ -109,7 +109,7 @@ class PodRequestIdentityStore:
     def _db(self) -> Any:
         if self._client is not None:
             return self._client
-        from db.db_client import get_db  # noqa: PLC0415
+        from db.db_client import get_db
 
         return get_db()
 
@@ -133,7 +133,7 @@ class PodRequestIdentityStore:
             _LAST_PRUNE[0] = now
         try:
             await asyncio.to_thread(self._db().execute_raw, _PRUNE_NONCES_SQL, {})
-        except Exception as exc:  # noqa: BLE001 - expired rows are already refused by the window
+        except Exception as exc:
             logger.info("pod_request_identity.prune_failed %s", type(exc).__name__)
 
     async def latch_signed(self, *, hushh_id: str, kid: str) -> bool:
@@ -191,7 +191,7 @@ def signing_key_columns(public_key_b64: Optional[str], key_id: Optional[str]) ->
     """
     if not public_key_b64 and not key_id:
         return {}
-    from hushh_mcp.services.pod_request_signing import (  # noqa: PLC0415
+    from hushh_mcp.services.pod_request_signing import (
         is_signing_public_key,
         signing_key_id,
     )
@@ -238,5 +238,5 @@ async def bind_published_signing_key(
         await bind_pod_signing_key(
             row, user_id=user_id, pod_pubkey=pod_pubkey, signing=signing, rotate=True
         )
-    except Exception as exc:  # noqa: BLE001 - provisioning already succeeded
+    except Exception as exc:
         logger.warning("pod_request_identity.signing_key_unbound %s", type(exc).__name__)

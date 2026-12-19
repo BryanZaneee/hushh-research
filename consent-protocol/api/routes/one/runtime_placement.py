@@ -42,7 +42,7 @@ async def observe_managed_cloud(
         observed = runtime.registry_host_snapshot(
             await read_optional_placement(repo, user_id, table="personal_agent_registry")
         )
-    except Exception:  # noqa: BLE001 - unreadable placement is not absent placement
+    except Exception:
         raise runtime._cloud_status_unavailable() from None
     cloud = await runtime.resolve_user_cloud(user_id, registry_row=observed)
     if cloud is not None and cloud.lookup_failed:
@@ -102,7 +102,7 @@ async def switch_hosting_placement(user_id: str, *, target: Literal["own_cloud"]
     if mode == "pending":
         try:
             cleared = await byoc_setup_intent.clear_intent(user_id)
-        except Exception as exc:  # noqa: BLE001 - unreadable intent stays fail-closed
+        except Exception as exc:
             raise _hosting_unavailable() from exc
         if cleared:
             mode = await _placement(user_id)

@@ -1165,7 +1165,7 @@ class OneLocationNearbyPresenceService:
         if self._place_rating_factory is not None:
             try:
                 return self._place_rating_factory()
-            except Exception:  # noqa: BLE001 - see docstring
+            except Exception:
                 logger.warning("nearby_presence.place_rating_factory_failed", exc_info=True)
                 return None
         try:
@@ -1174,7 +1174,7 @@ class OneLocationNearbyPresenceService:
             )
 
             return OneLocationPlaceRatingService()
-        except Exception:  # noqa: BLE001 - see docstring
+        except Exception:
             logger.warning("nearby_presence.place_rating_unavailable", exc_info=True)
             return None
 
@@ -1236,12 +1236,12 @@ class OneLocationNearbyPresenceService:
 
         try:
             previous = self._store.get_last_presence(owner_user_id)
-        except Exception:  # noqa: BLE001 - continuity is a guard, not a gate
+        except Exception:
             previous = None
         if previous:
             try:
                 anchor = _decrypt_anchor(previous)
-            except Exception:  # noqa: BLE001 - see docstring
+            except Exception:
                 anchor = None
             if anchor:
                 previous_lat = anchor.get("latitude")
@@ -1576,7 +1576,7 @@ class OneLocationNearbyPresenceService:
             return None
         try:
             point = service.last_continuity_point(user_id=owner_user_id)
-        except Exception:  # noqa: BLE001 - a guard, not a gate
+        except Exception:
             return None
         if not isinstance(point, dict):
             return None

@@ -97,7 +97,7 @@ def resolve_aws_boto3_client_kwargs(service_name: str) -> dict[str, Any]:
             kwargs["aws_access_key_id"] = "test"
             kwargs["aws_secret_access_key"] = "test"  # noqa: S105 - Floci loopback auth-less token
         if service_name == "s3":
-            from botocore.config import Config  # type: ignore[import-not-found]  # noqa: PLC0415
+            from botocore.config import Config  # type: ignore[import-not-found]
 
             kwargs["config"] = Config(s3={"addressing_style": "path"})
     return kwargs
@@ -187,7 +187,7 @@ class S3ObjectStore:
         client = self._s3()
         try:
             resp = client.get_object(Bucket=self._location.bucket, Key=full_key)
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             code, status = self._error_code(exc)
             if status in {401, 403} or code in {"AccessDenied", "InvalidAccessKeyId"}:
                 raise PodMultiCloudStorageForbidden("S3 refused this pod's identity") from None
@@ -216,7 +216,7 @@ class S3ObjectStore:
             raise ValueError("object version was not issued by this store")
         try:
             resp = client.put_object(**kwargs)
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             code, status = self._error_code(exc)
             if status in {401, 403} or code in {"AccessDenied", "InvalidAccessKeyId"}:
                 raise PodMultiCloudStorageForbidden("S3 refused this pod's identity") from None
@@ -238,7 +238,7 @@ class S3ObjectStore:
         client = self._s3()
         try:
             client.delete_object(Bucket=self._location.bucket, Key=full_key)
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             code, status = self._error_code(exc)
             if status in {401, 403} or code == "AccessDenied":
                 raise PodMultiCloudStorageForbidden("S3 refused this pod's identity") from None
@@ -292,7 +292,7 @@ class S3ObjectStore:
         client = self._s3()
         try:
             resp = client.list_objects_v2(**kwargs)
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             code, status = self._error_code(exc)
             if status in {401, 403} or code in {"AccessDenied", "InvalidAccessKeyId"}:
                 raise PodMultiCloudStorageForbidden("S3 refused this pod's identity") from None
@@ -341,7 +341,7 @@ class PrefixTokenObjectStore:
         token_provider: Optional[Callable[[], tuple[str, int]]] = None,
         session: Any = None,
     ) -> None:
-        from hushh_mcp.services.pod_emulator_endpoints import (  # noqa: PLC0415
+        from hushh_mcp.services.pod_emulator_endpoints import (
             PodEmulatorEndpointError,
             allow_loopback_prefix_http,
             is_loopback_host,
@@ -375,7 +375,7 @@ class PrefixTokenObjectStore:
         ).strip()
         default_hub_url = ""
         if token_provider is None and bearer_token is None:
-            from hushh_mcp.services.pod_hub_client import (  # noqa: PLC0415
+            from hushh_mcp.services.pod_hub_client import (
                 PodHubClient,
                 hub_base_url,
             )
@@ -441,7 +441,7 @@ class PrefixTokenObjectStore:
             try:
                 fresh_token, ttl_seconds = self._token_provider()
                 break
-            except Exception:  # noqa: BLE001
+            except Exception:
                 if attempt == 0:
                     time.sleep(_TRANSIENT_RETRY_BACKOFF_SECONDS)
                     continue
@@ -506,7 +506,7 @@ class PrefixTokenObjectStore:
                         allow_redirects=False,
                         **kwargs,
                     )
-                except Exception:  # noqa: BLE001
+                except Exception:
                     if attempt < max_attempts:
                         time.sleep(_TRANSIENT_RETRY_BACKOFF_SECONDS)
                         continue
@@ -706,7 +706,7 @@ class PrefixTokenObjectStore:
                     raise PodMultiCloudStorageError("prefix batch response returned unexpected key")
                 try:
                     out[rel] = base64.b64decode(encoded, validate=True)
-                except Exception:  # noqa: BLE001
+                except Exception:
                     raise PodMultiCloudStorageError(
                         "prefix batch response payload invalid"
                     ) from None

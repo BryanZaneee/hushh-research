@@ -195,7 +195,7 @@ class PodLiveResumptionStore:
         try:
             authority.validate()
             await self._check_fence()
-        except Exception:  # noqa: BLE001 - fail closed on fence or malformed authority
+        except Exception:
             return None
 
         ref_id = self._verify_ref(resume_ref, authority.hushh_id)
@@ -206,7 +206,7 @@ class PodLiveResumptionStore:
             raw, ver = await self._store.get_bounded_with_generation(
                 blob_path, max_bytes=_MAX_BLOB_BYTES
             )
-        except Exception:  # noqa: BLE001 - storage denial or oversize fails closed
+        except Exception:
             logger.warning("pod_live_resumption_read_failed")
             return None
         if raw is None or ver is ABSENT or len(raw) <= _NONCE_BYTES + 16:

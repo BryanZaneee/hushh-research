@@ -10,14 +10,14 @@ import logging
 import os
 import time
 
-from fastapi import FastAPI, HTTPException, Request  # noqa: E402
-from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
-from fastapi.responses import JSONResponse, RedirectResponse  # noqa: E402
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse, RedirectResponse
 
 from api import database_listener_lifecycle as _listener_lifecycle
 from api.email_router_lifecycle import warm_email_router_for_startup
-from hushh_mcp.runtime_settings import get_app_runtime_settings, pod_mode  # noqa: E402
-from mcp_modules.log_redaction import install_sensitive_log_filter  # noqa: E402
+from hushh_mcp.runtime_settings import get_app_runtime_settings, pod_mode
+from mcp_modules.log_redaction import install_sensitive_log_filter
 
 # Configure logging.
 #
@@ -564,12 +564,12 @@ async def startup_dev_sandbox_custody_bootstrap() -> None:
     if pod_mode():
         return
     try:
-        from hushh_mcp.services.dev_sandbox_custody_bootstrap import (  # noqa: PLC0415
+        from hushh_mcp.services.dev_sandbox_custody_bootstrap import (
             bootstrap_dev_hub_sandbox_custody,
         )
 
         await asyncio.to_thread(bootstrap_dev_hub_sandbox_custody)
-    except Exception as exc:  # noqa: BLE001 - fail-safe so non-sandbox routes still boot
+    except Exception as exc:
         logger.warning(
             "startup.dev_sandbox_custody_bootstrap_failed reason=%s",
             type(exc).__name__,
@@ -670,7 +670,7 @@ async def startup_pool_and_iam_cache() -> None:
 
         try:
             await asyncio.gather(*[_warm_one() for _ in range(min_warm)])
-        except Exception as warm_exc:  # noqa: BLE001 - warm-up is best-effort
+        except Exception as warm_exc:
             logger.warning(
                 "startup.pool_prewarm_failed reason=%s (cold-start cost may apply)",
                 warm_exc,
@@ -1294,7 +1294,7 @@ async def startup_personal_agent_reconcile_worker() -> None:
             # every retry into a no-op -- and provision() re-reads the row anyway.
             try:
                 row = await registry.get(user_id)
-            except Exception:  # noqa: BLE001 - skip the pass; never provision blind
+            except Exception:
                 # The sweep now also returns `connecting` rows, so an unreadable
                 # row might be one whose host is LIVE mid-handshake. Falling
                 # through to provision on a failed read would risk replacing a
@@ -1319,7 +1319,7 @@ async def startup_personal_agent_reconcile_worker() -> None:
                         user_id[:8],
                         advanced or "no",
                     )
-                except Exception as exc:  # noqa: BLE001 - next pass retries
+                except Exception as exc:
                     # Same pinned format as the heartbeat site: the pod and the
                     # reason, never just the class. test_journey_is_traceable
                     # asserts these fields at every site that collects.
@@ -1542,7 +1542,7 @@ async def startup_personal_agent_reconcile_worker() -> None:
                     str(refused),
                 )
                 return None
-            except Exception as exc:  # noqa: BLE001 - unknown is a first-class answer here
+            except Exception as exc:
                 logger.warning(
                     "personal_agent_reconcile.owner_generation_lookup_failed error=%s",
                     type(exc).__name__,
@@ -1558,7 +1558,7 @@ async def startup_personal_agent_reconcile_worker() -> None:
                 return True
             except firebase_auth.UserNotFoundError:
                 return False
-            except Exception as exc:  # noqa: BLE001 - unknown is a first-class answer here
+            except Exception as exc:
                 logger.warning(
                     "personal_agent_reconcile.owner_lookup_unavailable error=%s",
                     type(exc).__name__,
@@ -1596,7 +1596,7 @@ async def startup_personal_agent_reconcile_worker() -> None:
             return
         _track_startup_background_task(task)
         logger.info("startup.personal_agent_reconcile_registered interval_s=300 fleet_lock=on")
-    except Exception as exc:  # noqa: BLE001 - a missing sweep must not stop the server
+    except Exception as exc:
         logger.warning("startup.personal_agent_reconcile_failed reason=%s", type(exc).__name__)
 
 
@@ -1634,15 +1634,15 @@ async def startup_pod_liveness_worker() -> None:
         logger.info("startup.pod_liveness_skipped reason=pod_mode")
         return
     try:
-        from hushh_mcp.services import pod_liveness_adapters  # noqa: PLC0415
-        from hushh_mcp.services.pod_liveness_worker import start_liveness_loop  # noqa: PLC0415
+        from hushh_mcp.services import pod_liveness_adapters
+        from hushh_mcp.services.pod_liveness_worker import start_liveness_loop
 
         seams = pod_liveness_adapters.build_liveness_seams()
         loop = start_liveness_loop(**seams, sweep_lock=fleet_sweep_lock.POD_LIVENESS)
         task = asyncio.create_task(loop)
         _track_startup_background_task(task)
         logger.info("startup.pod_liveness_registered interval_s=120 heal=flag_gated fleet_lock=on")
-    except Exception as exc:  # noqa: BLE001 - a missing sweep must not stop the server
+    except Exception as exc:
         logger.warning("startup.pod_liveness_failed reason=%s", type(exc).__name__)
 
 
@@ -1653,7 +1653,7 @@ async def startup_umbrella_cell_replenisher_worker() -> None:
         logger.info("startup.umbrella_cell_replenisher_skipped reason=pod_mode")
         return
     try:
-        from hushh_mcp.services.umbrella_cell_replenisher import (  # noqa: PLC0415
+        from hushh_mcp.services.umbrella_cell_replenisher import (
             start_umbrella_cell_replenisher_loop,
         )
 
@@ -1667,7 +1667,7 @@ async def startup_umbrella_cell_replenisher_worker() -> None:
             return
         _track_startup_background_task(task)
         logger.info("startup.umbrella_cell_replenisher_registered interval_s=180 fleet_lock=on")
-    except Exception as exc:  # noqa: BLE001 - a missing sweep must not stop the server
+    except Exception as exc:
         logger.warning("startup.umbrella_cell_replenisher_failed reason=%s", type(exc).__name__)
 
 
@@ -1678,7 +1678,7 @@ async def startup_source_pod_retirement_worker() -> None:
         logger.info("startup.source_pod_retirement_skipped reason=pod_mode")
         return
     try:
-        from hushh_mcp.services.source_pod_retirement import (  # noqa: PLC0415
+        from hushh_mcp.services.source_pod_retirement import (
             start_source_pod_retirement_loop,
         )
 
@@ -1692,7 +1692,7 @@ async def startup_source_pod_retirement_worker() -> None:
             return
         _track_startup_background_task(task)
         logger.info("startup.source_pod_retirement_registered interval_s=600 fleet_lock=on")
-    except Exception as exc:  # noqa: BLE001 - a missing sweep must not stop the server
+    except Exception as exc:
         logger.warning("startup.source_pod_retirement_failed reason=%s", type(exc).__name__)
 
 
@@ -1780,7 +1780,7 @@ async def startup_scheduled_mail_drain_worker() -> None:
         task = await start_scheduled_mail_drain_loop()
         if task is not None:
             _track_startup_background_task(task)
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         logger.warning(
             "startup.scheduled_mail_drain_worker_failed reason=%s",
             type(exc).__name__,

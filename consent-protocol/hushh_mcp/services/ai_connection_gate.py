@@ -68,7 +68,7 @@ async def _reserved_byoc_ready(
 
             jobs = ByocSetupJobRepo()
         job = await jobs.get(user_id)
-    except Exception as exc:  # noqa: BLE001 - uncertain setup cannot create compute
+    except Exception as exc:
         logger.warning("ai_connection_gate.hosting_job_unavailable %s", type(exc).__name__)
         return False, cloud
 
@@ -157,7 +157,7 @@ async def on_ai_connection_verified(
         return {"scheduled": False, "reason": "no user"}
 
     try:
-        from hushh_mcp.runtime_settings import (  # noqa: PLC0415
+        from hushh_mcp.runtime_settings import (
             personal_agent_enabled,
             provision_on_ai_connection,
         )
@@ -168,7 +168,7 @@ async def on_ai_connection_verified(
             return {"scheduled": False, "reason": "ai-connection trigger is off"}
         repo = registry
         if repo is None:
-            from hushh_mcp.services.personal_agent_registry_repo import (  # noqa: PLC0415
+            from hushh_mcp.services.personal_agent_registry_repo import (
                 PersonalAgentRegistryRepo,
             )
 
@@ -176,7 +176,7 @@ async def on_ai_connection_verified(
 
         try:
             row = await repo.get(normalized)
-        except Exception as exc:  # noqa: BLE001 - unread placement is never Shared
+        except Exception as exc:
             logger.warning("ai_connection_gate.hosting_status_unavailable %s", type(exc).__name__)
             return {
                 "scheduled": False,
@@ -193,17 +193,17 @@ async def on_ai_connection_verified(
             try:
                 jobs = setup_jobs
                 if jobs is None:
-                    from hushh_mcp.services.byoc_setup_job_service import (  # noqa: PLC0415
+                    from hushh_mcp.services.byoc_setup_job_service import (
                         ByocSetupJobRepo,
                     )
 
                     jobs = ByocSetupJobRepo()
                 setup_job = await jobs.get(normalized)
-            except Exception as exc:  # noqa: BLE001 - failed job read is not Shared proof
+            except Exception as exc:
                 setup_job_read_ok = False
                 logger.warning("ai_connection_gate.hosting_job_unavailable %s", type(exc).__name__)
 
-        from hushh_mcp.services.personal_agent_hosting import (  # noqa: PLC0415
+        from hushh_mcp.services.personal_agent_hosting import (
             resolve_hosting_mode,
         )
 
@@ -230,7 +230,7 @@ async def on_ai_connection_verified(
         # be judged against their own project, where Vertex ADC is theirs, rather than
         # against hushh's fleet flag -- which is a different tier's question entirely.
         if cloud is None:
-            from hushh_mcp.services.user_cloud_service import resolve_user_cloud  # noqa: PLC0415
+            from hushh_mcp.services.user_cloud_service import resolve_user_cloud
 
             cloud = await resolve_user_cloud(normalized, repo=repo, registry_row=row)
         if cloud is not None and cloud.is_user_owned and not cloud.is_ready_to_provision:
@@ -271,7 +271,7 @@ async def on_ai_connection_verified(
         return await _schedule_verified_owner(
             normalized, provider, transport, access, identity, scheduler
         )
-    except Exception as exc:  # noqa: BLE001 - never fail a credential validation
+    except Exception as exc:
         logger.warning("ai_connection_gate.failed %s", type(exc).__name__)
         return {"scheduled": False, "reason": f"error: {type(exc).__name__}"}
 
@@ -307,7 +307,7 @@ def _pod_can_serve(provider: str, *, deployment_target: Optional[str] = None) ->
     all three rules in one place. Returning the verdict rather than a bool means the
     refusal reason reaches the caller instead of being flattened to False.
     """
-    from hushh_mcp.services.model_access_policy import (  # noqa: PLC0415
+    from hushh_mcp.services.model_access_policy import (
         model_access_for,
         resolve_backend_id,
     )

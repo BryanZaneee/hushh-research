@@ -62,13 +62,13 @@ def hub_proof_audience(hushh_id: str) -> str:
 def _mint_id_token(audience: str) -> Optional[str]:
     """A Google-signed ID token for the hub's own identity, for one audience."""
     try:
-        import google.auth.transport.requests  # noqa: PLC0415
-        import google.oauth2.id_token  # noqa: PLC0415
+        import google.auth.transport.requests
+        import google.oauth2.id_token
 
         request = google.auth.transport.requests.Request()
         token = google.oauth2.id_token.fetch_id_token(request, audience)
         return str(token) if token else None
-    except Exception as exc:  # noqa: BLE001 - an unauthenticated call is simply refused
+    except Exception as exc:
         logger.info("pod_migration_transport.token_failed %s", type(exc).__name__)
         return None
 
@@ -108,7 +108,7 @@ def _post(
 ) -> dict[str, Any]:
     client: Any = session
     if client is None:
-        import requests  # type: ignore[import-untyped]  # noqa: PLC0415
+        import requests  # type: ignore[import-untyped]
 
         client = requests
 
@@ -123,7 +123,7 @@ def _post(
         )
     except PodMigrationTransportError:
         raise
-    except Exception as exc:  # noqa: BLE001 - an unreachable pod is not a 500
+    except Exception as exc:
         raise PodMigrationTransportError(
             "POD_UNREACHABLE", f"the pod did not answer ({type(exc).__name__})"
         ) from None
@@ -139,7 +139,7 @@ def _post(
         body = response.json()
         if not isinstance(body, dict):
             raise ValueError("invalid response shape")
-    except Exception:  # noqa: BLE001 - parser errors can quote the response
+    except Exception:
         raise PodMigrationTransportError(
             "POD_RESPONSE_INVALID", "the pod returned an invalid response"
         ) from None
@@ -383,8 +383,8 @@ def make_operator_token_minter(service_account_info: dict[str, Any]) -> Any:
     testable with fake info and so the operator harness owns where the key comes
     from (``load_operator_credentials`` decodes ``GCP_DEPLOY_SA_KEY_B64``).
     """
-    from google.auth.transport.requests import Request  # noqa: PLC0415
-    from google.oauth2 import service_account  # noqa: PLC0415
+    from google.auth.transport.requests import Request
+    from google.oauth2 import service_account
 
     def _mint(audience: str) -> Optional[str]:
         try:
@@ -393,7 +393,7 @@ def make_operator_token_minter(service_account_info: dict[str, Any]) -> Any:
             )
             creds.refresh(Request())
             return str(creds.token) if creds.token else None
-        except Exception as exc:  # noqa: BLE001 - a mint failure is a refused call
+        except Exception as exc:
             logger.info("pod_migration_transport.operator_token_failed %s", type(exc).__name__)
             return None
 

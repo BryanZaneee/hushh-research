@@ -207,7 +207,7 @@ class UserAwsBackend:
         services: tuple[str, ...] = ("ecs", "iam", "kms"),
     ) -> dict[str, Any]:
         require_floci_only_aws_readiness_endpoint()
-        import boto3  # type: ignore[import-not-found]  # noqa: PLC0415
+        import boto3  # type: ignore[import-not-found]
 
         sts = self._sts_client
         if sts is None:
@@ -223,7 +223,7 @@ class UserAwsBackend:
             assume_kwargs["ExternalId"] = external_id
         try:
             assumed = sts.assume_role(**assume_kwargs)
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             if _is_access_denied(exc):
                 raise AwsAgentUnreadable(
                     "AWS STS refused federated observer role assumption"
@@ -261,7 +261,7 @@ class UserAwsBackend:
                 services=[service_name],
                 include=["TAGS"],
             )
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             code, _ = _aws_error_code(exc)
             if code in {"ClusterNotFoundException", "ServiceNotFoundException"}:
                 return AwsServiceObservation(
@@ -323,7 +323,7 @@ class UserAwsBackend:
                 containers = td.get("containerDefinitions") or []
                 if containers:
                     image = str(containers[0].get("image") or "")
-            except Exception as exc:  # noqa: BLE001
+            except Exception as exc:
                 if _is_access_denied(exc):
                     raise AwsAgentUnreadable(
                         "AWS ECS refused DescribeTaskDefinition for observer role"
@@ -334,7 +334,7 @@ class UserAwsBackend:
                 try:
                     pol_resp = clients["iam"].list_role_policies(RoleName=observer_role_name)
                     observer_policies = tuple(pol_resp.get("PolicyNames") or ())
-                except Exception as exc:  # noqa: BLE001
+                except Exception as exc:
                     if _is_access_denied(exc):
                         raise AwsAgentUnreadable(
                             "AWS IAM refused ListRolePolicies for observer role"
@@ -363,7 +363,7 @@ class UserAwsBackend:
         observation: AwsServiceObservation,
         names: AwsResourceNames,
     ) -> BackendHandle:
-        from hushh_mcp.services.gcp_backend import A2A_ADDRESS_BASE  # noqa: PLC0415
+        from hushh_mcp.services.gcp_backend import A2A_ADDRESS_BASE
 
         if not observation.present:
             raise RuntimeError("owner AWS ECS service is not present in the target account")
@@ -455,7 +455,7 @@ class UserAwsBackend:
 
     async def provision(self, spec: PodSpec) -> BackendHandle:
         if not self._live:
-            from hushh_mcp.services.gcp_backend import A2A_ADDRESS_BASE  # noqa: PLC0415
+            from hushh_mcp.services.gcp_backend import A2A_ADDRESS_BASE
 
             rendered = self.render_deploy_config(spec)
             family = rendered["taskDefinition"]["family"]
@@ -620,7 +620,7 @@ class UserAwsBackend:
                 desiredCount=0,
             )
             pod_revoked.append(f"{names.service_arn}#desiredCount=0")
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             code, _ = _aws_error_code(exc)
             if code in {"ServiceNotFoundException", "ServiceNotActiveException"}:
                 pod_revoked.append(f"{names.service_arn}#desiredCount=0")
@@ -639,7 +639,7 @@ class UserAwsBackend:
                 described = kms.describe_key(KeyId=names.kms_alias)
                 key_id = str((described.get("KeyMetadata") or {}).get("KeyId") or names.kms_alias)
                 kms.disable_key(KeyId=key_id)
-            except Exception as exc:  # noqa: BLE001
+            except Exception as exc:
                 code, _ = _aws_error_code(exc)
                 if code not in {"NotFoundException", "KMSInvalidStateException"}:
                     if _is_access_denied(exc):
@@ -657,7 +657,7 @@ class UserAwsBackend:
                 RoleName=names.pod_task_role_name,
                 PolicyName=POD_RUNTIME_POLICY_NAME,
             )
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             code, status = _aws_error_code(exc)
             if status != 404 and code != "NoSuchEntity":
                 if _is_access_denied(exc):
@@ -675,7 +675,7 @@ class UserAwsBackend:
                     RoleName=names.observer_role_name,
                     PolicyName=policy_name,
                 )
-            except Exception as exc:  # noqa: BLE001
+            except Exception as exc:
                 code, status = _aws_error_code(exc)
                 if status != 404 and code != "NoSuchEntity":
                     if _is_access_denied(exc):

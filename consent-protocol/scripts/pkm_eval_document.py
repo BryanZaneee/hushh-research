@@ -252,7 +252,7 @@ async def _answer_passage(
         return PassageOutcome(
             passage, response, round((time.perf_counter() - started) * 1000, 2), rep=rep
         )
-    except Exception as error:  # noqa: BLE001 - the class is recorded, the message never is
+    except Exception as error:
         return PassageOutcome(
             passage,
             {"preview_cards": [], "used_fallback": True, "validation_hints": []},

@@ -324,7 +324,7 @@ def _notify_connection_graph_changed(
 
     try:
         from hushh_mcp.services.push_notifications import send_connection_graph_changed_push
-    except Exception:  # noqa: BLE001 - notifications cannot undo a committed mutation
+    except Exception:
         logger.warning("connection.graph_sync_unavailable", exc_info=True)
         return
 
@@ -337,7 +337,7 @@ def _notify_connection_graph_changed(
                 connection_id=connection_id,
                 publish_live=publish_live,
             )
-        except Exception:  # noqa: BLE001 - one failed device must not fail the mutation
+        except Exception:
             logger.warning("connection.graph_sync_failed", exc_info=True)
 
 
@@ -431,7 +431,7 @@ class ConnectionsService:
                 """,
                 {"uid": uid},
             )
-        except Exception:  # noqa: BLE001 - name is cosmetic; never break the action
+        except Exception:
             logger.exception("connections.feed_display_name_lookup_failed")
             return None
         label = label_from_identity_row(row, allow_email_handle=True)
@@ -1911,7 +1911,7 @@ class ConnectionsService:
                 requester_user_id=requester_user_id,
                 connection_request_id=str(connection_request_id or "").strip() or None,
             )
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             logger.warning("connections.notify_failed error=%s", exc)
 
     def _notify_request_cancelled(
@@ -1934,7 +1934,7 @@ class ConnectionsService:
                 requester_user_id=requester_user_id,
                 connection_request_id=str(connection_request_id or "").strip() or None,
             )
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             logger.warning("connections.notify_cancelled_failed error=%s", exc)
 
     def _notify_request_resolved(
@@ -1963,7 +1963,7 @@ class ConnectionsService:
                 accepted=accepted,
                 connection_request_id=str(connection_request_id or "").strip() or None,
             )
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             logger.warning("connections.notify_resolved_failed error=%s", exc)
 
     def _notify_connection_removed(
@@ -1987,7 +1987,7 @@ class ConnectionsService:
                 connection_id=connection_id,
                 revocation_id=revocation_id,
             )
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             logger.warning("connections.notify_removed_failed error=%s", exc)
 
     def _load_request(self, request_id: str, *, for_update: bool = False) -> dict[str, Any]:
@@ -2235,7 +2235,7 @@ class ConnectionsService:
                     try:
                         with self._scope_activation_savepoint():
                             activated = self._activate_ria_picks_scope(proposal, request_id)
-                    except Exception:  # noqa: BLE001 - fail closed at the authority boundary
+                    except Exception:
                         logger.exception(
                             "connections.scope_activation_failed request_id=%s proposal_id=%s",
                             request_id,
@@ -3320,7 +3320,7 @@ class ConnectionsService:
                 """,
                 {"user_id": user_id},
             )
-        except Exception:  # noqa: BLE001 - lightweight unit doubles without DB still settle metadata below
+        except Exception:
             return []
         return sorted(
             {

@@ -48,7 +48,7 @@ import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1].parent))
 
-from hushh_mcp.services.gcp_run_client import load_operator_credentials  # noqa: E402
+from hushh_mcp.services.gcp_run_client import load_operator_credentials
 
 # The block whose total absence made the whole journey unreachable. Each is
 # separately revocable; any one missing breaks a different step.
@@ -150,14 +150,14 @@ def main() -> int:
         # The tripwire. Nothing but the running code can produce this.
         if "kyc" in (roster or []):
             failures.append("/health reports the retired hardcoded roster: OLD code is serving")
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         print(f"   GET /health       -> {type(exc).__name__}")
         failures.append("/health did not answer")
 
     try:
         ready = requests.get(f"{url}/health/ready", timeout=45)
         print(f"   GET /health/ready -> {ready.status_code} {ready.text[:200]}")
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         # Readiness is a dependency check; a pod holds no DB credential and answers
         # 503 here by design, so this is reported and never fatal.
         print(f"   GET /health/ready -> {type(exc).__name__} (not fatal)")

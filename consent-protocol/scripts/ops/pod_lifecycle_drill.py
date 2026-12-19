@@ -241,7 +241,7 @@ async def _identity(fleet: Any, pod_url: str) -> tuple[str | None, bool | None]:
         return None, None
     try:
         payload = await reader(pod_url)
-    except Exception:  # noqa: BLE001
+    except Exception:
         print("[drill] identity read unavailable")
         return None, None
     if not isinstance(payload, dict):
@@ -396,10 +396,10 @@ class GcpFleet:
         """Bind the throwaway owner to this HusshID and mint its pkm.read grant."""
         if not self._user_id:
             raise RuntimeError("live drill needs --user-id to bind an owner to the pod")
-        from hushh_mcp.services.personal_agent_grant_service import (  # noqa: PLC0415
+        from hushh_mcp.services.personal_agent_grant_service import (
             PersonalAgentGrantService,
         )
-        from hushh_mcp.services.personal_agent_registry_repo import (  # noqa: PLC0415
+        from hushh_mcp.services.personal_agent_registry_repo import (
             PersonalAgentRegistryRepo,
         )
 
@@ -431,16 +431,16 @@ class GcpFleet:
         if not self._owner_bound:
             return
         try:
-            from hushh_mcp.services.personal_agent_grant_service import (  # noqa: PLC0415
+            from hushh_mcp.services.personal_agent_grant_service import (
                 PersonalAgentGrantService,
             )
 
             await PersonalAgentGrantService().revoke_standing_pkm_read(self._user_id)
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             print(f"[drill] consent revoke skipped: {type(exc).__name__}")
 
     def _backend(self) -> Any:
-        from hushh_mcp.services.gcp_backend import GcpBackend  # noqa: PLC0415
+        from hushh_mcp.services.gcp_backend import GcpBackend
 
         return GcpBackend(
             project=self._project,
@@ -450,7 +450,7 @@ class GcpFleet:
         )
 
     def _run_client(self) -> Any:
-        from hushh_mcp.services.gcp_run_client import GcpRunClient  # noqa: PLC0415
+        from hushh_mcp.services.gcp_run_client import GcpRunClient
 
         fleet = self
 
@@ -486,8 +486,8 @@ class GcpFleet:
         # A drill owner is a throwaway HusshID; a real drill run supplies the
         # derived identifiers the same way provisioning does. Kept behind the live
         # path so the dry-run never imports the backend.
-        from hushh_mcp.services.compute_backend import PodSpec  # noqa: PLC0415
-        from hushh_mcp.services.personal_agent_identity_service import (  # noqa: PLC0415
+        from hushh_mcp.services.compute_backend import PodSpec
+        from hushh_mcp.services.personal_agent_identity_service import (
             mint_billing_space_id,
         )
 
@@ -547,9 +547,9 @@ class GcpFleet:
         consumed by nothing -- reported but unverified, which is the same shape as
         the gap that made identity ephemeral in the first place.
         """
-        import requests  # noqa: PLC0415
+        import requests
 
-        from hushh_mcp.services.operator_identity import mint_operator_id_token  # noqa: PLC0415
+        from hushh_mcp.services.operator_identity import mint_operator_id_token
 
         def _get() -> dict[str, Any]:
             resp = requests.get(
@@ -575,7 +575,7 @@ class GcpFleet:
             try:
                 await asyncio.to_thread(self._run_client().delete_service, name, expected_uid=uid)
                 removed.append(name)
-            except Exception as exc:  # noqa: BLE001 -- teardown must never raise
+            except Exception as exc:
                 failed.append({"service": name, "error_class": type(exc).__name__})
         return {
             "removed": removed,
@@ -587,9 +587,9 @@ class GcpFleet:
         }
 
     def _turn(self, pod_url: str, message: str) -> str:
-        import requests  # noqa: PLC0415
+        import requests
 
-        from hushh_mcp.services.operator_identity import mint_operator_id_token  # noqa: PLC0415
+        from hushh_mcp.services.operator_identity import mint_operator_id_token
 
         resp = requests.post(
             f"{pod_url.rstrip('/')}/api/one/pod/turn",
@@ -1327,7 +1327,7 @@ class ExistingPodFleet:
     # -- transport ----------------------------------------------------------------
 
     def _direct_headers(self) -> dict[str, str]:
-        from hushh_mcp.services.operator_identity import mint_operator_id_token  # noqa: PLC0415
+        from hushh_mcp.services.operator_identity import mint_operator_id_token
 
         return {
             "Authorization": f"Bearer {mint_operator_id_token(self._pod_url)}",
@@ -1342,7 +1342,7 @@ class ExistingPodFleet:
         }
 
     def _request(self, method: str, path_direct: str, path_hub: str, body: Any = None) -> Any:
-        import requests  # noqa: PLC0415
+        import requests
 
         if self._auth == "direct":
             url, headers = f"{self._pod_url}{path_direct}", self._direct_headers()
@@ -1379,7 +1379,7 @@ class ExistingPodFleet:
             raise RuntimeError(
                 "a Puppy turn needs --hub-url and --firebase-token to mint its grant"
             )
-        import requests  # noqa: PLC0415
+        import requests
 
         response = requests.post(
             f"{self._hub_url}/api/account/trusted-devices/{self._puppy_device_id}/puppy-inference-grant",
@@ -1460,7 +1460,7 @@ class ExistingPodFleet:
         before = str((await self.info(pod_url)).get("revision") or "")
         epoch = str(int(time.time()))
         await asyncio.to_thread(
-            subprocess.run,  # noqa: S603 - fixed argv, operator-supplied identifiers only
+            subprocess.run,
             [
                 "gcloud",
                 "run",
@@ -1482,7 +1482,7 @@ class ExistingPodFleet:
             await asyncio.sleep(5)
             try:
                 after = await self.info(pod_url)
-            except Exception:  # noqa: BLE001 - the new revision is still coming up
+            except Exception:
                 continue
             if str(after.get("revision") or "") not in {"", before}:
                 return pod_url
@@ -1896,7 +1896,7 @@ def write_judge_queue(
     retired names say what they are. A real transaction needs a filesystem that
     offers one.
     """
-    import random  # noqa: PLC0415
+    import random
 
     run_dir = Path(run_dir)
     run_dir.mkdir(parents=True, exist_ok=True)
@@ -2231,7 +2231,7 @@ def write_receipt(
 ) -> dict[str, Any]:
     """The revision-bound evidence record. Counts, hashes and words; never content."""
     repo_root = Path(repo_root)
-    revision = subprocess.run(  # noqa: S603 - fixed argv
+    revision = subprocess.run(
         ["git", "rev-parse", "HEAD"], cwd=repo_root, capture_output=True, text=True, check=True
     ).stdout.strip()
     hashes = {

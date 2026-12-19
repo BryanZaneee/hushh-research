@@ -632,7 +632,7 @@ async def test_a_pod_boot_failure_records_failed_with_its_own_reason(monkeypatch
     class _BootFailingBackend:
         backend_id = "gcp"
 
-        async def provision(self, spec):  # noqa: ARG002
+        async def provision(self, spec):
             raise boom
 
         async def deprovision(self, external_agent_id):

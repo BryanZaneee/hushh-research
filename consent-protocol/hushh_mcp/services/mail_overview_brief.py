@@ -1790,7 +1790,7 @@ async def _report(on_stage: StageReporter | None, stage: str, **detail: Any) -> 
         return
     try:
         await on_stage(stage, detail)
-    except Exception:  # noqa: BLE001 - progress is optional; the brief matters more
+    except Exception:
         _logger.debug("one.mail_overview.brief_stage_unreported stage=%s", stage)
 
 

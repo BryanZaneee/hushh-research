@@ -8,7 +8,7 @@ import uuid
 from hushh_mcp.services.chat_key import CHAT_CIPHERTEXT_PREFIX as MARKER
 
 
-def seed_cutover_rows(conn, *, stale_legacy: bool = True) -> dict:  # noqa: ANN001
+def seed_cutover_rows(conn, *, stale_legacy: bool = True) -> dict:
     owner = f"cutover-{uuid.uuid4().hex[:12]}"
     ids = {
         "owner": owner,
@@ -72,7 +72,7 @@ def seed_cutover_rows(conn, *, stale_legacy: bool = True) -> dict:  # noqa: ANN0
     return ids
 
 
-def count_cutover_rows(conn, owner: str) -> dict:  # noqa: ANN001
+def count_cutover_rows(conn, owner: str) -> dict:
     with conn.cursor() as cursor:
         cursor.execute(
             """SELECT

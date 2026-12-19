@@ -203,7 +203,7 @@ def _is_puppy_capability_unsupported(exc: BaseException) -> bool:
     Walks the cause chain like the DB-wall detector, because the transport's typed
     refusal is re-wrapped by the ADK runner before it reaches the turn boundary.
     """
-    from hushh_mcp.runtime_providers.puppy_transport import (  # noqa: PLC0415
+    from hushh_mcp.runtime_providers.puppy_transport import (
         PuppyCapabilityUnsupported,
     )
 
@@ -218,7 +218,7 @@ def _is_puppy_capability_unsupported(exc: BaseException) -> bool:
 
 
 def _puppy_model_refusal(exc: BaseException) -> str:
-    from hushh_mcp.runtime_providers.puppy_transport import (  # noqa: PLC0415
+    from hushh_mcp.runtime_providers.puppy_transport import (
         PuppyCatalogStale,
         PuppyInferenceTimedOut,
         PuppyModelUnavailable,
@@ -259,11 +259,11 @@ async def _validate_consent(consent_token: str, *, verifier: Any = None) -> dict
     """
     check = verifier
     if check is None:
-        from hushh_mcp.services.pod_consent_client import verify_consent  # noqa: PLC0415
+        from hushh_mcp.services.pod_consent_client import verify_consent
 
         check = verify_consent
 
-    from hushh_mcp.constants import ConsentScope  # noqa: PLC0415
+    from hushh_mcp.constants import ConsentScope
 
     verdict = await check(consent_token, expected_scope=ConsentScope.PKM_READ.value)
 
@@ -319,7 +319,7 @@ def _require_local_session(consent_token: str, session: dict | None) -> None:
     turn with no role question asked at all. ``pod_memory._require_local_session``
     is the same guard on the memory doors; the two must stay in step.
     """
-    from hushh_mcp.services.pod_session_authority import (  # noqa: PLC0415
+    from hushh_mcp.services.pod_session_authority import (
         LOCAL_TOKEN_PREFIX,
         ROLE_APP,
     )
@@ -348,8 +348,8 @@ def _require_local_session(consent_token: str, session: dict | None) -> None:
 async def _puppy_link_available(hushh_id: str, device_id: str) -> bool:
     """Whether the owner's Puppy device holds a live link on THIS pod's broker."""
     try:
-        from hushh_mcp.services.puppy_broker import BROKER  # noqa: PLC0415
-    except Exception:  # noqa: BLE001 - no broker in this image means no link
+        from hushh_mcp.services.puppy_broker import BROKER
+    except Exception:
         return False
     return bool(await BROKER.available((hushh_id, device_id)))
 
@@ -358,8 +358,8 @@ async def _require_local_puppy_admission(
     session: dict, device_id: str, *, user_id: str, hushh_id: str
 ) -> None:
     """A local Puppy turn needs an enrolled, un-revoked, inference-scoped, linked device."""
-    from hushh_mcp.services.pod_authority_store import active_authority_store  # noqa: PLC0415
-    from hushh_mcp.services.pod_session_authority import (  # noqa: PLC0415
+    from hushh_mcp.services.pod_authority_store import active_authority_store
+    from hushh_mcp.services.pod_session_authority import (
         ROLE_DEVICE,
         SCOPE_PUPPY_INFERENCE,
     )
@@ -414,7 +414,7 @@ async def run_pod_turn(
 
     runner = stream_fn
     if runner is None:
-        from hushh_mcp.one_adk.text_runtime import stream_one_text_turn  # noqa: PLC0415
+        from hushh_mcp.one_adk.text_runtime import stream_one_text_turn
 
         runner = stream_one_text_turn
 
@@ -437,7 +437,7 @@ async def run_pod_turn(
     # owner-local token that arrives without its claims). `review_policy_for_session`
     # treats that as full authority for the same reason the close and revoke routes
     # do: a hub consent token carries hub scopes, not binding scopes.
-    from api.routes.one.pod_memory import review_policy_for_session  # noqa: PLC0415
+    from api.routes.one.pod_memory import review_policy_for_session
 
     memory_review_policy = review_policy_for_session(session)
 
@@ -445,7 +445,7 @@ async def run_pod_turn(
     provider, model = _resolve_model(payload) if payload.runtime_provider else _resolve_model()
     puppy_context_tokens = None
     if provider == "puppy":
-        from hushh_mcp.services.puppy_broker import BROKER  # noqa: PLC0415
+        from hushh_mcp.services.puppy_broker import BROKER
 
         if session is None:
             raise HTTPException(
@@ -464,7 +464,7 @@ async def run_pod_turn(
         device_key = (str(session.get("hushh_id") or ""), str(payload.puppy_device_id))
         version = str(payload.puppy_catalog_version or "")
         if payload.puppy_model:
-            from api.routes.one.pod_puppy_relay import valid_model_name  # noqa: PLC0415
+            from api.routes.one.pod_puppy_relay import valid_model_name
 
             if (
                 payload.puppy_model == "local"
@@ -505,11 +505,11 @@ async def run_pod_turn(
     # from older holdings on exactly the turns a person is watching.
     if grounding is None:
         try:
-            from hushh_mcp.one_adk.wiki_recall_tools import (  # noqa: PLC0415
+            from hushh_mcp.one_adk.wiki_recall_tools import (
                 is_wiki_serving_primary,
                 read_pod_wiki_migration_state,
             )
-            from hushh_mcp.services.pod_pkm_resolver import local_grounding  # noqa: PLC0415
+            from hushh_mcp.services.pod_pkm_resolver import local_grounding
 
             if not is_wiki_serving_primary(await read_pod_wiki_migration_state()):
                 # Keyed on the owner the HUB verified in the consent token, never on
@@ -524,7 +524,7 @@ async def run_pod_turn(
             # An identity conflict is not degraded grounding. Never let a
             # recycled or misrouted pod proceed to the provider without context.
             raise HTTPException(status_code=403, detail="pod owner mismatch") from None
-        except Exception:  # noqa: BLE001 - ordinary grounding availability may degrade
+        except Exception:
             logger.warning("pod_turn.local_grounding_failed")
             grounding = None
 
@@ -534,7 +534,7 @@ async def run_pod_turn(
     # key to `search_memory` -- keyed by the person's Firebase uid, the very first
     # recall trips the isolation guard (observed live on the founder's pod,
     # 2026-08-25). HUSSH_ID is the pod's own identity, rendered into every pod.
-    import os  # noqa: PLC0415
+    import os
 
     pod_own_id = (os.environ.get("HUSSH_ID") or "").strip() or None
 
@@ -650,7 +650,7 @@ async def run_pod_turn(
                     memory_report = dict(event.memory)
     except AdkEventTimeoutError:
         raise HTTPException(status_code=504, detail={"code": "POD_TURN_TIMEOUT"}) from None
-    except Exception as exc:  # noqa: BLE001 - a failed turn is a 502, never a 500 traceback
+    except Exception as exc:
         # THE KEYLESS-POD DB WALL IS AN EXPECTED CONDITION, NOT A 502.
         # A pod holds no database credential by design. Some tools on One's roster
         # (calendar, and any tool that reads a connected-account OAuth token) reach
@@ -853,7 +853,7 @@ def _resolve_runtime_mode(payload: PodTurnRequest, provider: str | None = None) 
         return "byok"
     if owner_azure_model() is not None:
         return "user_azure_mi"
-    from hushh_mcp.runtime_settings import (  # noqa: PLC0415
+    from hushh_mcp.runtime_settings import (
         pod_hosted_adc_enabled,
         pod_managed_model_enabled,
         pod_sentinel_model_enabled,
@@ -905,7 +905,7 @@ def _resolve_model(payload: PodTurnRequest | None = None) -> tuple[str, str]:
     ``load_one_agent_runtime_manifest`` reads the checked-in agent YAML, so it works
     in a pod, where the DB-backed ``AgentChatService`` cannot be constructed at all.
     """
-    from hushh_mcp.services.agent_chat_service import (  # noqa: PLC0415
+    from hushh_mcp.services.agent_chat_service import (
         load_one_agent_runtime_manifest,
     )
 
@@ -943,15 +943,15 @@ async def pod_turn_route(
     consent token, an OIDC token) is refused by shape, never accepted as local.
     """
     if not str(x_consent_token or "").strip():
-        from api.routes.one.pod_session import bearer  # noqa: PLC0415
+        from api.routes.one.pod_session import bearer
 
         if bearer(authorization):
             authority, claims = _direct_turn_session(authorization)
             return await _run_direct_turn(payload, authorization, authority, claims)
-    from hushh_mcp.services.pod_files.library import FilesRefused  # noqa: PLC0415
-    from hushh_mcp.services.pod_files.runtime import files_access  # noqa: PLC0415
-    from hushh_mcp.services.pod_role import require_serving_role  # noqa: PLC0415
-    from hushh_mcp.services.pod_session_authority import active_session_authority  # noqa: PLC0415
+    from hushh_mcp.services.pod_files.library import FilesRefused
+    from hushh_mcp.services.pod_files.runtime import files_access
+    from hushh_mcp.services.pod_role import require_serving_role
+    from hushh_mcp.services.pod_session_authority import active_session_authority
 
     async def relayed_files_read() -> None:
         await require_serving_role()
@@ -970,8 +970,8 @@ async def pod_turn_route(
 
 def _direct_turn_session(authorization: str | None) -> tuple[Any, dict]:
     """The one app-role admission used by both JSON and streamed direct turns."""
-    from api.routes.one.pod_session import verified_session  # noqa: PLC0415
-    from hushh_mcp.services.pod_session_authority import ROLE_APP  # noqa: PLC0415
+    from api.routes.one.pod_session import verified_session
+    from hushh_mcp.services.pod_session_authority import ROLE_APP
 
     return verified_session(authorization, role=ROLE_APP)
 
@@ -986,9 +986,9 @@ async def _run_direct_turn(
     on_token: Callable[[str], Awaitable[None]] | None = None,
 ) -> dict:
     """Share file scopes, consent verification and turn admission across both transports."""
-    from api.routes.one.pod_session import verified_session  # noqa: PLC0415
-    from hushh_mcp.services.pod_files.runtime import files_access  # noqa: PLC0415
-    from hushh_mcp.services.pod_session_authority import ROLE_APP  # noqa: PLC0415
+    from api.routes.one.pod_session import verified_session
+    from hushh_mcp.services.pod_files.runtime import files_access
+    from hushh_mcp.services.pod_session_authority import ROLE_APP
 
     async def files_authority() -> None:
         verified_session(authorization, role=ROLE_APP, scope="files.read")
@@ -1042,7 +1042,7 @@ async def pod_puppy_models(
     _require_enabled()
     authority, _claims = _direct_turn_session(authorization)
     await authority.require_held()
-    from hushh_mcp.services.puppy_broker import BROKER  # noqa: PLC0415
+    from hushh_mcp.services.puppy_broker import BROKER
 
     catalog: dict[str, Any] = await BROKER.catalog((authority.hushh_id, device_id))
     return catalog
@@ -1308,5 +1308,5 @@ async def pod_live_route(websocket: WebSocket) -> None:
                     )
             try:
                 await live_permit.release()
-            except Exception as exc:  # noqa: BLE001 - surface loss of durable idle evidence
+            except Exception as exc:
                 logger.error("pod_live.admission_release_failed error=%s", type(exc).__name__)

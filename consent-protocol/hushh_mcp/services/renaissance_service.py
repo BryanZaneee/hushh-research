@@ -246,7 +246,7 @@ class RenaissanceService:
             try:
                 avoid_map = await self._load_avoid_map()
                 rows = sorted(avoid_map.values(), key=lambda r: str(r.get("ticker") or ""))
-            except Exception as exc:  # noqa: BLE001
+            except Exception as exc:
                 logger.error("Error listing Renaissance avoid members: %s", exc)
                 return []
 

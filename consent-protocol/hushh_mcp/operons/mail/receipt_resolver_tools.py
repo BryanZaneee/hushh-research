@@ -224,7 +224,7 @@ async def _run_read_thread(
             )
     except TimeoutError:
         return {"status": "timeout", "messages": []}
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         auth_exc = find_authority_error(exc)
         if auth_exc is not None:
             if auth_exc is exc:
@@ -278,7 +278,7 @@ async def _run_ocr_on_bytes(
             ocr = await ports.ocr_attachment(raw_bytes, mime_type)
     except TimeoutError:
         return {"status": "timeout"}
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         auth_exc = find_authority_error(exc)
         if auth_exc is not None:
             if auth_exc is exc:
@@ -329,7 +329,7 @@ async def _run_read_attachment(
             )
     except TimeoutError:
         return {"status": "timeout"}
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         auth_exc = find_authority_error(exc)
         if auth_exc is not None:
             if auth_exc is exc:
@@ -348,7 +348,7 @@ async def _run_read_attachment(
                 pdf_text = _sanitize_text(await ports.parse_pdf_text(raw_bytes), 6_000)
         except TimeoutError:
             pdf_text = ""
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             auth_exc = find_authority_error(exc)
             if auth_exc is not None:
                 if auth_exc is exc:
@@ -390,7 +390,7 @@ async def _run_read_peers(
             )
     except TimeoutError:
         return {"status": "timeout", "peers": []}
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         auth_exc = find_authority_error(exc)
         if auth_exc is not None:
             if auth_exc is exc:

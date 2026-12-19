@@ -52,7 +52,7 @@ class PodChatMemory(BaseMemoryService):
             try:
                 if int(pending()) <= 0:
                     return None
-            except Exception:  # noqa: BLE001 - fall through safely
+            except Exception:
                 pass
 
         owner_key = str(getattr(self.context, "hushh_id", "") or getattr(self.context, "owner", ""))
@@ -88,7 +88,7 @@ class PodChatMemory(BaseMemoryService):
                     owner_key,
                     _CATCH_UP_REVIEW_TASK_TIMEOUT_SECONDS,
                 )
-            except Exception as exc:  # noqa: BLE001 - background review must never disrupt turns
+            except Exception as exc:
                 logger.warning(
                     "pod_chat.catch_up_review_failed owner=%s kind=%s",
                     owner_key,
@@ -257,7 +257,7 @@ class PodChatMemory(BaseMemoryService):
                 session_id=input.thread_id,
                 session=session,
             )
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             logger.warning("pod_chat.rolling_horizon_failed kind=%s", type(exc).__name__)
 
         new_events = [event for event in session.events if event.id not in self._prior_event_ids]
@@ -300,7 +300,7 @@ class PodChatMemory(BaseMemoryService):
                         max_pages_per_tick=4,
                         protected_scopes=protected,
                     )
-            except Exception:  # noqa: BLE001 - continuous hygiene never fails a completed turn
+            except Exception:
                 pass
 
         return wrote

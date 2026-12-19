@@ -219,12 +219,12 @@ def publish_on_owner_loop(
                     await asyncio.shield(child)
                 except asyncio.CancelledError:
                     continue
-                except Exception:  # noqa: BLE001 - preserve the supervisor cancellation
+                except Exception:
                     break
             if not child.cancelled():
                 try:
                     child.result()
-                except Exception:  # noqa: BLE001 - preserve the proxy cancellation
+                except Exception:
                     pass
             raise
         finally:

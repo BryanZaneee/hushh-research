@@ -187,7 +187,7 @@ class PodUpgradeAdmission:
             from hushh_mcp.services.pod_memory_service import _resolve_log
 
             return _resolve_log()
-        except Exception:  # noqa: BLE001 - an unconfigured pod has no durable log
+        except Exception:
             return None
 
     async def _append_marker(
@@ -234,7 +234,7 @@ class PodUpgradeAdmission:
             from hushh_mcp.services.pod_recovery_projection import replay_owner_records
 
             records = await replay_owner_records(log)
-        except Exception as exc:  # noqa: BLE001 - refusing is safer than guessing idle
+        except Exception as exc:
             state.hydrated = False
             raise PodUpgradeAdmissionRefused(
                 f"pod lifecycle recovery unavailable: {type(exc).__name__}"

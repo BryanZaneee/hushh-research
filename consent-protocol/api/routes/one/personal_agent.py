@@ -540,7 +540,7 @@ async def resolve_personal_agent_status(
 
     if registry_read_ok:
         try:
-            from hushh_mcp.services.pooled_sandbox_cutover import (  # noqa: PLC0415
+            from hushh_mcp.services.pooled_sandbox_cutover import (
                 ensure_pooled_sandbox_placement,
                 sandbox_pool_cutover_enabled,
             )
@@ -553,7 +553,7 @@ async def resolve_personal_agent_status(
                     phone_verified = identity.get("phone_verified") is True
                 if phone_verified:
                     if registry is None:
-                        from hushh_mcp.services.owner_hosting_choice import (  # noqa: PLC0415
+                        from hushh_mcp.services.owner_hosting_choice import (
                             write_cloud_setup_marker,
                         )
 
@@ -877,7 +877,7 @@ async def personal_agent_endpoint_route(
     ``endpointVersion`` or a changed ``podKeyId`` without a bump is refused by the
     app; the hub is the discovery authority and nothing else on this path.
     """
-    from hushh_mcp.services.pod_binding_service import (  # noqa: PLC0415
+    from hushh_mcp.services.pod_binding_service import (
         PodBindingError,
         PodBindingService,
     )

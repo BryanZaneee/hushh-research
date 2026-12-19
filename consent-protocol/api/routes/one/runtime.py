@@ -283,7 +283,7 @@ async def select_managed_gemini(
         # bootstrap SA is the one hushh was authorized to impersonate; a fresh probe of it
         # distinguishes a deleted project (GONE) from a revoked grant (FORBIDDEN) from a
         # transient blip (UNKNOWN, which must never strand a working agent).
-        from hushh_mcp.services.user_gcp_bootstrap import (  # noqa: PLC0415
+        from hushh_mcp.services.user_gcp_bootstrap import (
             probe_project_liveness,
         )
 
@@ -292,7 +292,7 @@ async def select_managed_gemini(
             liveness = await asyncio.to_thread(probe_project_liveness, bootstrap_sa=bootstrap_sa)
             try:
                 current = registry_host_snapshot(await repo.get(firebase_uid))
-            except Exception:  # noqa: BLE001 - retain current authority on uncertainty
+            except Exception:
                 raise _cloud_status_unavailable() from None
             current_cloud = await resolve_user_cloud(firebase_uid, registry_row=current)
             if current_cloud is not None and current_cloud.lookup_failed:
@@ -305,7 +305,7 @@ async def select_managed_gemini(
                 if observed and observed.get("deployment_target"):
                     try:
                         recorded = await repo.mark_needs_reinit(firebase_uid, observed=observed)
-                    except Exception:  # noqa: BLE001 - no fresh-setup guidance from failed persistence
+                    except Exception:
                         raise _cloud_status_unavailable() from None
                     if not recorded:
                         raise _cloud_configuration_changed()
@@ -456,7 +456,7 @@ async def _probe_managed_gemini(
         _managed_readiness_cache = (now, response)
         _managed_readiness_binding = cache_binding
         return response
-    except Exception as exc:  # noqa: BLE001 - expose only typed readiness evidence
+    except Exception as exc:
         raise HTTPException(
             status_code=503,
             detail={
@@ -528,7 +528,7 @@ async def validate_gemini_credential(
             ),
             timeout=_PROBE_TIMEOUT_SECONDS,
         )
-    except Exception as exc:  # noqa: BLE001 - preserve a safe public taxonomy
+    except Exception as exc:
         raise HTTPException(
             status_code=422,
             detail={
@@ -589,7 +589,7 @@ async def validate_openai_credential(
             ),
             timeout=_PROBE_TIMEOUT_SECONDS,
         )
-    except Exception as exc:  # noqa: BLE001 - preserve a safe public taxonomy
+    except Exception as exc:
         raise HTTPException(
             status_code=422,
             detail={
@@ -602,7 +602,7 @@ async def validate_openai_credential(
         if transport is not None and hasattr(transport, "aclose"):
             try:
                 await transport.aclose()
-            except Exception:  # noqa: BLE001 - best-effort transport cleanup
+            except Exception:
                 pass
     verdict = await on_ai_connection_verified(
         user_id=_firebase_uid, provider="openai", transport="developer_api"
@@ -645,7 +645,7 @@ async def validate_anthropic_credential(
             ),
             timeout=_PROBE_TIMEOUT_SECONDS,
         )
-    except Exception as exc:  # noqa: BLE001 - preserve a safe public taxonomy
+    except Exception as exc:
         raise HTTPException(
             status_code=422,
             detail={
@@ -658,7 +658,7 @@ async def validate_anthropic_credential(
         if transport is not None and hasattr(transport, "aclose"):
             try:
                 await transport.aclose()
-            except Exception:  # noqa: BLE001 - best-effort transport cleanup
+            except Exception:
                 pass
     verdict = await on_ai_connection_verified(
         user_id=_firebase_uid, provider="anthropic", transport="developer_api"
@@ -778,7 +778,7 @@ async def check_byoc_project(
     if verdict.valid:
         try:
             verdict = await asyncio.to_thread(check_project_id, body.projectId)
-        except Exception:  # noqa: BLE001 - an unreachable probe is not a validation error
+        except Exception:
             logger.info("byoc_project.check_probe_unavailable")
     return ByocProjectCheckResponse(**verdict.as_dict())
 
@@ -902,7 +902,7 @@ async def _reserve_pending_agent_record(user_id: str) -> bool:
         )
         await service.register_pending(user_id=user_id, phone_e164=phone)
         return True
-    except Exception:  # noqa: BLE001 - a failed reservation is a 409, never a 500
+    except Exception:
         logger.warning("byoc_project.reserve_pending_failed", exc_info=True)
         return False
 
@@ -1065,7 +1065,7 @@ async def _save_byoc_project(
         authorized = True
     except BootstrapError:
         logger.info("byoc_project.not_yet_authorized project=%s", project)
-    except Exception:  # noqa: BLE001 - an unreachable IAM API is not a failed grant
+    except Exception:
         logger.info("byoc_project.authorization_probe_unavailable project=%s", project)
 
     repo = PersonalAgentRegistryRepo()
@@ -1153,7 +1153,7 @@ async def _save_byoc_project(
             # had not shown yet. Park the cloud on their setup record instead;
             # ``register_pending`` attaches it the moment phone verification mints the
             # row. Parking is what fails loudly now, not the person.
-            from hushh_mcp.services.byoc_setup_job_service import (  # noqa: PLC0415
+            from hushh_mcp.services.byoc_setup_job_service import (
                 ByocSetupJobRepo,
             )
 
@@ -1167,7 +1167,7 @@ async def _save_byoc_project(
                 )
                 parked = True
                 logger.info("byoc_project.parked_awaiting_record project=%s", project)
-            except Exception:  # noqa: BLE001 - only an unparkable cloud is a refusal
+            except Exception:
                 logger.warning("byoc_project.park_failed project=%s", project, exc_info=True)
                 raise HTTPException(
                     status_code=409,
@@ -1329,7 +1329,7 @@ async def _wait_for_bootstrap_grant(
             return True
         except BootstrapError:
             continue
-        except Exception:  # noqa: BLE001 - an unreachable IAM API is not an unsettled grant
+        except Exception:
             # The save's own probe owns that classification; do not block on it.
             return True
     logger.warning("byoc_oauth.grant_not_settled sa=%s attempts=%s", bootstrap_sa, attempts)

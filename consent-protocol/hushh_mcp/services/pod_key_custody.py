@@ -70,7 +70,7 @@ def _master_material() -> bytes:
     for decoder in (base64.b64decode, base64.urlsafe_b64decode):
         try:
             decoded = decoder(raw + "=" * (-len(raw) % 4))
-        except Exception:  # noqa: BLE001 - try the next encoding
+        except Exception:
             continue
         if len(decoded) >= _KEY_LEN:
             return decoded
@@ -87,8 +87,8 @@ def _master_material() -> bytes:
 
 
 def _derive(hushh_id: str, info: bytes) -> bytes:
-    from cryptography.hazmat.primitives import hashes  # noqa: PLC0415
-    from cryptography.hazmat.primitives.kdf.hkdf import HKDF  # noqa: PLC0415
+    from cryptography.hazmat.primitives import hashes
+    from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 
     owner = str(hushh_id or "").strip()
     if not owner:

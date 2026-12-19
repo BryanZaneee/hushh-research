@@ -40,14 +40,14 @@ class MigrationRecovery:
             await self.steps.unfreeze()
         except MigrationJobSuperseded:
             raise
-        except Exception:  # noqa: BLE001
+        except Exception:
             recovery_failed = True
             logger.warning("pod_migration.unfreeze_failed")
         try:
             await self.steps.rollback_destination()
         except MigrationJobSuperseded:
             raise
-        except Exception:  # noqa: BLE001
+        except Exception:
             recovery_failed = True
             logger.warning("pod_migration.rollback_failed")
         if recovery_failed:

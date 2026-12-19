@@ -115,7 +115,7 @@ class ProjectIdVerdict:
 
 def _suffix_for(hushh_id: str) -> str:
     """A stable, non-identifying suffix. Keyed so the HusshID cannot be read back."""
-    from hushh_mcp.config import APP_SIGNING_KEY  # noqa: PLC0415
+    from hushh_mcp.config import APP_SIGNING_KEY
 
     digest = hmac.new(
         str(APP_SIGNING_KEY or "").encode("utf-8"),
@@ -201,7 +201,7 @@ def check_project_id(project_id: str, *, token: str = "", session: Any = None) -
         return verdict
 
     if session is None:
-        import requests as session  # noqa: PLC0415
+        import requests as session
 
     headers = {"Authorization": f"Bearer {token}"} if token else {}
     response = session.get(
@@ -293,7 +293,7 @@ def create_project(
     labels = _project_labels(tenancy, provision_attempt_id, environment)
 
     if session is None:
-        import requests as session  # noqa: PLC0415
+        import requests as session
 
     response = session.post(
         "https://cloudresourcemanager.googleapis.com/v1/projects",

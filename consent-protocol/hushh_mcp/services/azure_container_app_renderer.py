@@ -97,13 +97,13 @@ def refuse_metered_configuration(body: Any, *, where: str = "body") -> None:
 
 def _shared_env(spec: PodSpec, location: str) -> list[dict[str, Any]]:
     """The proven pod env contract, minus everything a person's cloud must not get."""
-    from hushh_mcp.services.pod_common_env import shared_non_gcp_pod_env  # noqa: PLC0415
+    from hushh_mcp.services.pod_common_env import shared_non_gcp_pod_env
 
     return list(shared_non_gcp_pod_env(spec, location))
 
 
 def _azure_env(coords: AgentCoordinates) -> list[dict[str, Any]]:
-    from hushh_mcp.services.byoc_key_custody import (  # noqa: PLC0415
+    from hushh_mcp.services.byoc_key_custody import (
         WRAPPED_KEY_OBJECT_ENV,
         WRAPPED_LOG_KEY_OBJECT,
     )

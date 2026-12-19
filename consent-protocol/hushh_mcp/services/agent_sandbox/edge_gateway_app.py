@@ -499,7 +499,7 @@ class SandboxEdgeGatewayManager:
                 raw_ep = body.get("placementEpoch", 0) if isinstance(body, dict) else 0
                 if isinstance(raw_ep, int) and not isinstance(raw_ep, bool) and raw_ep > 0:
                     return raw_ep
-        except Exception:  # noqa: BLE001 - best-effort lookup; epoch-0 sandboxes still wake cleanly
+        except Exception:
             pass
         return 0
 
@@ -707,7 +707,7 @@ class SandboxEdgeGatewayManager:
                     h_resp = await client.get(f"{base_url}/health", timeout=health_timeout)
                     try:
                         health_body = h_resp.json()
-                    except Exception:  # noqa: BLE001 - non-JSON health is still not virgin_ready
+                    except Exception:
                         health_body = None
                     health_status = ""
                     if isinstance(health_body, dict):
@@ -1269,7 +1269,7 @@ def create_sandbox_edge_gateway_app(
             code = 1008 if status in {401, 403} else 1011
             with contextlib.suppress(Exception):
                 await websocket.close(code=code, reason="Upstream WebSocket rejected")
-        except Exception:  # noqa: BLE001 - refuse unestablished upstream cleanly
+        except Exception:
             with contextlib.suppress(Exception):
                 await websocket.close(code=1011, reason="Sandbox relay unavailable")
         finally:

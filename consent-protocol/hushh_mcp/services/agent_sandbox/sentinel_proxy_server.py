@@ -125,7 +125,7 @@ def _default_tls_ws_dialer(host: str, port: int) -> socket.socket:
     try:
         cafile: str | None = None
         try:
-            import certifi  # noqa: PLC0415
+            import certifi
 
             cafile = certifi.where()
         except ImportError:
@@ -343,8 +343,8 @@ class _CachedVertexTokenProvider:
         self._creds: Any = None
 
     def __call__(self) -> str:
-        import google.auth  # noqa: PLC0415
-        from google.auth.transport.requests import Request as GoogleAuthRequest  # noqa: PLC0415
+        import google.auth
+        from google.auth.transport.requests import Request as GoogleAuthRequest
 
         with self._lock:
             if self._creds is None:
@@ -731,7 +731,7 @@ class SentinelProxyRuntime:
         pad = "=" * (-len(payload_b64) % 4)
         try:
             decoded = json.loads(base64.urlsafe_b64decode((payload_b64 + pad).encode("ascii")))
-        except Exception:  # noqa: BLE001
+        except Exception:
             return None
         if not isinstance(decoded, dict):
             return None
@@ -1186,7 +1186,7 @@ class SentinelProxyRuntime:
         class _ProxyHandler(BaseHTTPRequestHandler):
             protocol_version = "HTTP/1.1"
 
-            def log_message(self, format: str, *args: object) -> None:  # noqa: A002
+            def log_message(self, format: str, *args: object) -> None:
                 return None
 
             def _send_json(self, code: int, payload: Mapping[str, Any]) -> None:
@@ -1197,7 +1197,7 @@ class SentinelProxyRuntime:
                 self.end_headers()
                 self.wfile.write(body)
 
-            def do_GET(self) -> None:  # noqa: N802
+            def do_GET(self) -> None:
                 if self.path == "/healthz":
                     self._send_json(200, {"status": "proxy_ready"})
                     return
@@ -1218,7 +1218,7 @@ class SentinelProxyRuntime:
                     {"code": "EGRESS_BLOCKED_SCHEME", "detail": "Cleartext HTTP proxy blocked"},
                 )
 
-            def do_POST(self) -> None:  # noqa: N802
+            def do_POST(self) -> None:
                 if self.path != "/v1/egress/forward":
                     self._send_json(404, {"code": "NOT_FOUND"})
                     return
@@ -1247,7 +1247,7 @@ class SentinelProxyRuntime:
                     return
                 self._send_json(upstream_status, resp)
 
-            def do_CONNECT(self) -> None:  # noqa: N802
+            def do_CONNECT(self) -> None:
                 host_port = self.path.strip()
                 target_host, _, port_str = host_port.partition(":")
                 target_port = int(port_str or "443")
@@ -1329,7 +1329,7 @@ class SentinelProxyRuntime:
         class _ControlHandler(BaseHTTPRequestHandler):
             protocol_version = "HTTP/1.1"
 
-            def log_message(self, format: str, *args: object) -> None:  # noqa: A002
+            def log_message(self, format: str, *args: object) -> None:
                 return None
 
             def _send_json(self, code: int, payload: Mapping[str, Any]) -> None:
@@ -1351,7 +1351,7 @@ class SentinelProxyRuntime:
                 loaded = json.loads(raw.decode("utf-8"))
                 return dict(loaded) if isinstance(loaded, dict) else {}
 
-            def do_GET(self) -> None:  # noqa: N802
+            def do_GET(self) -> None:
                 parsed = urllib.parse.urlsplit(self.path)
                 if parsed.path in {"/healthz", "/readyz"}:
                     self._send_json(
@@ -1373,7 +1373,7 @@ class SentinelProxyRuntime:
                     return
                 self._send_json(404, {"code": "NOT_FOUND"})
 
-            def do_POST(self) -> None:  # noqa: N802
+            def do_POST(self) -> None:
                 if not self._authorized():
                     self._send_json(401, {"code": "SENTINEL_CONTROL_UNAUTHORIZED"})
                     return
@@ -1429,7 +1429,7 @@ class SentinelProxyRuntime:
                     return
                 self._send_json(404, {"code": "NOT_FOUND"})
 
-            def do_PUT(self) -> None:  # noqa: N802
+            def do_PUT(self) -> None:
                 if not self._authorized():
                     self._send_json(401, {"code": "SENTINEL_CONTROL_UNAUTHORIZED"})
                     return
@@ -1468,7 +1468,7 @@ class SentinelProxyRuntime:
                     return
                 self._send_json(200, {"updated": True, "lease_id": lease_id})
 
-            def do_DELETE(self) -> None:  # noqa: N802
+            def do_DELETE(self) -> None:
                 if not self._authorized():
                     self._send_json(401, {"code": "SENTINEL_CONTROL_UNAUTHORIZED"})
                     return
@@ -1495,7 +1495,7 @@ class SentinelProxyRuntime:
         class _ModelGatewayHandler(BaseHTTPRequestHandler):
             protocol_version = "HTTP/1.1"
 
-            def log_message(self, format: str, *args: object) -> None:  # noqa: A002
+            def log_message(self, format: str, *args: object) -> None:
                 return None
 
             def _send_json(
@@ -1560,7 +1560,7 @@ class SentinelProxyRuntime:
                     },
                 )
 
-            def do_GET(self) -> None:  # noqa: N802
+            def do_GET(self) -> None:
                 parsed_path = urllib.parse.urlsplit(self.path).path
                 if parsed_path in {"/healthz", "/readyz"}:
                     self._send_json(200, {"status": "model_gateway_ready"})
@@ -1725,13 +1725,13 @@ class SentinelProxyRuntime:
                     except SentinelEgressError:
                         pass
 
-            def do_PUT(self) -> None:  # noqa: N802
+            def do_PUT(self) -> None:
                 self._reject_path("PUT")
 
-            def do_DELETE(self) -> None:  # noqa: N802
+            def do_DELETE(self) -> None:
                 self._reject_path("DELETE")
 
-            def do_POST(self) -> None:  # noqa: N802
+            def do_POST(self) -> None:
                 parsed = urllib.parse.urlsplit(self.path)
                 if parsed.path in {"/v1/oauth/google/exchange", "/v1/plaid/proxy"}:
                     grant = self._authorize_surrogate()

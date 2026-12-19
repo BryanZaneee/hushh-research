@@ -135,7 +135,7 @@ async def _verify_signature(
             query_pairs=parse_qsl(request.url.query, keep_blank_values=True),
             body=await request.body(),
         )
-    except Exception as exc:  # noqa: BLE001 - an unreadable request is not a pod
+    except Exception as exc:
         logger.info("pod_hub_auth.unreadable_signed_request %s", type(exc).__name__)
         return SignedVerification(SignedOutcome.INVALID)
     return await verify_signed_request(
@@ -154,7 +154,7 @@ async def _latched_to_signed(hushh_id: str, row: Optional[dict], registry: Any) 
     if not isinstance(row, dict) or str(row.get("hushh_id") or "") != hushh_id:
         try:
             row = await (registry or _registry()).get_by_hushh_id(hushh_id)
-        except Exception as exc:  # noqa: BLE001 - cannot rule the latch out: refuse
+        except Exception as exc:
             logger.warning("pod_hub_auth.latch_read_failed %s", type(exc).__name__)
             return True
     if str((row or {}).get("identity_mode") or "") == "signed":
@@ -164,7 +164,7 @@ async def _latched_to_signed(hushh_id: str, row: Optional[dict], registry: Any) 
 
 
 def _registry() -> Any:
-    from hushh_mcp.services.personal_agent_registry_repo import (  # noqa: PLC0415
+    from hushh_mcp.services.personal_agent_registry_repo import (
         PersonalAgentRegistryRepo,
     )
 
@@ -172,7 +172,7 @@ def _registry() -> Any:
 
 
 def _identity_store() -> Any:
-    from hushh_mcp.services.pod_request_identity_store import (  # noqa: PLC0415
+    from hushh_mcp.services.pod_request_identity_store import (
         PodRequestIdentityStore,
     )
 
@@ -180,7 +180,7 @@ def _identity_store() -> Any:
 
 
 def _standby_store() -> Any:
-    from hushh_mcp.services.personal_agent_standby_store import (  # noqa: PLC0415
+    from hushh_mcp.services.personal_agent_standby_store import (
         PersonalAgentStandbyStore,
     )
 
@@ -188,7 +188,7 @@ def _standby_store() -> Any:
 
 
 async def _refresh_pod_key(row: dict) -> Any:
-    from hushh_mcp.services.pod_key_collector import refresh_pod_key  # noqa: PLC0415
+    from hushh_mcp.services.pod_key_collector import refresh_pod_key
 
     return await refresh_pod_key(row)
 
@@ -275,12 +275,12 @@ async def _bound_service_account(hushh_id: str) -> Optional[str]:
     if not hushh_id:
         return None
     try:
-        from hushh_mcp.services.personal_agent_registry_repo import (  # noqa: PLC0415
+        from hushh_mcp.services.personal_agent_registry_repo import (
             PersonalAgentRegistryRepo,
         )
 
         row = await PersonalAgentRegistryRepo().get_by_hushh_id(hushh_id)
-    except Exception as exc:  # noqa: BLE001 - an unreadable registry is not a pod
+    except Exception as exc:
         logger.warning("pod_hub_auth.registry_read_failed %s", type(exc).__name__)
         return None
     from hushh_mcp.services.hosted_gcp_placement import (
@@ -312,8 +312,8 @@ async def _identity_placement_row(hushh_id: str) -> dict[str, Any] | None:
 
 async def _verify_google_pod_claims(token: str) -> dict[str, Any] | None:
     try:
-        from google.auth.transport import requests as google_requests  # noqa: PLC0415
-        from google.oauth2 import id_token as google_id_token  # noqa: PLC0415
+        from google.auth.transport import requests as google_requests
+        from google.oauth2 import id_token as google_id_token
 
         # AUDIENCE IS VERIFIED. Without it, `verify_oauth2_token` checks only that
         # Google signed the token -- so an ID token the pod SA minted for ANY other
@@ -331,7 +331,7 @@ async def _verify_google_pod_claims(token: str) -> dict[str, Any] | None:
             google_requests.Request(),
             audience,
         )
-    except Exception as exc:  # noqa: BLE001 - an unverifiable token is simply not a pod
+    except Exception as exc:
         logger.info("pod_hub_auth.verify_failed %s", type(exc).__name__)
         return None
 

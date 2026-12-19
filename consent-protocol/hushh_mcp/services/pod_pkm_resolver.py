@@ -106,7 +106,7 @@ def local_pkm_enabled() -> bool:
     raw = os.getenv(_ENABLED_ENV)
     if raw is not None:
         return str(raw).strip().lower() in {"1", "true", "yes", "on"}
-    from hushh_mcp.services.pod_owner_cloud import hosted_ace_runtime  # noqa: PLC0415
+    from hushh_mcp.services.pod_owner_cloud import hosted_ace_runtime
 
     return bool(hosted_ace_runtime())
 
@@ -172,7 +172,7 @@ async def _initialize_pod_pkm_store(owner: str, *, log: Any) -> Optional[Any]:
     commit_log = log
     if commit_log is None:
         try:
-            from hushh_mcp.services.pod_storage import (  # noqa: PLC0415
+            from hushh_mcp.services.pod_storage import (
                 BACKEND_COMMIT_LOG,
                 resolve_pod_storage,
             )
@@ -185,7 +185,7 @@ async def _initialize_pod_pkm_store(owner: str, *, log: Any) -> Optional[Any]:
                 logger.info("pod_pkm.no_durable_log -- local PKM unavailable, hub grounding stands")
                 return None
             commit_log = getattr(storage, "_log", None)
-        except Exception:  # noqa: BLE001 - an unreadable log must not break a turn
+        except Exception:
             logger.warning("pod_pkm.storage_unavailable")
             return None
     if commit_log is None:
@@ -194,13 +194,13 @@ async def _initialize_pod_pkm_store(owner: str, *, log: Any) -> Optional[Any]:
     started = time.monotonic()
     try:
         from hushh_mcp.services.pod_pkm_file import prepare_index_path
-        from hushh_mcp.services.pod_pkm_store import PodPkmStore  # noqa: PLC0415
+        from hushh_mcp.services.pod_pkm_store import PodPkmStore
 
         path = prepare_index_path(sqlite_path())
         store = await PodPkmStore.rebuild(commit_log, path, owner_user_id=owner)
     except PodLogFenced:
         raise
-    except Exception:  # noqa: BLE001 - a failed rebuild degrades to hub grounding
+    except Exception:
         # Deliberately loud in the log and quiet to the caller. A tampered log
         # raises here (chain verification lives inside `replay`), and refusing to
         # materialise altered history is the correct outcome -- but it must not
@@ -258,15 +258,15 @@ async def local_grounding(owner_user_id: str, *, log: Any = None) -> Optional[st
         return None
     await store.require_open()
 
-    import json  # noqa: PLC0415
-    import sqlite3  # noqa: PLC0415
+    import json
+    import sqlite3
 
     if _STATS is None:
         return None
     path = _STATS.sqlite_path
     try:
         conn = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
-    except Exception:  # noqa: BLE001 - no index file yet is not a fault
+    except Exception:
         return None
     try:
         conn.row_factory = sqlite3.Row
@@ -274,7 +274,7 @@ async def local_grounding(owner_user_id: str, *, log: Any = None) -> Optional[st
             "SELECT available_domains, domain_summaries FROM pkm_index WHERE user_id=?",
             (owner_user_id,),
         ).fetchone()
-    except Exception:  # noqa: BLE001
+    except Exception:
         logger.warning("pod_pkm.index_unreadable")
         return None
     finally:
@@ -285,7 +285,7 @@ async def local_grounding(owner_user_id: str, *, log: Any = None) -> Optional[st
     try:
         domains = json.loads(row["available_domains"] or "[]")
         summaries = json.loads(row["domain_summaries"] or "{}")
-    except Exception:  # noqa: BLE001
+    except Exception:
         return None
 
     lines: list[str] = []

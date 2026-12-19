@@ -642,7 +642,7 @@ class PersonProfileService:
             from hushh_mcp.services.scope_commerce import ScopeCommerceService
 
             tariffs = await ScopeCommerceService().list_tariffs(owner_user_id=subject_user_id)
-        except Exception:  # noqa: BLE001 - catalog remains readable if commerce lookup is unavailable
+        except Exception:
             return {}
         mapping: dict[str, tuple[int, int]] = {}
         for tariff in tariffs or []:

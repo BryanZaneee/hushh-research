@@ -100,7 +100,7 @@ def _instant(value: Any, zone: str | None = None) -> tuple[datetime | None, bool
             name = value.get("timeZone") or zone or "UTC"
             try:
                 local = datetime.combine(day.date(), time(), ZoneInfo(name))
-            except Exception:  # noqa: BLE001 - an unknown zone degrades to UTC, never fails the sync
+            except Exception:
                 local, name = datetime.combine(day.date(), time(), UTC), "UTC"
             return local.astimezone(UTC), True, name
     except (TypeError, ValueError):
@@ -458,7 +458,7 @@ async def drain_due_cursors(
                 user_id=row["user_id"], calendar_id=row["calendar_id"], binding=binding
             )
             counts["failed"] += int(outcome["state"] == "failed")
-        except Exception:  # noqa: BLE001 - one cursor never stops the rest
+        except Exception:
             counts["failed"] += 1
             logger.warning("calendar.sync.drain_cursor_failed")
     return counts

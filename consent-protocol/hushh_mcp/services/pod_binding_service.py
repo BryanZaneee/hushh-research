@@ -87,7 +87,7 @@ def _signing_hmac_key() -> str:
     direct environment read bypasses the KMS envelope resolution that config owns
     and the runtime-config contract refuses it for exactly that reason.
     """
-    from hushh_mcp.config import APP_SIGNING_KEY  # noqa: PLC0415 - avoids import cycle
+    from hushh_mcp.config import APP_SIGNING_KEY
 
     return _clean(APP_SIGNING_KEY)
 
@@ -121,13 +121,13 @@ class PodBindingService:
         clock: Any = time.time,
     ) -> None:
         if registry is None:
-            from hushh_mcp.services.personal_agent_registry_repo import (  # noqa: PLC0415
+            from hushh_mcp.services.personal_agent_registry_repo import (
                 PersonalAgentRegistryRepo,
             )
 
             registry = PersonalAgentRegistryRepo()
         if devices is None:
-            from hushh_mcp.services.trusted_device_service import (  # noqa: PLC0415
+            from hushh_mcp.services.trusted_device_service import (
                 TrustedDeviceService,
             )
 
@@ -141,14 +141,14 @@ class PodBindingService:
 
     async def _owner_row(self, user_id: str, *, request_id: str) -> dict:
         try:
-            from hushh_mcp.services.pooled_sandbox_cutover import (  # noqa: PLC0415
+            from hushh_mcp.services.pooled_sandbox_cutover import (
                 ensure_pooled_sandbox_placement,
                 sandbox_pool_cutover_enabled,
             )
 
             if sandbox_pool_cutover_enabled():
                 await ensure_pooled_sandbox_placement(user_id=user_id, registry=self._registry)
-        except Exception as exc:  # noqa: BLE001 - fall through to normal owner authorization
+        except Exception as exc:
             logger.warning("pod_binding.pooled_cutover_skipped err=%s", type(exc).__name__)
         try:
             await self._audit.authorize_owner_read(
@@ -373,7 +373,7 @@ class PodBindingService:
                 event_type="pod_binding_issued",
                 metadata={"version": version, "role": role, "scopes": list(scopes)},
             )
-        except Exception:  # noqa: BLE001 - the binding stands; the audit row is best effort
+        except Exception:
             logger.warning("pod_binding.audit_failed")
         logger.info("pod_binding.issued role=%s version=%s", role, version)
         return {**envelope, "version": version, "role": role, "scopes": list(scopes)}

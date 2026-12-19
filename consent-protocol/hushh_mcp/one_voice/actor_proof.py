@@ -28,7 +28,7 @@ async def verify_firebase_actor(token: str | None, expected_user_id: str) -> Pro
 
     try:
         uid = await asyncio.to_thread(verify_firebase_bearer, f"Bearer {clean}", check_revoked=True)
-    except Exception:  # noqa: BLE001 - any verification failure is "not proven"
+    except Exception:
         return "invalid"
     return "ok" if str(uid or "") == str(expected_user_id or "") else "mismatch"
 

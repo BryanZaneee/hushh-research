@@ -443,7 +443,7 @@ async def prepare_trigger(ctx: ToolContext, args: TriggerSaveMySoulInput) -> Pre
     try:
         contacts = await _emergency_contacts(service, ctx.user_id)
         active = await _active_sos_grants(service, ctx.user_id)
-    except Exception as exc:  # noqa: BLE001 - a DB outage is "unavailable", not "empty"
+    except Exception as exc:
         return _roster_unavailable(exc)
     names_by_id = {contact.user_id: contact.display_name for contact in contacts}
     if active:
@@ -560,7 +560,7 @@ def _arm_under_lock(
                     require_recipient_phone_verified=False,
                     enforce_connection=False,
                 )
-            except Exception as exc:  # noqa: BLE001 - one contact must not sink the others
+            except Exception as exc:
                 outcome.first_error = outcome.first_error or exc
                 outcome.failed.append(
                     {
@@ -707,7 +707,7 @@ async def report_save_my_soul_delivery(
         grants = await asyncio.to_thread(
             service.list_active_owner_grants, owner_user_id=ctx.user_id
         )
-    except Exception as exc:  # noqa: BLE001 - unverifiable is a state, not "nothing changed"
+    except Exception as exc:
         return _unverified(exc, recorded)
     live = {
         str(grant.get("id") or ""): grant
@@ -828,7 +828,7 @@ async def prepare_stop(ctx: ToolContext, args: StopSaveMySoulInput) -> Prepared 
     service = _service(ctx)
     try:
         active = await _active_sos_grants(service, ctx.user_id)
-    except Exception as exc:  # noqa: BLE001 - unreadable state never becomes a card
+    except Exception as exc:
         return Rejected(
             reason_code="sos_state_unavailable",
             spoken_facts=[
@@ -886,7 +886,7 @@ def _stop_sync(
     for view in views:
         try:
             result = service.revoke_grant(owner_user_id=user_id, grant_id=view.grant_id)
-        except Exception as exc:  # noqa: BLE001 - a lost revoke is unresolved, not stopped
+        except Exception as exc:
             evidence[view.grant_id] = False
             reasons.append(
                 {
@@ -908,7 +908,7 @@ def _stop_sync(
             for grant in (service.list_active_owner_grants(owner_user_id=user_id) or [])
             if grant and _is_sos_grant(grant) and _is_live(grant)
         }
-    except Exception:  # noqa: BLE001 - the re-read is confirmation, not the only evidence
+    except Exception:
         still_live = None
     stopped: list[SosGrantView] = []
     unresolved: list[SosGrantView] = []
@@ -1117,14 +1117,14 @@ async def add_emergency_contact(ctx: ToolContext, args: EmergencyContactInput) -
 async def _sos_is_live(service: Any, user_id: str) -> bool:
     try:
         return bool(await _active_sos_grants(service, user_id))
-    except Exception:  # noqa: BLE001 - a disclosure, never a blocker for the roster change
+    except Exception:
         return False
 
 
 async def _live_share_for(service: Any, user_id: str, recipient_id: str) -> bool:
     try:
         grants = await _active_sos_grants(service, user_id)
-    except Exception:  # noqa: BLE001 - same: disclosure only
+    except Exception:
         return False
     return any(str(grant.get("recipientUserId") or "") == recipient_id for grant in grants)
 

@@ -121,7 +121,7 @@ def client():
     from server import app
 
     # Stub Firebase auth to return a uid matching user_id in the payload.
-    def _stub_firebase(authorization: str | None = None):  # noqa: ARG001
+    def _stub_firebase(authorization: str | None = None):
         return "user_abc"
 
     with patch.dict(app.dependency_overrides, {require_firebase_auth: _stub_firebase}):

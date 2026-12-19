@@ -75,7 +75,7 @@ def key_vault_custody_configured() -> bool:
 
 def parse_key_vault_key(value: str) -> KeyVaultKey:
     """A versioned key id. The version is required: it is what the DEK is wrapped to."""
-    from hushh_mcp.services.pod_emulator_endpoints import (  # noqa: PLC0415
+    from hushh_mcp.services.pod_emulator_endpoints import (
         PodEmulatorEndpointError,
         resolve_azure_emulator_origin,
     )
@@ -145,15 +145,15 @@ class _Vault:
             )
             status = getattr(response, "status_code", 0)
             body = response.json() if status == 200 else None
-        except Exception:  # noqa: BLE001 - transport errors can embed tokens and bodies
+        except Exception:
             raise PodKeyVaultCustodyError("Key Vault request unavailable") from None
         if status != 200 or not isinstance(body, dict):
             raise PodKeyVaultCustodyError(f"Key Vault refused the request ({status})")
         return body
 
     def wrap_locally(self, dek: bytes) -> bytes:
-        from cryptography.hazmat.primitives import hashes  # noqa: PLC0415
-        from cryptography.hazmat.primitives.asymmetric import padding, rsa  # noqa: PLC0415
+        from cryptography.hazmat.primitives import hashes
+        from cryptography.hazmat.primitives.asymmetric import padding, rsa
 
         jwk = self._call("get", self._key.key_id).get("key")
         try:
@@ -170,7 +170,7 @@ class _Vault:
             ).public_key()
             if public.key_size < _MIN_RSA_BITS:
                 raise ValueError("key size")
-        except Exception:  # noqa: BLE001 - a key we cannot wrap to is a refusal
+        except Exception:
             raise PodKeyVaultCustodyError("the Key Vault key cannot wrap the log key") from None
         oaep = padding.OAEP(
             mgf=padding.MGF1(hashes.SHA256()), algorithm=hashes.SHA256(), label=None
@@ -185,7 +185,7 @@ class _Vault:
             if body.get("kid", self._key.key_id) != self._key.key_id:
                 raise ValueError("kid")
             dek = _b64url_decode(body.get("value"))
-        except Exception:  # noqa: BLE001 - malformed responses never disclose material
+        except Exception:
             raise PodKeyVaultCustodyError("Key Vault unwrap response invalid") from None
         if len(dek) != _DEK_LEN:
             raise PodKeyVaultCustodyError("the unwrapped log key is not 32 bytes")
@@ -209,7 +209,7 @@ def _opened(key: KeyVaultKey, stored: bytes, vault: _Vault) -> bytes:
         ):
             raise ValueError("shape")
         wrapped = _b64url_decode(envelope["value"])
-    except Exception:  # noqa: BLE001 - never mint over an unreadable stored key
+    except Exception:
         raise PodKeyVaultCustodyError("the stored wrapped log key is malformed") from None
     if envelope["kid"] != key.key_id:
         raise PodKeyVaultCustodyError("the stored log key is wrapped to a different key version")
@@ -226,7 +226,7 @@ def _wrap_and_prove(dek: bytes, key: KeyVaultKey, vault: _Vault) -> bytes:
 
 def _refuse_after_erasure(store: Any) -> None:
     """An erased agent's missing key is not a first boot: never mint a second history."""
-    from hushh_mcp.services.pod_crypto_erase import ERASURE_TOMBSTONE_OBJECT  # noqa: PLC0415
+    from hushh_mcp.services.pod_crypto_erase import ERASURE_TOMBSTONE_OBJECT
 
     if store.get_with_generation_blocking(ERASURE_TOMBSTONE_OBJECT)[0] is not None:
         raise PodKeyVaultCustodyError("this agent was erased; refusing to mint a replacement key")
@@ -242,7 +242,7 @@ def resolve_key_vault_log_key(
     key = parse_key_vault_key(os.getenv(KEY_VAULT_KEY_ENV) or "")
     obj = (os.getenv(WRAPPED_KEY_OBJECT_ENV) or WRAPPED_LOG_KEY_OBJECT).strip()
     if session is None:
-        import requests  # type: ignore[import-untyped]  # noqa: PLC0415
+        import requests  # type: ignore[import-untyped]
 
         session = requests
     if token_provider is None:  # the pod's own identity, over the same egress session
@@ -251,7 +251,7 @@ def resolve_key_vault_log_key(
             return get_workload_token(resource, session=session)
 
     if store is None:
-        from hushh_mcp.services.pod_azure_blob_store import AzureBlobObjectStore  # noqa: PLC0415
+        from hushh_mcp.services.pod_azure_blob_store import AzureBlobObjectStore
 
         blob_url = (os.getenv(BLOB_URL_ENV) or "").strip()
         if not blob_url:

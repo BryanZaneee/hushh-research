@@ -213,7 +213,7 @@ _LIVE_GRANTS_SQL = (
 
 
 def _read_consent_rows(owner_user_id: str, now_ms: int) -> tuple[list[dict], list[dict]]:
-    from db.db_client import get_db  # noqa: PLC0415 - hub only; a pod has no database
+    from db.db_client import get_db
 
     db = get_db()
     latest = db.execute_raw(_LATEST_SQL, {"user_id": owner_user_id}).data or []
@@ -241,7 +241,7 @@ async def build_consent_revocation_list(
     unreadable ledger raises; the beat then carries no list, the pod's copy ages
     out, and its local checks fail closed.
     """
-    import asyncio  # noqa: PLC0415
+    import asyncio
 
     if not owner_user_id or not hushh_id:
         raise ValueError("revocation list needs an owner and a HusshID")

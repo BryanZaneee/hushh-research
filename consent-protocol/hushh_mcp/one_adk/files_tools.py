@@ -333,7 +333,7 @@ def _decode_bytes_text(raw: bytes) -> str | None:
 
             best = from_bytes(raw).best()
             text = str(best) if best is not None else None
-        except Exception:  # noqa: BLE001
+        except Exception:
             text = None
     if text is None or "\x00" in text:
         return None
@@ -388,7 +388,7 @@ def _extract_file_content(name: str, raw: bytes) -> dict[str, Any]:
                 "untrusted_content": "",
                 "note": "PDF has no extractable text (possibly scanned images or password-protected).",
             }
-        except Exception:  # noqa: BLE001 - unreadable/encrypted PDF falls back to metadata
+        except Exception:
             return {
                 "extracted": False,
                 "detected_format": "pdf",
@@ -439,7 +439,7 @@ def _extract_file_content(name: str, raw: bytes) -> dict[str, Any]:
                 "truncated": truncated,
                 "untrusted_content": combined,
             }
-        except Exception:  # noqa: BLE001
+        except Exception:
             return {
                 "extracted": False,
                 "detected_format": "xlsx",
@@ -450,7 +450,7 @@ def _extract_file_content(name: str, raw: bytes) -> dict[str, Any]:
             if wb is not None:
                 try:
                     wb.close()
-                except Exception:  # noqa: BLE001
+                except Exception:
                     pass
 
     if detected == "html":
@@ -470,7 +470,7 @@ def _extract_file_content(name: str, raw: bytes) -> dict[str, Any]:
                     "truncated": truncated,
                     "untrusted_content": text[:_MAX_EXTRACTED_CHARS],
                 }
-            except Exception:  # noqa: BLE001
+            except Exception:
                 pass
 
     if detected in {"docx", "pptx", "zip"}:
@@ -538,7 +538,7 @@ def _extract_file_content(name: str, raw: bytes) -> dict[str, Any]:
                     "truncated": truncated,
                     "untrusted_content": archive_summary[:_MAX_EXTRACTED_CHARS],
                 }
-        except Exception:  # noqa: BLE001
+        except Exception:
             pass
 
     decoded_text = _decode_bytes_text(raw)
@@ -844,7 +844,7 @@ async def search_files(
                                 },
                             )
                         )
-                except Exception:  # noqa: BLE001 - Drive failure never breaks One Files search
+                except Exception:
                     drive_status = "unavailable"
             else:
                 drive_status = "not_connected"

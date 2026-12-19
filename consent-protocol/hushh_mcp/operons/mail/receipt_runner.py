@@ -538,17 +538,17 @@ async def run_receipt_batches(
                 await bundle.session_service.delete_session(
                     app_name=bundle.app_name, user_id=user_id, session_id=session_id
                 )
-            except Exception:  # noqa: BLE001 - best-effort cleanup
+            except Exception:
                 pass
         if not is_pooled:
             try:
                 await _close_runner(bundle.runner)
-            except Exception:  # noqa: BLE001 - never mask caller result/error
+            except Exception:
                 _logger.warning("receipt_batch_runner.close_failed")
         for evicted_runner in evicted:
             try:
                 await _close_runner(evicted_runner)
-            except Exception:  # noqa: BLE001 - never mask caller result/error
+            except Exception:
                 _logger.warning("receipt_batch_runner.evicted_close_failed")
 
     if isinstance(run_error, asyncio.CancelledError):

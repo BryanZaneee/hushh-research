@@ -309,7 +309,7 @@ class PkmAnswerWorkWorker(ExternalConnectorLifecycleStore):
                 )
                 if settled and refund["status"] == "succeeded":
                     outcomes["succeeded"] += 1
-            except Exception as error:  # noqa: BLE001 - provider failure, closed code only
+            except Exception as error:
                 code = _safe_refund_error(error)
                 terminal = row["attempts"] >= MAX_REFUND_ATTEMPTS or code in {
                     "provider_mismatch",

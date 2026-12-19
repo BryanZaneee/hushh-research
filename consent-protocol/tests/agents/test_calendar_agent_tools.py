@@ -106,7 +106,7 @@ class _FlakyCalendar:
         raise RuntimeError("private provider detail")
 
 
-def test_calendar_summary_fails_clean_on_a_non_reauth_provider_error(monkeypatch) -> None:  # noqa: ANN001
+def test_calendar_summary_fails_clean_on_a_non_reauth_provider_error(monkeypatch) -> None:
     monkeypatch.setattr(tools, "get_google_calendar_service", lambda: _RateLimitedCalendar())
 
     result = asyncio.run(tools.calendar_summary(_context()))
@@ -117,7 +117,7 @@ def test_calendar_summary_fails_clean_on_a_non_reauth_provider_error(monkeypatch
     }
 
 
-def test_calendar_summary_fails_clean_on_an_unexpected_exception(monkeypatch) -> None:  # noqa: ANN001
+def test_calendar_summary_fails_clean_on_an_unexpected_exception(monkeypatch) -> None:
     monkeypatch.setattr(tools, "get_google_calendar_service", lambda: _FlakyCalendar())
 
     result = asyncio.run(tools.calendar_summary(_context()))
@@ -137,7 +137,7 @@ def test_calendar_summary_reports_timeout_without_provider_details(monkeypatch) 
     }
 
 
-def test_calendar_summary_fails_clean_when_signed_out(monkeypatch) -> None:  # noqa: ANN001
+def test_calendar_summary_fails_clean_when_signed_out(monkeypatch) -> None:
     # user_id resolution now happens INSIDE the same error boundary as the
     # service call -- previously it ran before the try, so a signed-out
     # state raised GoogleConnectionError straight out of the tool.
@@ -149,7 +149,7 @@ def test_calendar_summary_fails_clean_when_signed_out(monkeypatch) -> None:  # n
     assert result["status"] == "connection_required"
 
 
-def test_propose_fails_clean_when_the_provider_response_is_missing_fields(monkeypatch) -> None:  # noqa: ANN001
+def test_propose_fails_clean_when_the_provider_response_is_missing_fields(monkeypatch) -> None:
     class _MalformedCalendar:
         async def propose(self, **kwargs: object) -> dict[str, object]:
             return {"proposal_id": "gcal_example"}  # no plan, no expires_at
@@ -180,7 +180,7 @@ def _context() -> SimpleNamespace:
     )
 
 
-def test_calendar_summary_uses_authenticated_state_and_never_uses_a_token(monkeypatch) -> None:  # noqa: ANN001
+def test_calendar_summary_uses_authenticated_state_and_never_uses_a_token(monkeypatch) -> None:
     monkeypatch.setattr(tools, "get_google_calendar_service", lambda: _Calendar())
 
     result = asyncio.run(tools.calendar_summary(_context(), days=3))
@@ -191,7 +191,7 @@ def test_calendar_summary_uses_authenticated_state_and_never_uses_a_token(monkey
 
 def test_calendar_read_tools_resolve_selected_calendar_and_event_from_private_offer(
     monkeypatch,
-) -> None:  # noqa: ANN001
+) -> None:
     calendar = _Calendar()
 
     async def owner_cloud_grant(**_: object) -> tuple[str, ...]:
@@ -231,7 +231,7 @@ def test_calendar_read_tools_resolve_selected_calendar_and_event_from_private_of
     assert calendar.last_detail["event_id"] == "event-1"
 
 
-def test_calendar_detail_refuses_unoffered_ordinal_and_wrong_conversation(monkeypatch) -> None:  # noqa: ANN001
+def test_calendar_detail_refuses_unoffered_ordinal_and_wrong_conversation(monkeypatch) -> None:
     calendar = _Calendar()
     monkeypatch.setattr(tools, "get_google_calendar_service", lambda: calendar)
     context = _context()
@@ -248,7 +248,7 @@ def test_calendar_detail_refuses_unoffered_ordinal_and_wrong_conversation(monkey
     assert calendar.last_detail is None
 
 
-def test_calendar_selected_list_refuses_guessed_id_and_changed_account(monkeypatch) -> None:  # noqa: ANN001
+def test_calendar_selected_list_refuses_guessed_id_and_changed_account(monkeypatch) -> None:
     calendar = _Calendar()
     monkeypatch.setattr(tools, "get_google_calendar_service", lambda: calendar)
     context = _context()
@@ -289,7 +289,7 @@ def test_calendar_selected_list_refuses_guessed_id_and_changed_account(monkeypat
     )
 
 
-def test_calendar_list_missing_optional_permission_asks_for_specific_upgrade(monkeypatch) -> None:  # noqa: ANN001
+def test_calendar_list_missing_optional_permission_asks_for_specific_upgrade(monkeypatch) -> None:
     class _BaseGrantOnly:
         async def list_calendars(self, **_: object) -> dict[str, object]:
             raise GoogleConnectionError(
@@ -307,7 +307,7 @@ def test_calendar_list_missing_optional_permission_asks_for_specific_upgrade(mon
     assert result["reason_code"] == "calendar_list_permission_required"
 
 
-def test_calendar_connection_requirement_becomes_a_connect_directive(monkeypatch) -> None:  # noqa: ANN001
+def test_calendar_connection_requirement_becomes_a_connect_directive(monkeypatch) -> None:
     context = _context()
     monkeypatch.setattr(tools, "get_google_calendar_service", lambda: _UnavailableCalendar())
 
@@ -320,7 +320,7 @@ def test_calendar_connection_requirement_becomes_a_connect_directive(monkeypatch
     assert directive["payload"]["type"] == "calendar.connect"
 
 
-def test_calendar_write_only_creates_a_confirmation_directive(monkeypatch) -> None:  # noqa: ANN001
+def test_calendar_write_only_creates_a_confirmation_directive(monkeypatch) -> None:
     context = _context()
     calendar = _Calendar()
     monkeypatch.setattr(tools, "get_google_calendar_service", lambda: calendar)
@@ -346,7 +346,7 @@ def test_calendar_write_only_creates_a_confirmation_directive(monkeypatch) -> No
     assert str(calendar.proposal_payload["start_at"]).endswith("+05:30")
 
 
-def test_calendar_free_slots_uses_authenticated_owner_state(monkeypatch) -> None:  # noqa: ANN001
+def test_calendar_free_slots_uses_authenticated_owner_state(monkeypatch) -> None:
     monkeypatch.setattr(tools, "get_google_calendar_service", lambda: _Calendar())
 
     result = asyncio.run(
@@ -362,7 +362,7 @@ def test_calendar_free_slots_uses_authenticated_owner_state(monkeypatch) -> None
     assert result["openings"][0]["start_at"] == "2026-08-11T10:00:00Z"
 
 
-def test_calendar_conflict_requires_an_explicit_schedule_anyway_choice(monkeypatch) -> None:  # noqa: ANN001
+def test_calendar_conflict_requires_an_explicit_schedule_anyway_choice(monkeypatch) -> None:
     context = _context()
     calendar = _Calendar()
     _seed_event_offer(context, calendar)
@@ -405,7 +405,7 @@ def test_calendar_conflict_requires_an_explicit_schedule_anyway_choice(monkeypat
     assert directive["payload"]["confirmLabel"] == "Schedule anyway"
 
 
-def test_calendar_confirmation_uses_the_chat_users_timezone_not_plan_utc(monkeypatch) -> None:  # noqa: ANN001
+def test_calendar_confirmation_uses_the_chat_users_timezone_not_plan_utc(monkeypatch) -> None:
     context = _context()
     calendar = _Calendar()
 
@@ -484,7 +484,7 @@ def test_timezone_falls_back_to_utc_on_a_path_shaped_value() -> None:
     assert tools._timezone(context) == "UTC"
 
 
-def test_calendar_propose_directive_carries_structured_event_fields(monkeypatch) -> None:  # noqa: ANN001
+def test_calendar_propose_directive_carries_structured_event_fields(monkeypatch) -> None:
     # The client card needs title/time/attendees as distinct fields, not just
     # the flattened `summary` sentence -- this is the additive payload change.
     context = _context()
@@ -515,7 +515,7 @@ def test_calendar_propose_directive_carries_structured_event_fields(monkeypatch)
 
 def test_calendar_cancel_directive_reads_structured_fields_from_the_fetched_event(
     monkeypatch,
-) -> None:  # noqa: ANN001
+) -> None:
     # A cancel proposal's input payload only ever has event_id + send_updates
     # -- the real title/time/attendees live under plan["current_event"], the
     # event GoogleCalendarService.propose() fetched from Google. The
@@ -556,7 +556,7 @@ def test_calendar_cancel_directive_reads_structured_fields_from_the_fetched_even
     assert payload["attendees"] == ["person@example.com"]
 
 
-def test_calendar_propose_directive_carries_a_structured_conflicts_list(monkeypatch) -> None:  # noqa: ANN001
+def test_calendar_propose_directive_carries_a_structured_conflicts_list(monkeypatch) -> None:
     context = _context()
     calendar = _Calendar()
 
@@ -597,7 +597,7 @@ def test_calendar_propose_directive_carries_a_structured_conflicts_list(monkeypa
     ]
 
 
-def test_calendar_write_permission_becomes_an_incremental_oauth_directive(monkeypatch) -> None:  # noqa: ANN001
+def test_calendar_write_permission_becomes_an_incremental_oauth_directive(monkeypatch) -> None:
     context = _context()
     monkeypatch.setattr(tools, "get_google_calendar_service", lambda: _ReadOnlyCalendar())
 
@@ -644,7 +644,7 @@ def _seed_event_offer(context, calendar, event_id="evt-1", calendar_id="primary"
     )
 
 
-def _review(monkeypatch, plan: dict[str, object]) -> tuple[str, dict[str, object]]:  # noqa: ANN001
+def _review(monkeypatch, plan: dict[str, object]) -> tuple[str, dict[str, object]]:
     context = _context()
     calendar = _Calendar()
     _seed_event_offer(context, calendar)
@@ -658,7 +658,7 @@ def _review(monkeypatch, plan: dict[str, object]) -> tuple[str, dict[str, object
     return context, calendar  # type: ignore[return-value]
 
 
-def test_a_reschedule_review_counts_the_events_real_guests(monkeypatch) -> None:  # noqa: ANN001
+def test_a_reschedule_review_counts_the_events_real_guests(monkeypatch) -> None:
     # Regression: the review said "notify 0 attendee(s)" for a meeting with
     # four guests, because it counted only attendees the model passed.
     # Negative control: the previous summary counted plan["attendees"] (absent
@@ -747,7 +747,7 @@ def test_extended_calendar_review_requires_a_capable_client_and_shows_every_fiel
     assert calendar.proposal_payload["start_at"] == ""
 
 
-def test_a_reschedule_review_names_every_attendee_it_removes(monkeypatch) -> None:  # noqa: ANN001
+def test_a_reschedule_review_names_every_attendee_it_removes(monkeypatch) -> None:
     plan = {
         "event_id": "evt-1",
         "start_at": "2026-08-12T04:30:00Z",
@@ -780,7 +780,7 @@ def test_a_reschedule_review_names_every_attendee_it_removes(monkeypatch) -> Non
     assert payload["attendees"] == ["owner@example.com", "new@example.com"]
 
 
-def test_a_cancel_review_counts_the_guests_it_will_notify(monkeypatch) -> None:  # noqa: ANN001
+def test_a_cancel_review_counts_the_guests_it_will_notify(monkeypatch) -> None:
     plan = {
         "event_id": "evt-1",
         "send_updates": True,
@@ -792,7 +792,7 @@ def test_a_cancel_review_counts_the_guests_it_will_notify(monkeypatch) -> None: 
     assert summary == "Cancel “Standup” and notify 4 attendees?"
 
 
-def test_calendar_events_searches_within_a_bound_and_reports_truncation(monkeypatch) -> None:  # noqa: ANN001
+def test_calendar_events_searches_within_a_bound_and_reports_truncation(monkeypatch) -> None:
     seen: dict[str, object] = {}
 
     class _Listing(_Calendar):

@@ -140,7 +140,7 @@ def workload_token_provider() -> TokenProvider:
 
     def token() -> str:
         try:
-            from hushh_mcp.services.pod_workload_identity import (  # noqa: PLC0415
+            from hushh_mcp.services.pod_workload_identity import (
                 get_workload_token,
             )
         except ImportError as exc:
@@ -198,7 +198,7 @@ def build_owner_azure_transport(
     resolved = topology if topology is not None else azure_openai_topology()
     if resolved is None:
         raise AzureOpenAITopologyInvalid("this pod carries no Azure model topology")
-    from .openai_responses_transport import OpenAIResponsesTransport  # noqa: PLC0415
+    from .openai_responses_transport import OpenAIResponsesTransport
 
     return OpenAIResponsesTransport(
         base_url=resolved.base_url,
@@ -235,7 +235,7 @@ def build_owner_azure_adk_model(
     deployment = str(deployment or "").strip()
     if not valid_deployment_name(deployment):
         raise AzureOpenAIModeMismatch("the Azure OpenAI deployment name is invalid")
-    from .adk_model import ProviderAdkModel  # noqa: PLC0415
+    from .adk_model import ProviderAdkModel
 
     return ProviderAdkModel(
         model=deployment,
@@ -248,7 +248,7 @@ def build_owner_azure_adk_model(
 def _error_fields(response: Any) -> tuple[str, str]:
     try:
         body = response.json() or {}
-    except Exception:  # noqa: BLE001 - a probe reports, never raises
+    except Exception:
         body = {}
     error = body.get("error") if isinstance(body, dict) else None
     if not isinstance(error, dict):
@@ -301,7 +301,7 @@ def probe_azure_openai_deployment(
     if token is None:
         try:
             token = workload_token_provider()()
-        except Exception as exc:  # noqa: BLE001 - a probe reports, never raises
+        except Exception as exc:
             return {
                 **report,
                 "reachable": None,
@@ -337,7 +337,7 @@ def _post_probe(
     token: str,
     session: Any,
 ) -> dict[str, Any]:
-    import requests  # type: ignore[import-untyped]  # noqa: PLC0415
+    import requests  # type: ignore[import-untyped]
 
     http = session if session is not None else requests.Session()
     try:
@@ -351,7 +351,7 @@ def _post_probe(
             },
             timeout=_PROBE_TIMEOUT_SECONDS,
         )
-    except Exception as exc:  # noqa: BLE001 - a probe reports, never raises
+    except Exception as exc:
         return {**report, "reachable": None, "outcome": "unavailable", "detail": type(exc).__name__}
     finally:
         if session is None:

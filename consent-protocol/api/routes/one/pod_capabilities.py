@@ -56,7 +56,7 @@ def vertex_model_configured() -> bool:
     """A Vertex project rendered for this pod (direct GCP or Sentinel model gateway)."""
     if _env("GENAI_GOOGLE_CLOUD_PROJECT") or _env("GOOGLE_CLOUD_PROJECT"):
         return True
-    from hushh_mcp.runtime_settings import pod_sentinel_model_enabled  # noqa: PLC0415
+    from hushh_mcp.runtime_settings import pod_sentinel_model_enabled
 
     return bool(pod_sentinel_model_enabled())
 
@@ -67,9 +67,9 @@ def voice_hosting_allowed() -> bool:
 
 
 def voice_capability() -> dict[str, Any]:
-    from api.routes.one.relay_auth import one_voice_enabled  # noqa: PLC0415
-    from hushh_mcp.operons.voice.live_placement import evaluate_voice_placement  # noqa: PLC0415
-    from hushh_mcp.services.pod_ai_selection import owner_ai_in_force  # noqa: PLC0415
+    from api.routes.one.relay_auth import one_voice_enabled
+    from hushh_mcp.operons.voice.live_placement import evaluate_voice_placement
+    from hushh_mcp.services.pod_ai_selection import owner_ai_in_force
 
     decision = evaluate_voice_placement(
         platform=workload_platform(),
@@ -124,11 +124,11 @@ def own_model_provider() -> str:
     person's Azure OpenAI deployment; every other pod's own model is Gemini (its Vertex,
     or a Gemini key). Never raises: a report must not fail where a turn would refuse.
     """
-    from hushh_mcp.runtime_providers.azure_openai import (  # noqa: PLC0415
+    from hushh_mcp.runtime_providers.azure_openai import (
         AZURE_OPENAI_PROVIDER,
         azure_openai_configured,
     )
-    from hushh_mcp.services.pod_ai_selection import current_ai_selection  # noqa: PLC0415
+    from hushh_mcp.services.pod_ai_selection import current_ai_selection
 
     selection = current_ai_selection()
     if selection is not None:
@@ -143,7 +143,7 @@ def web_search_capability() -> dict[str, Any]:
     A turn that brings its own key or a Puppy device is decided by its head
     (``hushh_mcp/one_adk/web_search.py``), never by this report.
     """
-    from hushh_mcp.one_adk.web_search import provider_supports_web_search  # noqa: PLC0415
+    from hushh_mcp.one_adk.web_search import provider_supports_web_search
 
     supported = provider_supports_web_search(own_model_provider())
     return _capability("" if supported else "requires_gemini_model")
@@ -165,7 +165,7 @@ def private_commands_capability() -> dict[str, Any]:
 
 def ai_selection_capability() -> dict[str, Any]:
     """The "Bring your own AI" providers this image runs turns on (contract C3)."""
-    from hushh_mcp.services.pod_ai_selection_seal import SUPPORTED_PROVIDERS  # noqa: PLC0415
+    from hushh_mcp.services.pod_ai_selection_seal import SUPPORTED_PROVIDERS
 
     return {
         "version": AI_SELECTION_VERSION,
@@ -205,7 +205,7 @@ _CONNECTOR_STATES = frozenset({"connected", "needs_reauth", "absent"})
 
 def connectors_capability() -> dict[str, Any] | None:
     """This agent's own connector states for the heartbeat; None while unreadable."""
-    from hushh_mcp.services.pod_connector_credentials import connector_states  # noqa: PLC0415
+    from hushh_mcp.services.pod_connector_credentials import connector_states
 
     states = connector_states()
     return None if states is None else {"version": CONNECTORS_VERSION, "states": states}
@@ -238,7 +238,7 @@ def observed_ai_selection(backend_metadata: Any) -> dict[str, Any] | None:
 
 
 def pod_capabilities() -> dict[str, Any]:
-    from hushh_mcp.services.pod_memory_bank import memory_bank_config  # noqa: PLC0415
+    from hushh_mcp.services.pod_memory_bank import memory_bank_config
 
     platform = workload_platform()
     return {

@@ -129,7 +129,7 @@ def pdf_page_count(content: bytes) -> int | None:
             return len(document)
         finally:
             document.close()
-    except Exception:  # noqa: BLE001 - unreadable PDFs have no deterministic page label
+    except Exception:
         return None
 
 

@@ -769,7 +769,7 @@ def test_qualify_release_admits_allowlisted_secret_version_rotation_and_rejects_
 
 def test_pinned_retired_secret_version_successor_qualifies_and_fails_closed(monkeypatch):
     monkeypatch.syspath_prepend(str(ROOT / "deploy/phone"))
-    import production_receipt as pr  # noqa: PLC0415
+    import production_receipt as pr
 
     sha = "1366ce3a59ad17c2080912b39fff8b341df4b7ba"
     run_id = "46378380426"

@@ -183,7 +183,7 @@ async def _load_delta_backed_quotes(
             ):
                 l2_row = dict(l2_entry.payload)
                 l1_cache.seed_entry(sym_key, l2_row, l2_entry.updated_at_ts)
-        except Exception:  # noqa: BLE001
+        except Exception:
             l2_row = None
         if l2_row is not None:
             merged[sym] = l2_row
@@ -209,7 +209,7 @@ async def _load_delta_backed_quotes(
                             stale_ttl_seconds=sym_stale_ttl,
                             provider_status={"provider": str(row.get("source") or "public_quotes")},
                         )
-                    except Exception:  # noqa: BLE001
+                    except Exception:
                         pass
 
     if not any(
@@ -381,7 +381,7 @@ async def public_market_logo(
             fetcher=lambda: _fetch_upstream_stock_logo(cleaned),
             warm_source="public_stock_logo",
         )
-    except Exception:  # noqa: BLE001
+    except Exception:
         payload = {"found": False}
 
     if (
@@ -400,7 +400,7 @@ async def public_market_logo(
                     "X-Content-Type-Options": "nosniff",
                 },
             )
-        except Exception:  # noqa: BLE001
+        except Exception:
             pass
 
     return Response(

@@ -1906,7 +1906,7 @@ async def _read_location_summary(owner_id: str) -> dict[str, Any]:
         errors: dict[str, str] = {}
         try:
             state = svc.list_state(user_id=owner_id, read_only=True)
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             logger.warning(
                 "pod_data_door.location_summary.list_state_failed: %s", type(exc).__name__
             )
@@ -1934,7 +1934,7 @@ async def _read_location_summary(owner_id: str) -> dict[str, Any]:
                             continue
                         try:
                             detail = circle_svc.get_circle(user_id=owner_id, circle_id=cid)
-                        except Exception:  # noqa: BLE001
+                        except Exception:
                             continue
                         for member in (detail or {}).get("members") or []:
                             mname = str(member.get("displayName") or "").strip().lower()
@@ -1942,7 +1942,7 @@ async def _read_location_summary(owner_id: str) -> dict[str, Any]:
                                 member_circles.setdefault(mname, [])
                                 if cname not in member_circles[mname]:
                                     member_circles[mname].append(cname)
-                except Exception:  # noqa: BLE001
+                except Exception:
                     pass
                 if member_circles:
                     enriched_people: list[dict[str, Any]] = []
@@ -2006,7 +2006,7 @@ async def _read_location_summary(owner_id: str) -> dict[str, Any]:
             try:
                 sections[key] = reader()
                 succeeded += 1
-            except Exception as exc:  # noqa: BLE001
+            except Exception as exc:
                 logger.warning(
                     "pod_data_door.location_summary.section_failed section=%s err=%s",
                     key,
@@ -2069,7 +2069,7 @@ async def _read_messages(owner_id: str) -> dict[str, Any]:
                                 ),
                             }
                         )
-                except Exception:  # noqa: BLE001
+                except Exception:
                     pass
             conversations.append(
                 {
@@ -2138,7 +2138,7 @@ async def _read_circle_chat(owner_id: str) -> dict[str, Any]:
                             "isRia": bool(member.get("isRia")),
                         }
                     )
-            except Exception:  # noqa: BLE001
+            except Exception:
                 incomplete = True
 
             unread_count = 0
@@ -2189,7 +2189,7 @@ async def _read_circle_chat(owner_id: str) -> dict[str, Any]:
                                 "content": None,
                             }
                         )
-            except Exception:  # noqa: BLE001
+            except Exception:
                 pass
 
             projected_circles.append(
@@ -2220,12 +2220,12 @@ async def _read_advisors(owner_id: str) -> dict[str, Any]:
     def _collect() -> dict[str, Any]:
         try:
             connected_page = advisor_candidates(owner_id, connected=True, page=1) or {}
-        except Exception as exc:  # noqa: BLE001 - connected lookup must never fail global directory
+        except Exception as exc:
             logger.warning("pod_data_door.advisors_connected_failed err=%s", type(exc).__name__)
             connected_page = {}
         try:
             global_page = advisor_candidates(owner_id, connected=False, page=1) or {}
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             logger.warning("pod_data_door.advisors_global_failed err=%s", type(exc).__name__)
             if not connected_page:
                 raise
@@ -2332,7 +2332,7 @@ async def _read_advisors(owner_id: str) -> dict[str, Any]:
                         "feeSummary": fee_summary,
                     }
                 )
-        except Exception:  # noqa: BLE001
+        except Exception:
             pass
 
         return {
@@ -2380,7 +2380,7 @@ async def _read_earnings(owner_id: str) -> dict[str, Any]:
                 "interestedBuyerCount": int(est.get("interestedBuyerCount") or 0),
                 "note": str(est.get("note") or "")[:300] or None,
             }
-    except Exception:  # noqa: BLE001
+    except Exception:
         estimate_summary = None
 
     seller_block = readiness.get("seller") if isinstance(readiness, dict) else {}

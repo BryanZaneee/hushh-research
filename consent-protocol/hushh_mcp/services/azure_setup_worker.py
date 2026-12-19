@@ -71,6 +71,6 @@ async def run_setup_thread(setup: Callable[..., _Result], **kwargs: Any) -> _Res
                 await asyncio.shield(worker)
             except asyncio.CancelledError:
                 pass
-            except Exception:  # noqa: BLE001 - thread exit is the authoritative local witness
+            except Exception:
                 pass
         raise AzureSetupCancelled from None

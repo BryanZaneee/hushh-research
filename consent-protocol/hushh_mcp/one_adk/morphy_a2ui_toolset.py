@@ -98,7 +98,7 @@ def is_morphy_a2ui_available() -> bool:
     """Return True when the first-party Morphy-One A2UI v1.0 catalog is loadable."""
     try:
         catalog = load_morphy_one_a2ui_catalog()
-    except Exception:  # noqa: BLE001
+    except Exception:
         return False
     return (
         isinstance(catalog, dict)

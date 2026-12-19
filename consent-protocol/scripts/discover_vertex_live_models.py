@@ -207,7 +207,7 @@ async def _probe(model: str, location: str) -> ProbeResult:
         client = build_managed_live_client(model=model, location=location)
         await asyncio.wait_for(_connect_probe(client, model), timeout=PROBE_TIMEOUT_SECONDS)
         result.connect_probe = CONNECTED
-    except Exception as exc:  # noqa: BLE001 - classification is the point
+    except Exception as exc:
         result.connect_probe, result.detail_class = _classify(exc)
         result.detail = type(exc).__name__
         result.audio_probe = "skipped"
@@ -215,7 +215,7 @@ async def _probe(model: str, location: str) -> ProbeResult:
     try:
         await asyncio.wait_for(_audio_probe(client, model), timeout=PROBE_TIMEOUT_SECONDS)
         result.audio_probe = CONNECTED
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         result.audio_probe, result.detail_class = _classify(exc)
         result.detail = type(exc).__name__
     return result

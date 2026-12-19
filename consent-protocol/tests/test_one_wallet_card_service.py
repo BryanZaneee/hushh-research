@@ -705,7 +705,7 @@ def test_the_projection_exposes_no_timestamp_finer_than_a_date(
     updated_on = projection["updatedOn"]
 
     assert len(updated_on) == 10
-    datetime.strptime(updated_on, "%Y-%m-%d")  # noqa: DTZ007 - date only by design
+    datetime.strptime(updated_on, "%Y-%m-%d")
 
 
 def _avatar_projection(**row: Any) -> str | None:

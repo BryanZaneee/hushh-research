@@ -60,7 +60,7 @@ def set_display_handle(user_id: str, raw_handle: str) -> str:
                 ),
                 {"uid": user_id, "handle": raw_handle.strip(), "normalized": normalized},
             )
-        except Exception as exc:  # noqa: BLE001 -- unique violation on normalized_handle
+        except Exception as exc:
             if "one_referral_display_handles_normalized_key" in str(exc):
                 raise DisplayHandleTaken("this handle is already taken") from None
             raise

@@ -261,7 +261,7 @@ def _build_wire_handler(state: _WireState) -> type[BaseHTTPRequestHandler]:
                     return False
             return True
 
-        def do_HEAD(self) -> None:  # noqa: N802
+        def do_HEAD(self) -> None:
             bucket, key = self._parse_s3_path()
             action = "s3:GetObject" if key else "s3:ListBucket"
             if not self._check_bucket_access(bucket, action):
@@ -285,7 +285,7 @@ def _build_wire_handler(state: _WireState) -> type[BaseHTTPRequestHandler]:
             self.send_header("ETag", etag)
             self.end_headers()
 
-        def do_GET(self) -> None:  # noqa: N802
+        def do_GET(self) -> None:
             if self.path == "/_floci/health":
                 self._send_bytes(
                     200,
@@ -354,7 +354,7 @@ def _build_wire_handler(state: _WireState) -> type[BaseHTTPRequestHandler]:
                 headers={"ETag": etag},
             )
 
-        def do_PUT(self) -> None:  # noqa: N802
+        def do_PUT(self) -> None:
             body = self._read_body()
             bucket, key = self._parse_s3_path()
             action = "s3:PutObject" if key else "s3:CreateBucket"
@@ -403,7 +403,7 @@ def _build_wire_handler(state: _WireState) -> type[BaseHTTPRequestHandler]:
 
             self._send_bytes(200, b"", headers={"ETag": new_etag})
 
-        def do_DELETE(self) -> None:  # noqa: N802
+        def do_DELETE(self) -> None:
             self._read_body()
             bucket, key = self._parse_s3_path()
             action = "s3:DeleteObject" if key else "s3:DeleteBucket"
@@ -540,7 +540,7 @@ def _build_wire_handler(state: _WireState) -> type[BaseHTTPRequestHandler]:
                         {"__type": "DisabledException", "message": "KMS key is disabled"},
                     )
                     return
-                except Exception:  # noqa: BLE001
+                except Exception:
                     self._send_amz_json(
                         400,
                         {
@@ -950,7 +950,7 @@ def _build_wire_handler(state: _WireState) -> type[BaseHTTPRequestHandler]:
 
             self._send_bytes(400, _query_error_xml("InvalidAction", f"Unknown action {action}"))
 
-        def do_POST(self) -> None:  # noqa: N802
+        def do_POST(self) -> None:
             raw = self._read_body()
             target = (self.headers.get("X-Amz-Target") or "").strip()
             if target.startswith("TrentService."):
@@ -1159,7 +1159,7 @@ def _build_gcp_wire_handler(state: _GcpWireState) -> type[BaseHTTPRequestHandler
                     return False
             return True
 
-        def do_GET(self) -> None:  # noqa: N802
+        def do_GET(self) -> None:
             parsed = urllib.parse.urlsplit(self.path)
             parts = [p for p in parsed.path.strip("/").split("/") if p]
             # GET /storage/v1/b/{bucket} (bucket security/retention metadata)
@@ -1240,7 +1240,7 @@ def _build_gcp_wire_handler(state: _GcpWireState) -> type[BaseHTTPRequestHandler
                 return
             self._send_json(404, {"error": {"code": 404, "message": "Not Found"}})
 
-        def do_POST(self) -> None:  # noqa: N802
+        def do_POST(self) -> None:
             parsed = urllib.parse.urlsplit(self.path)
             content_len = int(self.headers.get("Content-Length") or "0")
             body = self.rfile.read(content_len) if content_len > 0 else b""
@@ -1336,7 +1336,7 @@ def _build_gcp_wire_handler(state: _GcpWireState) -> type[BaseHTTPRequestHandler
                         nonce = base64.b64decode(decoded["n"])
                         ct = base64.b64decode(decoded["c"])
                         pt = AESGCM(kek_opt).decrypt(nonce, ct, _gcp_kms_aad(key_name, extra_aad))
-                    except Exception:  # noqa: BLE001
+                    except Exception:
                         self._send_json(
                             400,
                             {"error": {"code": 400, "message": "Decryption failed"}},
@@ -1349,7 +1349,7 @@ def _build_gcp_wire_handler(state: _GcpWireState) -> type[BaseHTTPRequestHandler
                     return
             self._send_json(404, {"error": {"code": 404, "message": "Not Found"}})
 
-        def do_DELETE(self) -> None:  # noqa: N802
+        def do_DELETE(self) -> None:
             parsed = urllib.parse.urlsplit(self.path)
             parts = [p for p in parsed.path.strip("/").split("/") if p]
             if len(parts) == 6 and parts[:3] == ["storage", "v1", "b"] and parts[4] == "o":
@@ -1431,7 +1431,7 @@ class _AzureWireState:
     disabled_vault_keys: set[str] = field(default_factory=set)
 
     def ensure_rsa_key(self, kid: str) -> Any:
-        from cryptography.hazmat.primitives.asymmetric import rsa  # noqa: PLC0415
+        from cryptography.hazmat.primitives.asymmetric import rsa
 
         with self.lock:
             existing = self.vault_keys.get(kid)
@@ -1552,7 +1552,7 @@ def _build_azure_wire_handler(
                     return False
             return True
 
-        def do_GET(self) -> None:  # noqa: N802
+        def do_GET(self) -> None:
             parsed = urllib.parse.urlsplit(self.path)
             query = dict(urllib.parse.parse_qsl(parsed.query, keep_blank_values=True))
 
@@ -1689,7 +1689,7 @@ def _build_azure_wire_handler(
 
             self._send_raw(404, _az_blob_error_xml("ResourceNotFound"))
 
-        def do_PUT(self) -> None:  # noqa: N802
+        def do_PUT(self) -> None:
             parsed = urllib.parse.urlsplit(self.path)
             parts = [p for p in parsed.path.strip("/").split("/") if p]
             content_len = int(self.headers.get("Content-Length") or "0")
@@ -1734,9 +1734,9 @@ def _build_azure_wire_handler(
 
             self._send_raw(201, b"", headers={"ETag": new_etag})
 
-        def do_POST(self) -> None:  # noqa: N802
-            from cryptography.hazmat.primitives import hashes  # noqa: PLC0415
-            from cryptography.hazmat.primitives.asymmetric import padding  # noqa: PLC0415
+        def do_POST(self) -> None:
+            from cryptography.hazmat.primitives import hashes
+            from cryptography.hazmat.primitives.asymmetric import padding
 
             parsed = urllib.parse.urlsplit(self.path)
             parts = [p for p in parsed.path.strip("/").split("/") if p]
@@ -1767,7 +1767,7 @@ def _build_azure_wire_handler(
                             label=None,
                         ),
                     )
-                except Exception:  # noqa: BLE001
+                except Exception:
                     self._send_json(400, {"error": {"code": "BadParameter"}})
                     return
                 self._send_json(200, {"kid": kid, "value": _b64url_encode(pt)})
@@ -1775,7 +1775,7 @@ def _build_azure_wire_handler(
 
             self._send_json(404, {"error": {"code": "NotFound"}})
 
-        def do_DELETE(self) -> None:  # noqa: N802
+        def do_DELETE(self) -> None:
             parsed = urllib.parse.urlsplit(self.path)
             parts = [p for p in parsed.path.strip("/").split("/") if p]
             if len(parts) >= 3:
@@ -1875,7 +1875,7 @@ class FlociPrefixGatewayEnvironment:
 
 
 def _build_prefix_gateway_handler(state: _PrefixGatewayState) -> type[BaseHTTPRequestHandler]:
-    from hushh_mcp.services.pod_capability_broker import (  # noqa: PLC0415
+    from hushh_mcp.services.pod_capability_broker import (
         PodCapabilityBrokerForbidden,
         PodCapabilityBrokerUnauthorized,
         verify_prefix_gateway_token,
@@ -1925,7 +1925,7 @@ def _build_prefix_gateway_handler(state: _PrefixGatewayState) -> type[BaseHTTPRe
                 return None
             return object_path
 
-        def do_GET(self) -> None:  # noqa: N802
+        def do_GET(self) -> None:
             parsed_gw = urllib.parse.urlsplit(self.path)
             gw_query = dict(urllib.parse.parse_qsl(parsed_gw.query, keep_blank_values=True))
             obj = self._authorize_object()
@@ -1966,7 +1966,7 @@ def _build_prefix_gateway_handler(state: _PrefixGatewayState) -> type[BaseHTTPRe
             data, etag = entry
             self._send_raw(200, data, headers={"ETag": etag})
 
-        def do_POST(self) -> None:  # noqa: N802
+        def do_POST(self) -> None:
             parsed_gw = urllib.parse.urlsplit(self.path)
             gw_query = dict(urllib.parse.parse_qsl(parsed_gw.query, keep_blank_values=True))
             if gw_query.get("batch") != "get":
@@ -2013,7 +2013,7 @@ def _build_prefix_gateway_handler(state: _PrefixGatewayState) -> type[BaseHTTPRe
             body_json = json.dumps({"items": items, "missing": missing}).encode("utf-8")
             self._send_raw(200, body_json, headers={"Content-Type": "application/json"})
 
-        def do_PUT(self) -> None:  # noqa: N802
+        def do_PUT(self) -> None:
             content_len = int(self.headers.get("Content-Length") or "0")
             body = self.rfile.read(content_len) if content_len > 0 else b""
             obj = self._authorize_object()
@@ -2037,7 +2037,7 @@ def _build_prefix_gateway_handler(state: _PrefixGatewayState) -> type[BaseHTTPRe
                 state.objects[obj] = (body, new_etag)
             self._send_raw(201, b"", headers={"ETag": new_etag})
 
-        def do_DELETE(self) -> None:  # noqa: N802
+        def do_DELETE(self) -> None:
             obj = self._authorize_object()
             if obj is None:
                 return

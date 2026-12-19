@@ -95,14 +95,14 @@ async def verify_consent_for_pod(
 
     check = validator
     if check is None:
-        from hushh_mcp.consent.token import validate_token_with_db  # noqa: PLC0415
+        from hushh_mcp.consent.token import validate_token_with_db
 
         check = validate_token_with_db
 
     scope = str(payload.expected_scope or "").strip() or None
     try:
         valid, reason, parsed = await _run(check, payload.token, scope)
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         # The DB is the authority. If it cannot be reached, the honest answer is
         # "I do not know", NOT "valid" -- so this is a 503 the pod surfaces rather
         # than a False the pod would read as a clean denial.
@@ -139,7 +139,7 @@ async def verify_consent_for_pod(
 
 async def _run(check: Any, token: str, scope: Optional[str]):
     """Call the validator whether it is sync or async, without guessing at a wrapper."""
-    import inspect  # noqa: PLC0415
+    import inspect
 
     result = check(token, expected_scope=scope) if scope else check(token)
     if inspect.isawaitable(result):

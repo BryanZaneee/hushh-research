@@ -823,7 +823,7 @@ class VoiceSession:
         self.close_reason = reason
         try:
             await self.transport.close(code, reason)
-        except Exception:  # noqa: BLE001 - already closing
+        except Exception:
             pass
 
     def _track_mail_execution(self, pending: PendingAction, *, origin_turn_id: str | None) -> None:
@@ -846,7 +846,7 @@ class VoiceSession:
             if not done.cancelled():
                 try:
                     done.exception()
-                except Exception:  # noqa: BLE001 - done task is already logged by wrapper
+                except Exception:
                     pass
 
         task.add_done_callback(_finished)
@@ -873,7 +873,7 @@ class VoiceSession:
             if not done.cancelled():
                 try:
                     done.exception()
-                except Exception:  # noqa: BLE001
+                except Exception:
                     pass
 
         task.add_done_callback(_finished)
@@ -890,13 +890,13 @@ class VoiceSession:
             await self._after_execution(outcome, source="tap", origin_turn_id=origin_turn_id)
         except asyncio.CancelledError:
             raise
-        except Exception:  # noqa: BLE001 - ledger outcome remains authoritative
+        except Exception:
             logger.warning("one_voice.mail_execution_failed")
 
     async def _fail(self, code: int, error_code: str, message: str) -> None:
         try:
             await self._send(protocol.error(error_code, message))
-        except Exception:  # noqa: BLE001
+        except Exception:
             pass
         await self._close(code, error_code)
         raise SessionClosed(code, error_code)
@@ -912,7 +912,7 @@ class VoiceSession:
             pass
         except ConversationNotOwned:
             await self._close(protocol.CLOSE_AUTH, "conversation_not_owned")
-        except Exception as exc:  # noqa: BLE001 - classified, never reflected
+        except Exception as exc:
             from hushh_mcp.runtime_providers.dependency_health import classify_provider_error
 
             reason = classify_provider_error(exc)
@@ -935,7 +935,7 @@ class VoiceSession:
                 await self._send(
                     protocol.error("voice_unavailable", "Voice is unavailable right now.")
                 )
-            except Exception:  # noqa: BLE001
+            except Exception:
                 pass
             await self._close(protocol.CLOSE_PROVIDER_UNAVAILABLE, reason)
         finally:
@@ -1107,7 +1107,7 @@ class VoiceSession:
                     opened=False,
                     uncertain=True,
                 )
-            except Exception:  # noqa: BLE001 - close ledger still needs a chance to run
+            except Exception:
                 logger.warning("one_voice.mail_draft.close_settle_failed")
         try:
             await self.conversations.bump(
@@ -1128,7 +1128,7 @@ class VoiceSession:
                 reason_class=self.close_reason,
                 ended=self.close_code == protocol.CLOSE_ENDED,
             )
-        except Exception:  # noqa: BLE001 - ledger writes are best effort at close
+        except Exception:
             logger.warning("one_voice.session.close_record_failed")
 
     # -- watchdog ------------------------------------------------------------
@@ -2322,7 +2322,7 @@ class VoiceSession:
             row = await self._mail_delivery_status(
                 user_id=self.ctx.user_id, action_id=frame.action_id
             )
-        except Exception as exc:  # noqa: BLE001 - an unreadable ledger is "unverified"
+        except Exception as exc:
             logger.warning("one_voice.mail_delivery.read_failed error=%s", type(exc).__name__)
             row = None
         outcome = self._mail_delivery_outcome(delivery, row)
@@ -2559,7 +2559,7 @@ class VoiceSession:
 
             service = self.ctx.service("location", OneLocationAgentService)
             state = await asyncio.to_thread(service.list_state, self.ctx.user_id)
-        except Exception:  # noqa: BLE001 - verification unavailable is not success
+        except Exception:
             return {"status": "unverified", "published": [], "unpublished": grant_ids}
         owner_grants = {str(g.get("id")): g for g in (state.get("ownerGrants") or [])}
         published = [gid for gid in grant_ids if owner_grants.get(gid, {}).get("latestEnvelopeId")]
@@ -3889,7 +3889,7 @@ class VoiceSession:
         digest = ""
         try:
             digest = result.narratable_digest()
-        except Exception:  # noqa: BLE001 - a tool that cannot say it says nothing
+        except Exception:
             return False
         if not digest.strip():
             return False

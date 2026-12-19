@@ -199,7 +199,7 @@ async def _sync_shared_budget_entry(day_key: str, local_count: int) -> None:
         with _LOCK:
             _DAILY_COUNTS[day_key] = max(_DAILY_COUNTS.get(day_key, 0), shared_calls)
             _SHARED_SYNC_TS[day_key] = time.time()
-    except Exception as exc:  # noqa: BLE001 - fail-safe fallback to process-local counter
+    except Exception as exc:
         logger.debug("[FMP Budget] shared DB sync skipped: %s", type(exc).__name__)
 
 

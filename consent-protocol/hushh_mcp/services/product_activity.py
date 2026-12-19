@@ -64,7 +64,7 @@ async def flush_span_tasks(*, timeout: float = 0.5) -> None:
         return
     try:
         await asyncio.wait(tuple(_PENDING_SPAN_TASKS), timeout=timeout)
-    except Exception:  # noqa: BLE001 - telemetry drain never affects callers
+    except Exception:
         return
 
 
@@ -402,7 +402,7 @@ async def observe_execution_span(
             return
         try:
             await asyncio.wait_for(asyncio.to_thread(_write, phase), timeout=0.3)
-        except Exception:  # noqa: BLE001 - best-effort telemetry never alters execution
+        except Exception:
             return
 
     def _dispatch_phase(phase: str) -> None:
@@ -421,7 +421,7 @@ async def observe_execution_span(
                 )
 
                 await record_subagent_touch(user_id, action_id)
-            except Exception:  # noqa: BLE001 - discovery touch never affects callers
+            except Exception:
                 return
 
         _schedule_span_task(_touch())
@@ -439,7 +439,7 @@ async def observe_execution_span(
                         else str(uuid4())
                     )
                     _dispatch_phase("started")
-    except Exception:  # noqa: BLE001 - telemetry setup never blocks execution
+    except Exception:
         generation = None
         op_id = None
 

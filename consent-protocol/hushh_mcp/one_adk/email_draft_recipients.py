@@ -375,7 +375,7 @@ async def _resolve_names(
     try:
         # Matching is CPU work over every connection, so it shares the thread.
         return await asyncio.to_thread(_match_names, owner, names, refs, choosable)
-    except Exception as exc:  # noqa: BLE001 - a failed lookup is a refusal, never a guess
+    except Exception as exc:
         logger.warning(
             "one.email_draft.recipients outcome=lookup_failed error=%s", type(exc).__name__
         )

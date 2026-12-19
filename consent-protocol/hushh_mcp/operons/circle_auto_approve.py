@@ -449,7 +449,7 @@ def evaluate_nl_policy_filter(
                 tags,
             )
             conf = max(0.0, min(1.0, float(raw_conf)))
-        except Exception:  # noqa: BLE001 - fail safe to owner review on matcher error
+        except Exception:
             return NlPolicyEvaluation(
                 matched=False,
                 confidence=0.0,

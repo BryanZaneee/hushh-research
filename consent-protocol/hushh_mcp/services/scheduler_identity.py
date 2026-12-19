@@ -104,8 +104,8 @@ def _verify_google_id_token(token: str, audience: str) -> dict[str, Any]:
     libraries are heavy and a maintenance endpoint must not add them to app import
     time for every process that never calls it.
     """
-    from google.auth.transport.requests import Request as GoogleAuthRequest  # noqa: PLC0415
-    from google.oauth2 import id_token as google_id_token  # noqa: PLC0415
+    from google.auth.transport.requests import Request as GoogleAuthRequest
+    from google.oauth2 import id_token as google_id_token
 
     claims = google_id_token.verify_oauth2_token(token, GoogleAuthRequest(), audience=audience)
     if not isinstance(claims, dict):
@@ -173,7 +173,7 @@ def verify_scheduler_request(
             claims = resolve(token, candidate)
             audience = candidate
             break
-        except Exception as exc:  # noqa: BLE001 - every verification failure is one answer: refused.
+        except Exception as exc:
             failure = exc
     if claims is None:
         logger.warning("scheduler_identity.verification_failed: %s", type(failure).__name__)

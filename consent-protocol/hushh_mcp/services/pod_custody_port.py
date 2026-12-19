@@ -97,21 +97,21 @@ def seal_ace_dek(
     key_id: str,
 ) -> bytes:
     """Seal a 32-byte pod DEK to the custodian X25519 public key with owner AAD."""
-    from hushh_mcp.services.byoc_key_custody import ByocKeyCustodyError  # noqa: PLC0415
+    from hushh_mcp.services.byoc_key_custody import ByocKeyCustodyError
 
     if len(dek) != _KEY_LEN:
         raise ByocKeyCustodyError("the log DEK must be exactly 32 bytes")
     if not hushh_id.strip() or not key_id.strip():
         raise ByocKeyCustodyError("ACE custody requires non-empty hushh_id and key_id")
 
-    from cryptography.hazmat.primitives import hashes, serialization  # noqa: PLC0415
-    from cryptography.hazmat.primitives.asymmetric import x25519  # noqa: PLC0415
-    from cryptography.hazmat.primitives.ciphers.aead import AESGCM  # noqa: PLC0415
-    from cryptography.hazmat.primitives.kdf.hkdf import HKDF  # noqa: PLC0415
+    from cryptography.hazmat.primitives import hashes, serialization
+    from cryptography.hazmat.primitives.asymmetric import x25519
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 
     try:
         recipient = x25519.X25519PublicKey.from_public_bytes(custodian_public_bytes)
-    except Exception:  # noqa: BLE001
+    except Exception:
         raise ByocKeyCustodyError("ACE custodian public key is invalid") from None
 
     ephemeral = x25519.X25519PrivateKey.generate()
@@ -148,12 +148,12 @@ def open_ace_dek(
     expected_key_id: str,
 ) -> bytes:
     """Open a stored ACE DEK envelope, failing closed on any AAD, owner, or key mismatch."""
-    from cryptography.hazmat.primitives import hashes  # noqa: PLC0415
-    from cryptography.hazmat.primitives.asymmetric import x25519  # noqa: PLC0415
-    from cryptography.hazmat.primitives.ciphers.aead import AESGCM  # noqa: PLC0415
-    from cryptography.hazmat.primitives.kdf.hkdf import HKDF  # noqa: PLC0415
+    from cryptography.hazmat.primitives import hashes
+    from cryptography.hazmat.primitives.asymmetric import x25519
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 
-    from hushh_mcp.services.byoc_key_custody import ByocKeyCustodyError  # noqa: PLC0415
+    from hushh_mcp.services.byoc_key_custody import ByocKeyCustodyError
 
     try:
         envelope = json.loads(stored)
@@ -169,7 +169,7 @@ def open_ace_dek(
         ciphertext = _b64url_decode(envelope["ciphertext"])
         if len(epk_bytes) != _KEY_LEN or len(nonce) != _ACE_NONCE_LEN:
             raise ValueError("field length")
-    except Exception:  # noqa: BLE001
+    except Exception:
         raise ByocKeyCustodyError("the stored ACE log key envelope is malformed") from None
 
     if envelope["hushh_id"] != expected_hushh_id.strip():
@@ -189,7 +189,7 @@ def open_ace_dek(
             info=_ACE_WRAP_INFO + b"|" + aad,
         ).derive(shared)
         dek = AESGCM(kek).decrypt(nonce, ciphertext, aad)
-    except Exception:  # noqa: BLE001
+    except Exception:
         raise ByocKeyCustodyError(
             "ACE envelope unwrap failed; refusing to run with a substitute key"
         ) from None
@@ -201,8 +201,8 @@ def open_ace_dek(
 
 def refuse_store_after_erasure(store: Any) -> None:
     """Refuse to mint a replacement DEK when a pod crypto-erasure tombstone exists."""
-    from hushh_mcp.services.byoc_key_custody import ByocKeyCustodyError  # noqa: PLC0415
-    from hushh_mcp.services.pod_crypto_erase import ERASURE_TOMBSTONE_OBJECT  # noqa: PLC0415
+    from hushh_mcp.services.byoc_key_custody import ByocKeyCustodyError
+    from hushh_mcp.services.pod_crypto_erase import ERASURE_TOMBSTONE_OBJECT
 
     if store.get_with_generation_blocking(ERASURE_TOMBSTONE_OBJECT)[0] is not None:
         raise ByocKeyCustodyError("this agent was erased; refusing to mint a replacement key")
@@ -215,12 +215,12 @@ class EnvLogKeyCustodyAdapter:
     custody_mode: str = CUSTODY_FLEET_HKDF
 
     def resolve_log_key(self) -> bytes:
-        from hushh_mcp.services.pod_commit_log import log_key_from_env  # noqa: PLC0415
+        from hushh_mcp.services.pod_commit_log import log_key_from_env
 
         return bytes(log_key_from_env())
 
     def resolve_memory_key(self) -> bytes:
-        from hushh_mcp.services.byoc_key_custody import ByocKeyCustodyError  # noqa: PLC0415
+        from hushh_mcp.services.byoc_key_custody import ByocKeyCustodyError
 
         raw = (os.getenv("HUSSH_POD_MEMORY_KEY") or "").strip()
         if not raw:
@@ -238,14 +238,14 @@ class GcpKmsCustodyAdapter:
     custody_mode: str = CUSTODY_OWNER_KMS
 
     def resolve_log_key(self) -> bytes:
-        from hushh_mcp.services.byoc_key_custody import _resolve_gcp_kms_log_key  # noqa: PLC0415
+        from hushh_mcp.services.byoc_key_custody import _resolve_gcp_kms_log_key
 
         return bytes(
             _resolve_gcp_kms_log_key(session=self.session, token=self.token, store=self.store)
         )
 
     def resolve_memory_key(self) -> bytes:
-        from hushh_mcp.services.byoc_key_custody import derive_memory_key  # noqa: PLC0415
+        from hushh_mcp.services.byoc_key_custody import derive_memory_key
 
         return bytes(derive_memory_key(self.resolve_log_key()))
 
@@ -259,14 +259,14 @@ class AzureKeyVaultCustodyAdapter:
     custody_mode: str = CUSTODY_OWNER_VAULT
 
     def resolve_log_key(self) -> bytes:
-        from hushh_mcp.services.pod_key_vault_custody import (  # noqa: PLC0415
+        from hushh_mcp.services.pod_key_vault_custody import (
             resolve_key_vault_log_key,
         )
 
         return bytes(resolve_key_vault_log_key(store=self.store, session=self.session))
 
     def resolve_memory_key(self) -> bytes:
-        from hushh_mcp.services.byoc_key_custody import derive_memory_key  # noqa: PLC0415
+        from hushh_mcp.services.byoc_key_custody import derive_memory_key
 
         return bytes(derive_memory_key(self.resolve_log_key()))
 
@@ -282,10 +282,10 @@ class AceEnvelopeCustodyAdapter:
     custody_mode: str = CUSTODY_ACE_ENVELOPE
 
     def _resolve_inputs(self) -> tuple[Any, bytes, bytes, str, str, str]:
-        from cryptography.hazmat.primitives import serialization  # noqa: PLC0415
-        from cryptography.hazmat.primitives.asymmetric import x25519  # noqa: PLC0415
+        from cryptography.hazmat.primitives import serialization
+        from cryptography.hazmat.primitives.asymmetric import x25519
 
-        from hushh_mcp.services.byoc_key_custody import (  # noqa: PLC0415
+        from hushh_mcp.services.byoc_key_custody import (
             WRAPPED_KEY_OBJECT_ENV,
             WRAPPED_LOG_KEY_OBJECT,
             ByocKeyCustodyError,
@@ -298,7 +298,7 @@ class AceEnvelopeCustodyAdapter:
                 raise ByocKeyCustodyError(f"ACE custody requires {ACE_SEAL_SCALAR_ENV}")
             try:
                 private_bytes = _b64url_decode(raw_scalar)
-            except Exception:  # noqa: BLE001
+            except Exception:
                 raise ByocKeyCustodyError("ACE seal key encoding is invalid") from None
 
         if len(private_bytes) != _KEY_LEN:
@@ -309,7 +309,7 @@ class AceEnvelopeCustodyAdapter:
             pub_bytes = priv.public_key().public_bytes(
                 serialization.Encoding.Raw, serialization.PublicFormat.Raw
             )
-        except Exception:  # noqa: BLE001
+        except Exception:
             raise ByocKeyCustodyError("ACE seal key material is invalid") from None
 
         owner_id = (self.hushh_id or os.getenv(ACE_OWNER_ID_ENV) or "").strip()
@@ -319,7 +319,7 @@ class AceEnvelopeCustodyAdapter:
 
         store = self.store
         if store is None:
-            from hushh_mcp.services.pod_storage import resolve_pod_object_store  # noqa: PLC0415
+            from hushh_mcp.services.pod_storage import resolve_pod_object_store
 
             store = resolve_pod_object_store()
 
@@ -327,7 +327,7 @@ class AceEnvelopeCustodyAdapter:
         return store, private_bytes, pub_bytes, owner_id, kid, obj
 
     def resolve_log_key(self) -> bytes:
-        from hushh_mcp.services.byoc_key_custody import (  # noqa: PLC0415
+        from hushh_mcp.services.byoc_key_custody import (
             ByocKeyCustodyError,
             generate_dek,
         )
@@ -380,7 +380,7 @@ class AceEnvelopeCustodyAdapter:
         )
 
     def resolve_memory_key(self) -> bytes:
-        from hushh_mcp.services.byoc_key_custody import derive_memory_key  # noqa: PLC0415
+        from hushh_mcp.services.byoc_key_custody import derive_memory_key
 
         return bytes(derive_memory_key(self.resolve_log_key()))
 
@@ -396,7 +396,7 @@ class AwsKmsCustodyAdapter:
     custody_mode: str = CUSTODY_OWNER_KMS
 
     def _resolve_inputs(self) -> tuple[Any, Any, str, dict[str, str], str]:
-        from hushh_mcp.services.byoc_key_custody import (  # noqa: PLC0415
+        from hushh_mcp.services.byoc_key_custody import (
             WRAPPED_KEY_OBJECT_ENV,
             WRAPPED_LOG_KEY_OBJECT,
             ByocKeyCustodyError,
@@ -412,7 +412,7 @@ class AwsKmsCustodyAdapter:
             raise ByocKeyCustodyError("AWS KMS custody requires HUSSH_ID for encryption context")
         store = self.store
         if store is None:
-            from hushh_mcp.services.pod_storage import resolve_pod_object_store  # noqa: PLC0415
+            from hushh_mcp.services.pod_storage import resolve_pod_object_store
 
             store = resolve_pod_object_store()
         client = self.kms_client
@@ -421,7 +421,7 @@ class AwsKmsCustodyAdapter:
                 import boto3  # type: ignore[import-not-found]
             except ImportError as exc:
                 raise ByocKeyCustodyError("boto3 is required for live AWS KMS custody") from exc
-            from hushh_mcp.services.pod_s3_object_store import (  # noqa: PLC0415
+            from hushh_mcp.services.pod_s3_object_store import (
                 PodMultiCloudStorageError,
                 resolve_aws_boto3_client_kwargs,
             )
@@ -437,7 +437,7 @@ class AwsKmsCustodyAdapter:
 
     @staticmethod
     def _unwrap(client: Any, ciphertext: bytes, *, arn: str, context: dict[str, str]) -> bytes:
-        from hushh_mcp.services.byoc_key_custody import ByocKeyCustodyError  # noqa: PLC0415
+        from hushh_mcp.services.byoc_key_custody import ByocKeyCustodyError
 
         try:
             resp = client.decrypt(
@@ -446,7 +446,7 @@ class AwsKmsCustodyAdapter:
                 EncryptionContext=context,
             )
             dek = bytes(resp["Plaintext"])
-        except Exception:  # noqa: BLE001
+        except Exception:
             raise ByocKeyCustodyError(
                 "AWS KMS unwrap failed; refusing to run with a substitute key"
             ) from None
@@ -455,7 +455,7 @@ class AwsKmsCustodyAdapter:
         return dek
 
     def resolve_log_key(self) -> bytes:
-        from hushh_mcp.services.byoc_key_custody import (  # noqa: PLC0415
+        from hushh_mcp.services.byoc_key_custody import (
             ByocKeyCustodyError,
             generate_dek,
         )
@@ -475,7 +475,7 @@ class AwsKmsCustodyAdapter:
                     EncryptionContext=context,
                 )["CiphertextBlob"]
             )
-        except Exception:  # noqa: BLE001
+        except Exception:
             raise ByocKeyCustodyError("AWS KMS wrap failed") from None
 
         if not hmac.compare_digest(self._unwrap(client, wrapped, arn=arn, context=context), dek):
@@ -494,7 +494,7 @@ class AwsKmsCustodyAdapter:
         return self._unwrap(client, winner, arn=arn, context=context)
 
     def resolve_memory_key(self) -> bytes:
-        from hushh_mcp.services.byoc_key_custody import derive_memory_key  # noqa: PLC0415
+        from hushh_mcp.services.byoc_key_custody import derive_memory_key
 
         return bytes(derive_memory_key(self.resolve_log_key()))
 
@@ -517,15 +517,15 @@ class HubBrokerCustodyAdapter:
     custody_mode: str = CUSTODY_HUB_BROKER
 
     def _resolve_context(self) -> tuple[Any, Any, str, bytes, str, str]:
-        from cryptography.hazmat.primitives import serialization  # noqa: PLC0415
+        from cryptography.hazmat.primitives import serialization
 
-        from hushh_mcp.services.byoc_key_custody import (  # noqa: PLC0415
+        from hushh_mcp.services.byoc_key_custody import (
             WRAPPED_KEY_OBJECT_ENV,
             WRAPPED_LOG_KEY_OBJECT,
             ByocKeyCustodyError,
         )
-        from hushh_mcp.services.pod_hub_client import PodHubClient  # noqa: PLC0415
-        from hushh_mcp.services.pod_self_registration import (  # noqa: PLC0415
+        from hushh_mcp.services.pod_hub_client import PodHubClient
+        from hushh_mcp.services.pod_self_registration import (
             pod_key_is_durable,
             pod_keypair,
         )
@@ -546,7 +546,7 @@ class HubBrokerCustodyAdapter:
 
         store = self.store
         if store is None:
-            from hushh_mcp.services.pod_storage import resolve_pod_object_store  # noqa: PLC0415
+            from hushh_mcp.services.pod_storage import resolve_pod_object_store
 
             store = resolve_pod_object_store()
 
@@ -563,7 +563,7 @@ class HubBrokerCustodyAdapter:
         priv_bytes: bytes,
         pod_key_id: str,
     ) -> bytes:
-        from hushh_mcp.services.byoc_key_custody import ByocKeyCustodyError  # noqa: PLC0415
+        from hushh_mcp.services.byoc_key_custody import ByocKeyCustodyError
 
         try:
             resp = client.broker_dek_envelope(
@@ -571,7 +571,7 @@ class HubBrokerCustodyAdapter:
                 wrapped_dek=_b64url_encode(stored),
             )
             sealed_pod_bytes = _b64url_decode(resp["sealedDek"])
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             raise ByocKeyCustodyError(
                 "hub custody broker refused DEK unwrap; refusing to run with a substitute key"
             ) from exc
@@ -583,7 +583,7 @@ class HubBrokerCustodyAdapter:
         )
 
     def resolve_log_key(self) -> bytes:
-        from hushh_mcp.services.byoc_key_custody import (  # noqa: PLC0415
+        from hushh_mcp.services.byoc_key_custody import (
             ByocKeyCustodyError,
             generate_dek,
         )
@@ -605,7 +605,7 @@ class HubBrokerCustodyAdapter:
             broker_info = client.get_custody_broker_key()
             broker_pub = base64.b64decode(broker_info["brokerPublicKey"], validate=True)
             broker_kid = broker_info["brokerKeyId"]
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             raise ByocKeyCustodyError("hub custody broker key unavailable") from exc
 
         sealed_for_hub = seal_ace_dek(
@@ -622,7 +622,7 @@ class HubBrokerCustodyAdapter:
             )
             wrapped_bytes = _b64url_decode(wrapped_resp["wrappedDek"])
             sealed_for_pod = _b64url_decode(wrapped_resp["sealedDek"])
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             raise ByocKeyCustodyError("hub custody broker refused DEK wrap") from exc
 
         proved = open_ace_dek(
@@ -653,7 +653,7 @@ class HubBrokerCustodyAdapter:
         )
 
     def resolve_memory_key(self) -> bytes:
-        from hushh_mcp.services.byoc_key_custody import derive_memory_key  # noqa: PLC0415
+        from hushh_mcp.services.byoc_key_custody import derive_memory_key
 
         return bytes(derive_memory_key(self.resolve_log_key()))
 
@@ -667,7 +667,7 @@ def resolve_key_custody_port(
     hub_client: Any = None,
 ) -> KeyCustodyPort:
     """Resolve the single active ``KeyCustodyPort`` for this pod process."""
-    from hushh_mcp.services.byoc_key_custody import (  # noqa: PLC0415
+    from hushh_mcp.services.byoc_key_custody import (
         KEY_VAULT_KEY_ENV,
         KMS_KEY_ENV,
         ByocKeyCustodyError,

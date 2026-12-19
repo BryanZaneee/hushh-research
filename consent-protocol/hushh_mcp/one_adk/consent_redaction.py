@@ -237,7 +237,7 @@ async def track_consent_access(
                 outcome = access_ended_outcome(bundle)
                 if bundle_id == current_bundle and outcome:
                     state[STATE_CONSENT_CONTINUATION] = None
-            except Exception as exc:  # noqa: BLE001 - unknown means redact, this turn only
+            except Exception as exc:
                 logger.warning("one.consent_access_check_failed error=%s", type(exc).__name__)
                 ended[bundle_id] = _note_for(state, bundle_id)
                 if bundle_id == current_bundle:

@@ -192,7 +192,7 @@ class CrdScrapeProxyService:
                     f"{self._base_url}{path}",
                     json=json_payload,
                 )
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             logger.warning(
                 "crd_scrape.proxy_request_failed method=%s path=%s error=%s",
                 method,

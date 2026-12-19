@@ -30,7 +30,7 @@ def test_naive_now_is_rejected():
     import pytest
 
     with pytest.raises(ValueError):
-        next_weekly_cutoff(datetime(2026, 1, 1), SCHEDULE)  # noqa: DTZ001
+        next_weekly_cutoff(datetime(2026, 1, 1), SCHEDULE)
 
 
 def test_thursday_is_day_four_and_refresh_keeps_same_window():

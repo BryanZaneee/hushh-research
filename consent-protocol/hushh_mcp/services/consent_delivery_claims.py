@@ -81,7 +81,7 @@ async def claim_delivery(key: str) -> bool:
             normalized,
         )
         return claimed is not None
-    except Exception as exc:  # noqa: BLE001 - delivery must survive a claim failure
+    except Exception as exc:
         logger.warning("consent.delivery_claim_unavailable error=%s", type(exc).__name__)
         return True
 
@@ -97,7 +97,7 @@ async def prune_delivery_claims() -> int:
             CLAIM_RETENTION_DAYS,
         )
         return int(str(status).rsplit(" ", 1)[-1] or 0)
-    except Exception as exc:  # noqa: BLE001 - housekeeping is best-effort
+    except Exception as exc:
         logger.info("consent.delivery_claim_prune_skipped error=%s", type(exc).__name__)
         return 0
 

@@ -310,8 +310,8 @@ class Incarnation:
 
 
 def _seal_key(dek: bytes) -> bytes:
-    from cryptography.hazmat.primitives import hashes  # noqa: PLC0415
-    from cryptography.hazmat.primitives.kdf.hkdf import HKDF  # noqa: PLC0415
+    from cryptography.hazmat.primitives import hashes
+    from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 
     if len(dek) != _KEY_LEN:
         raise PodIncarnationError(f"the pod DEK must be exactly {_KEY_LEN} bytes")
@@ -325,7 +325,7 @@ def _canonical(payload: dict[str, Any]) -> bytes:
 
 
 def seal_incarnation(dek: bytes, payload: dict[str, Any]) -> bytes:
-    from cryptography.hazmat.primitives.ciphers.aead import AESGCM  # noqa: PLC0415
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
     nonce = secrets.token_bytes(_NONCE_LEN)
     return nonce + AESGCM(_seal_key(dek)).encrypt(
@@ -335,7 +335,7 @@ def seal_incarnation(dek: bytes, payload: dict[str, Any]) -> bytes:
 
 def open_incarnation(dek: bytes, blob: bytes) -> dict[str, Any]:
     """Recover the incarnation payload, or refuse. Authenticated, never partial."""
-    from cryptography.hazmat.primitives.ciphers.aead import AESGCM  # noqa: PLC0415
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
     if len(blob) <= _NONCE_LEN:
         raise PodIncarnationError("the incarnation object is too short to be valid")
@@ -344,7 +344,7 @@ def open_incarnation(dek: bytes, blob: bytes) -> dict[str, Any]:
             blob[:_NONCE_LEN], blob[_NONCE_LEN:], _INCARNATION_SEAL_INFO
         )
         payload = json.loads(raw)
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise PodIncarnationError("the incarnation object failed authenticated decryption") from exc
     if not isinstance(payload, dict) or type(payload.get("epoch")) is not int:
         raise PodIncarnationError("the incarnation object has an unexpected shape")
@@ -426,7 +426,7 @@ class IncarnationLease:
             return self._state == "held"
         try:
             _, generation = await self._store.get_with_generation(INCARNATION_OBJECT)
-        except Exception as exc:  # noqa: BLE001 - the store could not be asked
+        except Exception as exc:
             logger.warning("pod_incarnation.lease_uncertain reason=%s", type(exc).__name__)
             self._state = "uncertain"
             self._checked_at = now

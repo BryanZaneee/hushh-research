@@ -22,7 +22,7 @@ from hushh_mcp.services.pkm_agent_lab_service import PKMAgentLabService
 def flags(**kwargs) -> dict:
     base = {"validation_hints": [], "fallback_used": False}
     base.update(kwargs)
-    return PKMAgentLabService._drift_flags_from_preview(**base)  # noqa: SLF001
+    return PKMAgentLabService._drift_flags_from_preview(**base)
 
 
 def test_a_skip_is_reported():
@@ -55,7 +55,7 @@ def test_a_clean_run_reports_neither():
 
 
 def test_only_a_no_op_or_a_command_skips_the_structure_agent():
-    skip = PKMAgentLabService._should_skip_structure_agent  # noqa: SLF001
+    skip = PKMAgentLabService._should_skip_structure_agent
     assert skip(intent_frame={"intent_class": "command", "mutation_intent": "no_op"})
     assert skip(intent_frame={"intent_class": "note", "mutation_intent": "no_op"})
     # The loss point: a durable statement that needs the owner's confirmation
@@ -76,7 +76,7 @@ def test_the_fallback_entity_keeps_the_whole_statement():
         f"component {index} is synthetic" for index in range(40)
     )
     assert len(statement) > 500
-    record = PKMAgentLabService._build_entity_record(  # noqa: SLF001
+    record = PKMAgentLabService._build_entity_record(
         message=statement,
         intent_frame={"intent_class": "profile_fact"},
         merge_decision={"target_domain": "professional"},

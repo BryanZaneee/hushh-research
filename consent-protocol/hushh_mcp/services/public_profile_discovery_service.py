@@ -1119,7 +1119,7 @@ class PublicProfileDiscoveryService:
             else:
                 await self._schedule_poll(job_id, lease_id, error="scan_transport_error")
             return "retrying"
-        except Exception:  # noqa: BLE001
+        except Exception:
             logger.warning("profile_discovery.worker_error", exc_info=True)
             await self._set_state(job_id, lease_id, "failed", error="worker_error")
             return "failed"
