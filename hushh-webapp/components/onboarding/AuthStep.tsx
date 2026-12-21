@@ -4,11 +4,12 @@ import { canStartReviewerLogin, shouldAutoAuthenticateReviewer } from "@/lib/tes
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, Shield } from "@/components/icons";
+import { ArrowLeft, Copy, Shield } from "@/components/icons";
 import lightStyles from "./AuthStepLight.module.css";
 import { AuthService, type AuthResult } from "@/lib/services/auth-service";
 import { EmailSignInSection } from "@/components/onboarding/EmailSignInSection";
 import { InitialContactsOnboardingService } from "@/lib/services/initial-contacts-onboarding-service";
+import { isInAppBrowser } from "@/lib/auth/in-app-browser";
 import { preloadGoogleSignupAuth } from "@/lib/auth/google-signup-token";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ApiService } from "@/lib/services/api-service";
@@ -42,6 +43,11 @@ import {
   normalizeInternalRouteHref,
   ROUTES,
 } from "@/lib/navigation/routes";
+import {
+  adoptPendingAttributionFromUrl,
+  carryPendingAttributionInUrl,
+} from "@/lib/referral/pending-attribution";
+import { copyToClipboard } from "@/lib/utils/clipboard";
 import { trackEvent } from "@/lib/observability/client";
 import {
   resolveGrowthEntrySurface,
@@ -211,8 +217,14 @@ export function AuthStep({
     [redirectPath],
   );
 
+  // Read only after hydration: the server cannot know the browser.
+  const needsBrowser = hydrated && isWeb() && isInAppBrowser(navigator.userAgent);
+
   useEffect(() => {
     setHydrated(true);
+    if (!isWeb()) return;
+    if (isInAppBrowser(navigator.userAgent)) carryPendingAttributionInUrl();
+    else adoptPendingAttributionFromUrl();
   }, []);
 
   useEffect(() => {
@@ -699,6 +711,12 @@ export function AuthStep({
         directiveId?: string | null;
       },
     ) => {
+      if (needsBrowser) {
+        return Promise.resolve({
+          status: "blocked" as const,
+          summary: "Open One in your browser to sign in.",
+        });
+      }
       const active = providerAttemptRef.current;
       if (emailExpanded || emailBusyRef.current || (active && active.phase !== "attention_required")) {
         return Promise.resolve({
@@ -823,6 +841,7 @@ export function AuthStep({
     [
       initialContactsEnabled,
       findInitialContacts,
+      needsBrowser,
       emailExpanded,
       finishAuthentication,
       publishProviderAttempt,
@@ -870,7 +889,7 @@ export function AuthStep({
       purpose:
         "This is the sign-in screen. Help the person sign in with Apple or Google so they can open their private vault. Terms and Privacy Policy open as their own pages.",
       actions: [
-        ...(!providerBusy && !emailExpanded
+        ...(!needsBrowser && !providerBusy && !emailExpanded
           ? [
               {
                 id: "auth.sign_in_google",
@@ -911,7 +930,7 @@ export function AuthStep({
           : []),
       ],
       controls: [
-        ...(!providerBusy && !emailExpanded
+        ...(!needsBrowser && !providerBusy && !emailExpanded
           ? [
               {
                 id: "auth_google",
@@ -1105,7 +1124,7 @@ export function AuthStep({
             </div>
 
             <div className={cn("relative mx-auto w-full max-w-[344px] space-y-3.5", lightStyles.actions)}>
-              {initialContactsEnabled && !emailExpanded ? (
+              {initialContactsEnabled && !needsBrowser && !emailExpanded ? (
                 <div className={cn("space-y-2 text-start text-sm text-muted-foreground", lightStyles.contacts)}>
                   <label className="flex min-h-11 items-center gap-3 font-semibold">
                     <Checkbox checked={findInitialContacts} disabled={providerBusy}
@@ -1130,7 +1149,24 @@ export function AuthStep({
                     sign-in option securely.
                   </p>
                 ) : null}
-                {!emailExpanded && authOptions.map((option) => (
+                {!emailExpanded && needsBrowser ? (
+                  <>
+                    <p role="status" className="text-center text-sm text-muted-foreground">
+                      Open this page in your browser to sign in. Use this app’s menu, or copy the link.
+                    </p>
+                    <AuthProviderButton
+                      label="Copy link"
+                      icon={<Icon icon={Copy} size="md" />}
+                      onClick={async () => {
+                        if (await copyToClipboard(window.location.href)) {
+                          morphyToast.success("Link copied. Paste it in your browser.");
+                        } else morphyToast.error("Could not copy the link.");
+                      }}
+                      className={cn(GOOGLE_BTN_CLASS, lightStyles.providerButton)}
+                    />
+                  </>
+                ) : null}
+                {!emailExpanded && !needsBrowser && authOptions.map((option) => (
                   <AuthProviderButton
                     key={option.id}
                     label={option.label}
@@ -1146,7 +1182,7 @@ export function AuthStep({
                     )}
                   />
                 ))}
-                {!emailExpanded ? <EnterpriseSsoSection
+                {!emailExpanded && !needsBrowser ? <EnterpriseSsoSection
                   redirectPath={redirectPath}
                   disabled={providerBusy}
                 /> : null}
