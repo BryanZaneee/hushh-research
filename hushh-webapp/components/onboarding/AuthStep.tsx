@@ -9,7 +9,9 @@ import lightStyles from "./AuthStepLight.module.css";
 import { AuthService, type AuthResult } from "@/lib/services/auth-service";
 import { EmailSignInSection } from "@/components/onboarding/EmailSignInSection";
 import { InitialContactsOnboardingService } from "@/lib/services/initial-contacts-onboarding-service";
+import { isInAppBrowser } from "@/lib/auth/in-app-browser";
 import { preloadGoogleSignupAuth } from "@/lib/auth/google-signup-token";
+import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ApiService } from "@/lib/services/api-service";
 import { LegalAcceptanceService } from "@/lib/services/legal-acceptance-service";
@@ -42,6 +44,8 @@ import {
   normalizeInternalRouteHref,
   ROUTES,
 } from "@/lib/navigation/routes";
+import { syncPendingAttributionWithUrl } from "@/lib/referral/pending-attribution";
+import { copyToClipboard } from "@/lib/utils/clipboard";
 import { trackEvent } from "@/lib/observability/client";
 import {
   resolveGrowthEntrySurface,
@@ -135,6 +139,12 @@ function signInDestinationLabel(redirectPath: string): string | null {
   return SIGN_IN_DESTINATION_LABELS[path] ?? null;
 }
 
+async function copyPageLink() {
+  const copied = await copyToClipboard(window.location.href);
+  if (copied) morphyToast.success("Link copied. Paste it in your browser.");
+  else morphyToast.error("Could not copy the link.");
+}
+
 export function AuthStep({
   redirectPath,
 }: {
@@ -211,8 +221,12 @@ export function AuthStep({
     [redirectPath],
   );
 
+  // Read only after hydration: the server cannot know the browser.
+  const needsBrowser = hydrated && isWeb() && isInAppBrowser(navigator.userAgent);
+
   useEffect(() => {
     setHydrated(true);
+    if (isWeb()) syncPendingAttributionWithUrl(isInAppBrowser(navigator.userAgent));
   }, []);
 
   useEffect(() => {
@@ -699,6 +713,13 @@ export function AuthStep({
         directiveId?: string | null;
       },
     ) => {
+      if (needsBrowser && provider === "google") {
+        void copyPageLink();
+        return Promise.resolve({
+          status: "blocked" as const,
+          summary: "Google sign-in does not work inside this app. Open One in your browser.",
+        });
+      }
       const active = providerAttemptRef.current;
       if (emailExpanded || emailBusyRef.current || (active && active.phase !== "attention_required")) {
         return Promise.resolve({
@@ -823,6 +844,7 @@ export function AuthStep({
     [
       initialContactsEnabled,
       findInitialContacts,
+      needsBrowser,
       emailExpanded,
       finishAuthentication,
       publishProviderAttempt,
@@ -1105,7 +1127,7 @@ export function AuthStep({
             </div>
 
             <div className={cn("relative mx-auto w-full max-w-[344px] space-y-3.5", lightStyles.actions)}>
-              {initialContactsEnabled && !emailExpanded ? (
+              {initialContactsEnabled && !needsBrowser && !emailExpanded ? (
                 <div className={cn("space-y-2 text-start text-sm text-muted-foreground", lightStyles.contacts)}>
                   <label className="flex min-h-11 items-center gap-3 font-semibold">
                     <Checkbox checked={findInitialContacts} disabled={providerBusy}
@@ -1128,6 +1150,14 @@ export function AuthStep({
                   >
                     The provider window needs attention. You can retry the same
                     sign-in option securely.
+                  </p>
+                ) : null}
+                {!emailExpanded && needsBrowser ? (
+                  <p role="status" className="text-center text-sm text-muted-foreground">
+                    Google sign-in does not work inside this app. To use it, open this page in your browser.{" "}
+                    <Button type="button" variant="link" size="sm" className="-my-3 h-11 p-0" onClick={copyPageLink}>
+                      Copy link
+                    </Button>
                   </p>
                 ) : null}
                 {!emailExpanded && authOptions.map((option) => (

@@ -39,3 +39,22 @@ export function clearPendingAttribution(): void {
     // A value we cannot remove is one we also cannot read.
   }
 }
+
+const URL_PARAM = "attribution";
+
+/**
+ * Store a handle that arrived in the address, then remove it from the address.
+ * With `carry`, leave the stored handle there instead, so opening or copying
+ * this page into another browser brings it along. Browsers do not share the
+ * storage above.
+ */
+export function syncPendingAttributionWithUrl(carry: boolean): void {
+  const url = new URL(window.location.href);
+  const arrived = url.searchParams.get(URL_PARAM);
+  if (arrived !== null && /^[\w-]{1,64}$/.test(arrived)) rememberPendingAttribution(arrived);
+  const carried = carry ? readPendingAttribution() : null;
+  if (arrived === null && !carried) return;
+  url.searchParams.delete(URL_PARAM);
+  if (carried) url.searchParams.set(URL_PARAM, carried);
+  window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
+}
