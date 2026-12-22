@@ -55,6 +55,7 @@ from hushh_mcp.one_adk.external_read_boundary import (
     before_external_read_model,
     before_external_read_tool,
 )
+from hushh_mcp.one_adk.prompt_kernel import _LIFE_NEWS_FOLLOW_UP_RULE
 from hushh_mcp.one_adk.skill_toolset import load_one_domain_skills
 from hushh_mcp.runtime_providers import adk_model, factory, owner_gemini
 from hushh_mcp.services.pod_agent_chat_store import PodAgentChatStore
@@ -93,7 +94,7 @@ def test_three_layer_prompt_kernel_is_byte_stable_lean_and_hygiene_clean(
 
     # Layer 1 (stable / static_instruction) is 100% byte-identical across turns and within budget.
     assert blocks_a.stable == blocks_b.stable == blocks_a.static_instruction
-    assert 8_192 <= len(blocks_a.stable) <= 12_000
+    assert 8_192 <= len(blocks_a.stable) <= 13_000
 
     # Layer 1 contains all model-agnostic harness execution invariants.
     for phrase in (
@@ -109,6 +110,12 @@ def test_three_layer_prompt_kernel_is_byte_stable_lean_and_hygiene_clean(
         "explicit local timezone and duration",
         "never redirect to another tab",
         "pluggable connectors",
+        "# Rich text and A2UI formatting",
+        "aligned GFM tables",
+        ":::details Summary",
+        "```mermaid",
+        "A2UI efficiency:",
+        "unsupported raw HTML",
     ):
         assert phrase in blocks_a.stable, f"Missing Layer 1 invariant: {phrase}"
 
@@ -736,3 +743,24 @@ async def test_pod_agent_chat_store_replays_once_per_turn_and_folds_concurrent_w
         "second message",
         "peer reply",
     ]
+
+
+def _life_news_blocks(surface: str):
+    context = SimpleNamespace(
+        state={"temp:one_execution_surface": surface, agent_tree.STATE_USER_ID: "owner-1"}
+    )
+    return agent_tree.build_one_instruction_blocks(context, split_clock=True)
+
+
+def test_life_news_rule_reaches_typed_chat_once_and_never_voice() -> None:
+    typed = _life_news_blocks("typed_chat")
+
+    assert typed.volatile.count(_LIFE_NEWS_FOLLOW_UP_RULE) == 1
+    # The stable prefix and the context layer have no budget left for it.
+    assert _LIFE_NEWS_FOLLOW_UP_RULE not in typed.stable + typed.context
+    assert _LIFE_NEWS_FOLLOW_UP_RULE not in _life_news_blocks("voice").instruction
+
+
+def test_life_news_rule_stays_short() -> None:
+    # Every typed message pays for this text.
+    assert 0 < len(_LIFE_NEWS_FOLLOW_UP_RULE) <= 1_200

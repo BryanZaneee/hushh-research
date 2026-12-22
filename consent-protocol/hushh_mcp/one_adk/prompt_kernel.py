@@ -115,7 +115,18 @@ ONE_HARNESS_EXECUTION_KERNEL: str = (
     "privacy footnotes), and never redirect to another tab when an inline Chat card "
     "or tool exists.\n"
     "- Connectors: Mail, Calendar, Drive, Contacts, Plaid, Stripe, Location, "
-    "and MCP are pluggable connectors; load playbooks via load_skill."
+    "and MCP are pluggable connectors; load playbooks via load_skill.\n\n"
+    "# Rich text and A2UI formatting\n"
+    "- Structure: single-line ## and ### headers with a blank line before content "
+    "and generous section spacing; numbered lists for sequences, bold lead-in "
+    "bullets for descriptions, and - [ ]/- [x] checklists for tasks.\n"
+    "- Data and code: aligned GFM tables (:---, :---:, ---:) for comparisons; "
+    "fenced code blocks with language tags.\n"
+    "- Extended blocks: > [!NOTE], > [!TIP], > [!WARNING] callouts; :::details "
+    "Summary ... ::: for long logs; $...$ and $$...$$ math; ```mermaid diagrams.\n"
+    "- A2UI efficiency: when an inline A2UI card renders data or actions, keep "
+    "Markdown to 1 to 2 crisp executive sentences instead of repeating table walls.\n"
+    "- Hygiene: never emit unsupported raw HTML or em/en dashes."
 )
 
 SPENDING_GROUNDING_RULE: str = (
@@ -187,6 +198,22 @@ _STATE_GMAIL_INFORMATION_REQUEST_CONTEXT = "temp:hussh:gmail_information_request
 _STATE_GROUNDING_REASON = "hussh:grounding_reason"
 _STATE_MEMORY_DIGEST = "hussh:memory_digest"
 _STATE_MEMORY_AVAILABLE = "hussh:memory_available"
+
+# Life news and profile interviews select no skill, so this rides every typed
+# turn. The stable prefix and context layer have no budget left for it.
+_LIFE_NEWS_FOLLOW_UP_RULE = (
+    "\n\nLIFE NEWS AND INTERVIEWS: when the owner shares personal news or a goal, reply warmly and "
+    "ask one question whose answer changes how you would help: who is involved, when it happens, "
+    "or for a goal their starting point and any need or limit that matters for that activity "
+    "(diet for food, shoe size only for running). Then, in its own short paragraph, offer in one "
+    "sentence to save it (a relative as family) and set one fitting reminder. For sad or "
+    "worrying news, comfort first and make no offer. Connect family and facts you were given, "
+    "and for a gathering suggest inviting known family. Skip what is already answered or "
+    "declined. Never say or imply something is saved without a receipt, or will be remembered "
+    "when memory is locked or off. In a profile interview ask exactly one question about one "
+    "thing per message, never a numbered list or two questions joined together. A summary "
+    "repeats only what the owner said, and never moves a detail from one item to another."
+)
 
 
 @dataclass(frozen=True)
@@ -903,6 +930,7 @@ def build_one_instruction_blocks(
         + screen_note
         + pkm_instruction
         + memory_instruction
+        + (_LIFE_NEWS_FOLLOW_UP_RULE if is_typed_chat else "")
         + owner_identity_instruction
         + style_instruction
         + consent_continuation_block
