@@ -1,3 +1,4 @@
+import { Toaster } from "@/components/ui/sonner";
 import { useState } from "react";
 import { OneNameDialog } from "../../components/agent/one-name-dialog";
 import { OneAccessOverview } from "../../components/agent/one-access-overview";
@@ -152,6 +153,7 @@ function NameJourney() {
     } finally { setSending(false); }
   }
   return <main className="mx-auto flex h-dvh max-w-4xl flex-col gap-6 overflow-y-auto p-4 text-foreground">
+    <Toaster />
     <div aria-label="Chat profile name" className="text-center">{name}</div>
     <OneNameDialog userId="synthetic-owner" vaultKey={"ab".repeat(32)}
       vaultOwnerToken="synthetic-owner-token" name={name} />

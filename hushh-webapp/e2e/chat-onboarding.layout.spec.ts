@@ -146,9 +146,10 @@ test("suggested names share a row on a phone, and a typed name can be saved, ren
     await nameCard.getByRole("button", { name: "Save name" }).click();
     await expect(page.getByText("You can call me Atlas. How should I talk with you?")).toBeVisible();
   };
-  // A failed save moves on to the next question but never renames the agent.
+  // A failed save moves on to the next question, says so, and never renames the agent.
   await nameAtlas();
   await expect.poll(() => writes.length).toBe(1);
+  await expect(page.getByText("Could not save that agent name right now.")).toBeVisible();
   await expect(page.getByLabel("Chat profile name")).toHaveText("One");
   await page.reload();
   await mountBrowserFixtureModule(page, script);
