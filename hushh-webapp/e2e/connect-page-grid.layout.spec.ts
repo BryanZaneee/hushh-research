@@ -194,7 +194,6 @@ const showFindPeople = (page: Page) => showView(page, "Find people");
 // Real page defects keep their original assertion in a test of their own.
 // `test.fail` holds the suite green while the page is wrong and turns it red
 // the moment the page is fixed: delete the `test.fail` line then.
-const TYPE_SCOPE_BUG = "Connect lost its <ConnectTypeScale> wrapper and circle heading role in the 2026-11-24 dev convergence (added in 431df51ddf)";
 
 test("Connect preloads Explore before opening and keeps warmed tabs ready", async ({ page }) => {
   const errors: string[] = [];
@@ -370,7 +369,6 @@ for (const width of [393, 1440]) {
     await expect(page.getByTestId("mutual-connections-list")).toBeVisible();
     await page.getByRole("button", { name: "Back", exact: true }).click();
     await expect(page.getByTestId("mutual-connections-list")).toHaveCount(0);
-    test.fail(true, "connectDirectoryReturnHref drops `view`, which meant Find people until a36279cb2e made Connections the default view");
     await expect(page.getByRole("tab", { name: "Find people", exact: true })).toHaveAttribute("aria-selected", "true");
   });
 }
@@ -779,7 +777,6 @@ for (const width of [320, 393, 1440]) {
     await showView(page, "Circles");
     const heading = page.getByRole("region", { name: "Finance circles", exact: true }).getByRole("heading", { level: 3 });
     await expect(heading).toBeVisible();
-    test.fail(true, TYPE_SCOPE_BUG);
     await expect(heading).toHaveCSS("font-size", "14px");
   });
 }
@@ -790,7 +787,6 @@ test("Deleting a circle type names the label it removes", async ({ page }) => {
   await page.getByRole("button", { name: "Delete Finance type" }).click();
   const dialog = page.getByRole("alertdialog");
   await expect(dialog).toBeVisible();
-  test.fail(true, "The delete-type copy from 97161a089e was reverted in the 2026-11-24 dev convergence");
   await expect(dialog).toContainText("This removes the “Finance” label from your circles. Your circles and members will stay.");
 });
 
@@ -1033,7 +1029,6 @@ for (const width of [393, 1440]) {
       await form.getByRole("radio", { name: "Other", exact: true }).click();
       const inputs = form.getByRole("textbox");
       await expect(inputs).toHaveCount(2);
-      test.fail(true, TYPE_SCOPE_BUG);
       expect(await inputs.evaluateAll(nodes => nodes.map(node => getComputedStyle(node).fontSize))).toEqual(["16px", "16px"]);
     });
   }
@@ -1133,7 +1128,6 @@ for (const [width, part] of [[393, "action"], [393, "label"], [1440, "action"], 
     await page.getByRole("button", { name: "Explore the network", exact: true }).click();
     const button = page.getByRole("button", { name: "Connect with Avery Stone", exact: true });
     await expect(button).toBeVisible();
-    if (part === "label") test.fail(true, TYPE_SCOPE_BUG);
     // The preview zooms in; a box read before it lands is 95% of its size.
     await expect.poll(async () => (await button.locator('[data-slot="connect-row-action-pill"]').evaluate(pillStyle))[part]).toEqual(expected[part]);
     await page.screenshot({ path: test.info().outputPath(`network-actions-${width}.png`), animations: "disabled" });

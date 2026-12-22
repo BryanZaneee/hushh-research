@@ -1855,7 +1855,7 @@ describe("Connect — People", () => {
       mutualConnectionPreview: { publicPersonRef: "person-manish", displayName: "Manish", photoUrl: null } }], page: 1, hasMore: false });
     render(<ConnectPageClient />);
     fireEvent.click(await screen.findByRole("button", { name: "Open mutual connection Manish's profile" }));
-    expect(mocks.routerPush).toHaveBeenCalledWith("/people/person-manish?from=%2Fone%2Fconnect%3Ftab%3Dall", { scroll: false });
+    expect(mocks.routerPush).toHaveBeenCalledWith("/people/person-manish?from=%2Fone%2Fconnect%3Ftab%3Dall%26view%3Ddiscover", { scroll: false });
     expect(mocks.listMutualConnections).not.toHaveBeenCalled();
   });
 

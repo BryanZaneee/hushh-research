@@ -110,6 +110,7 @@
 .primaryActions button { padding: 10px 18px; }
 .primaryActions button > span:first-child { gap: 8px; }
 .primaryActions svg { width: 16px; height: 16px; }
+.connectionMenu.connectionMenu { min-height: 44px; }
 .share { border: 1px solid var(--border); color: var(--foreground); background: var(--muted); }
 .primaryActions[data-share-only="true"] .share { width: 100%; }
 .actionCards {

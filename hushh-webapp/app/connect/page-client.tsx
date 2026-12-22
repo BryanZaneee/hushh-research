@@ -1,6 +1,7 @@
 "use client";
 
 import { useInterfaceRevision } from "@/lib/capacitor/native-interface-revision";
+import { ConnectTypeScale } from "@hushh/morphy/ui/connect-type-scale";
 import connectTypography from "@hushh/morphy/ui/connect-type-scale.module.css";
 import { isNetworkOnline } from "@/lib/runtime/network-status";
 import { customNativePresentationEnabled } from "@/lib/capacitor/native-presentation-policy";
@@ -575,6 +576,10 @@ async function resolveConnectionForVoice({
 }
 
 export default function ConnectPageClient() {
+  return <ConnectTypeScale><ConnectPageClientContent /></ConnectTypeScale>;
+}
+
+function ConnectPageClientContent() {
   useInterfaceRevision();
   const { user, userId, phoneNumber, resolveVerifiedPhoneNumber } = useRequireAuth();
   const router = useRouter();

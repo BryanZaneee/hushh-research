@@ -20,7 +20,7 @@ describe("top shell back action", () => {
     })).toEqual({ href: "/one/connect?tab=all&q=Kushal", mode: "replace", transitionMode: "contextual" });
     expect(resolveTopShellBackAction({ pathname: ROUTES.CONNECT,
       searchParams: new URLSearchParams("tab=all&view=connections&mutuals=person-kushal"), sectionOrigin: "/one/location",
-    })?.href).toBe("/one/connect?tab=all");
+    })?.href).toBe("/one/connect?tab=all&view=discover");
   });
   it.each(["debate", "summary", "detailed"])("closes the Finance %s selection before leaving Stocks", (view) => {
     expect(resolveTopShellBackAction({
