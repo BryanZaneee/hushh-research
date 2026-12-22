@@ -5,6 +5,11 @@ const auth = vi.hoisted(() => ({ value: { user: null, userId: null, loading: fal
 const noop = vi.hoisted(() => vi.fn());
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn() }));
+const platform = vi.hoisted(() => ({ web: true }));
+vi.mock("@/lib/capacitor/platform", async (original) => ({
+  ...await original<typeof import("@/lib/capacitor/platform")>(),
+  isWeb: () => platform.web,
+}));
 vi.mock("next/navigation", () => ({ useRouter: () => router }));
 vi.mock("@/lib/agent/local-onboarding-actions", () => ({ useLocalOnboardingActionHandler: noop }));
 vi.mock("@/lib/finance/actions/voice-surface-metadata", () => ({ usePublishVoiceSurfaceMetadata: noop }));
@@ -34,7 +39,7 @@ function browse(userAgent: string, href = "/login?redirect=%2Fone") {
   render(<AuthStep redirectPath="/one" />);
 }
 
-beforeEach(() => { vi.clearAllMocks(); window.localStorage.clear(); });
+beforeEach(() => { vi.clearAllMocks(); platform.web = true; window.localStorage.clear(); });
 afterEach(() => { vi.unstubAllGlobals(); });
 
 it.each([
@@ -71,6 +76,18 @@ it("copies the link for Google, which refuses this browser, and lets Apple try",
   expect(signIn.google).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole("button", { name: "Continue with Apple" }));
   await waitFor(() => expect(signIn.apple).toHaveBeenCalledTimes(1));
+});
+
+it("leaves Google sign-in alone in our own Android app, whose browser looks in-app", async () => {
+  platform.web = false;
+  signIn.google.mockReturnValue(new Promise(() => {}));
+  const ownApp = "Mozilla/5.0 (Linux; Android 15; Pixel 9; wv) AppleWebKit/537.36 Version/4.0 Chrome/131.0 Mobile Safari/537.36";
+  expect(isInAppBrowser(ownApp)).toBe(true);
+  browse(ownApp);
+  fireEvent.click(await screen.findByRole("button", { name: "Continue with Google" }));
+  await waitFor(() => expect(signIn.google).toHaveBeenCalledTimes(1));
+  expect(screen.queryByRole("button", { name: "Copy link" })).toBeNull();
+  expect(writeText).not.toHaveBeenCalled();
 });
 
 it("keeps the invite when that link opens in a real browser", async () => {
