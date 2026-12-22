@@ -8,7 +8,7 @@ export async function assertConnectionRemoveDialog(page: Page, name: string, vie
   await expect(page.locator('[data-slot="alert-dialog-overlay"]')).toBeVisible();
   await expect(dialog.getByRole("heading", { name: "Remove connection" })).toBeVisible();
   await expect(dialog).toContainText(`Remove ${name} from your connections?`);
-  await expect(dialog.locator('[data-slot="alert-dialog-footer"] button')).toHaveCount(2);
+  await expect(dialog.locator('[data-slot="alert-dialog-footer"] button')).toHaveText(["Cancel", "Block user", "Remove"]);
 
   const removeAction = dialog.getByRole("button", { name: "Remove", exact: true });
   await expect(removeAction).toBeVisible();
