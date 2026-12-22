@@ -1041,7 +1041,7 @@ def after_external_read_tool(tool: Any, args: dict, tool_context: Any, tool_resp
             }
             tool_context.state[STATE_EXTERNAL_READ] = None
             tool_context.state[STATE_EXTERNAL_READ_CONTINUATION] = None
-        if count and isinstance(tool_response, dict):
+        if count:
             # The one retry the hint offers is spent: end this search.
             tool_response["search_complete"] = True
             tool_response["recovery_hint"] = (
