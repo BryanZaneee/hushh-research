@@ -2073,3 +2073,51 @@ def test_repeat_read_without_returned_results_keeps_the_plain_refusal():
     assert "resultsReady" not in repeat
     assert "did not reach the provider" in repeat["message"]
     assert "error_code" not in (extract_safe_adk_trace("ask_email_agent", repeat) or {})
+
+
+def test_second_empty_mail_search_ends_the_search_as_not_found():
+    from hushh_mcp.agents.email.chat_tools import gmail_search_mail
+    from hushh_mcp.one_adk.external_read_boundary import after_external_read_tool
+
+    mail = FunctionTool(gmail_search_mail)
+    args = {"intent": "purple elephant invoice"}
+    context = SimpleNamespace(
+        invocation_id="turn", state={STATE_EXECUTION_SURFACE: "typed_chat"}, user_id="owner"
+    )
+
+    assert before_external_read_tool(mail, args, context) is None
+    first = {"status": "no_match", "recovery_hint": "retry once"}
+    after_external_read_tool(mail, args, context, first)
+    assert first == {"status": "no_match", "recovery_hint": "retry once"}
+
+    assert before_external_read_tool(mail, args, context) is None
+    second = {"status": "no_match", "recovery_hint": "retry once"}
+    after_external_read_tool(mail, args, context, second)
+    assert second["search_complete"] is True
+    assert "Say plainly that it was not found" in second["recovery_hint"]
+
+
+def test_broadened_mail_results_keep_the_earlier_miss_visible():
+    from hushh_mcp.agents.email.chat_tools import gmail_search_mail
+    from hushh_mcp.one_adk.external_read_boundary import after_external_read_tool
+
+    mail = FunctionTool(gmail_search_mail)
+    args = {"intent": "purple elephant invoice"}
+    context = SimpleNamespace(
+        invocation_id="turn", state={STATE_EXECUTION_SURFACE: "typed_chat"}, user_id="owner"
+    )
+
+    direct = {"status": "ok"}
+    assert before_external_read_tool(mail, args, context) is None
+    after_external_read_tool(mail, args, context, direct)
+    assert "search_note" not in direct
+
+    context = SimpleNamespace(
+        invocation_id="next", state={STATE_EXECUTION_SURFACE: "typed_chat"}, user_id="owner"
+    )
+    assert before_external_read_tool(mail, args, context) is None
+    after_external_read_tool(mail, args, context, {"status": "no_match"})
+    broadened = {"status": "ok"}
+    assert before_external_read_tool(mail, args, context) is None
+    after_external_read_tool(mail, args, context, broadened)
+    assert "say it was not found" in broadened["search_note"]

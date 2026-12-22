@@ -1041,7 +1041,28 @@ def after_external_read_tool(tool: Any, args: dict, tool_context: Any, tool_resp
             }
             tool_context.state[STATE_EXTERNAL_READ] = None
             tool_context.state[STATE_EXTERNAL_READ_CONTINUATION] = None
+        if count and isinstance(tool_response, dict):
+            # The one retry the hint offers is spent: end this search.
+            tool_response["search_complete"] = True
+            tool_response["recovery_hint"] = (
+                "This search is finished and no matching mail was found. Do not search for "
+                "it again or ask the owner to wait. Say plainly that it was not found, and "
+                "name close matches only if an earlier result in this turn returned them."
+            )
         return
+    if (
+        name == "gmail_search_mail"
+        and isinstance(tool_response, dict)
+        and tool_response.get("status") == "ok"
+    ):
+        tracker = tool_context.state.get(STATE_MAIL_EMPTY_RETRIES)
+        if isinstance(tracker, dict) and tracker.get("invocation") == getattr(
+            tool_context, "invocation_id", None
+        ):
+            tool_response["search_note"] = (
+                "An earlier search in this turn found nothing. If none of these is what the "
+                "owner asked for, say it was not found before naming the closest ones."
+            )
     if (
         name == MAIL_TOOL
         and tool_response.get("status") == "receipt_functions_required"
