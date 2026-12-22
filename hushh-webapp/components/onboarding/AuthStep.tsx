@@ -4,13 +4,14 @@ import { canStartReviewerLogin, shouldAutoAuthenticateReviewer } from "@/lib/tes
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, Copy, Shield } from "@/components/icons";
+import { ArrowLeft, Shield } from "@/components/icons";
 import lightStyles from "./AuthStepLight.module.css";
 import { AuthService, type AuthResult } from "@/lib/services/auth-service";
 import { EmailSignInSection } from "@/components/onboarding/EmailSignInSection";
 import { InitialContactsOnboardingService } from "@/lib/services/initial-contacts-onboarding-service";
 import { isInAppBrowser } from "@/lib/auth/in-app-browser";
 import { preloadGoogleSignupAuth } from "@/lib/auth/google-signup-token";
+import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ApiService } from "@/lib/services/api-service";
 import { LegalAcceptanceService } from "@/lib/services/legal-acceptance-service";
@@ -223,8 +224,14 @@ export function AuthStep({
   useEffect(() => {
     setHydrated(true);
     if (!isWeb()) return;
+    adoptPendingAttributionFromUrl();
     if (isInAppBrowser(navigator.userAgent)) carryPendingAttributionInUrl();
-    else adoptPendingAttributionFromUrl();
+  }, []);
+
+  const copyPageLink = useCallback(async () => {
+    if (await copyToClipboard(window.location.href)) {
+      morphyToast.success("Link copied. Paste it in your browser.");
+    } else morphyToast.error("Could not copy the link.");
   }, []);
 
   useEffect(() => {
@@ -711,10 +718,11 @@ export function AuthStep({
         directiveId?: string | null;
       },
     ) => {
-      if (needsBrowser) {
+      if (needsBrowser && provider === "google") {
+        void copyPageLink();
         return Promise.resolve({
           status: "blocked" as const,
-          summary: "Open One in your browser to sign in.",
+          summary: "Google sign-in does not work inside this app. Open One in your browser.",
         });
       }
       const active = providerAttemptRef.current;
@@ -842,6 +850,7 @@ export function AuthStep({
       initialContactsEnabled,
       findInitialContacts,
       needsBrowser,
+      copyPageLink,
       emailExpanded,
       finishAuthentication,
       publishProviderAttempt,
@@ -889,7 +898,7 @@ export function AuthStep({
       purpose:
         "This is the sign-in screen. Help the person sign in with Apple or Google so they can open their private vault. Terms and Privacy Policy open as their own pages.",
       actions: [
-        ...(!needsBrowser && !providerBusy && !emailExpanded
+        ...(!providerBusy && !emailExpanded
           ? [
               {
                 id: "auth.sign_in_google",
@@ -930,7 +939,7 @@ export function AuthStep({
           : []),
       ],
       controls: [
-        ...(!needsBrowser && !providerBusy && !emailExpanded
+        ...(!providerBusy && !emailExpanded
           ? [
               {
                 id: "auth_google",
@@ -1150,23 +1159,14 @@ export function AuthStep({
                   </p>
                 ) : null}
                 {!emailExpanded && needsBrowser ? (
-                  <>
-                    <p role="status" className="text-center text-sm text-muted-foreground">
-                      Open this page in your browser to sign in. Use this app’s menu, or copy the link.
-                    </p>
-                    <AuthProviderButton
-                      label="Copy link"
-                      icon={<Icon icon={Copy} size="md" />}
-                      onClick={async () => {
-                        if (await copyToClipboard(window.location.href)) {
-                          morphyToast.success("Link copied. Paste it in your browser.");
-                        } else morphyToast.error("Could not copy the link.");
-                      }}
-                      className={cn(GOOGLE_BTN_CLASS, lightStyles.providerButton)}
-                    />
-                  </>
+                  <p role="status" className="text-center text-sm text-muted-foreground">
+                    Google sign-in does not work inside this app. To use it, open this page in your browser.{" "}
+                    <Button type="button" variant="link" size="sm" className="-my-3 h-11 p-0" onClick={copyPageLink}>
+                      Copy link
+                    </Button>
+                  </p>
                 ) : null}
-                {!emailExpanded && !needsBrowser && authOptions.map((option) => (
+                {!emailExpanded && authOptions.map((option) => (
                   <AuthProviderButton
                     key={option.id}
                     label={option.label}
@@ -1182,7 +1182,7 @@ export function AuthStep({
                     )}
                   />
                 ))}
-                {!emailExpanded && !needsBrowser ? <EnterpriseSsoSection
+                {!emailExpanded ? <EnterpriseSsoSection
                   redirectPath={redirectPath}
                   disabled={providerBusy}
                 /> : null}

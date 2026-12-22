@@ -1,6 +1,6 @@
 /**
  * Browsers embedded in another app, such as Instagram or TikTok. Google refuses
- * sign-in there (403 disallowed_useragent) and provider popups are unreliable.
+ * sign-in there (403 disallowed_useragent).
  *
  * Matched by user agent, so an app that hides its name still shows the
  * ordinary buttons. Add its token here.

@@ -12,7 +12,8 @@ vi.mock("@/components/app-ui/native-test-beacon", () => ({ NativeTestBeacon: () 
 vi.mock("next/image", () => ({ default: () => null }));
 vi.mock("@/lib/firebase/auth-context", () => ({ useAuth: () => auth.value }));
 vi.mock("@/lib/progress/step-progress-context", () => ({ useStepProgress: () => ({ registerSteps: noop, completeStep: noop, reset: noop }) }));
-vi.mock("@/lib/services/auth-service", () => ({ AuthService: { canRequestInitialGoogleContacts: () => true } }));
+const signIn = vi.hoisted(() => ({ google: vi.fn(), apple: vi.fn(async () => { throw new Error("stop here"); }) }));
+vi.mock("@/lib/services/auth-service", () => ({ AuthService: { canRequestInitialGoogleContacts: () => true, signInWithGoogle: signIn.google, signInWithApple: signIn.apple } }));
 vi.mock("@/lib/services/initial-contacts-onboarding-service", () => ({ InitialContactsOnboardingService: {} }));
 vi.mock("@/lib/services/api-service", () => ({ ApiService: { emailAuthRequest: async () => ({ enabled: true }), getAppReviewModeConfig: async () => ({ enabled: false }) } }));
 vi.mock("@/lib/auth/google-signup-token", () => ({ preloadGoogleSignupAuth: async () => undefined }));
@@ -48,16 +49,28 @@ it.each([
   expect(isInAppBrowser(userAgent)).toBe(expected);
 });
 
-it("offers the browser and email instead of providers that cannot finish", async () => {
+it("keeps every sign-in option and carries the invite in the copied link", async () => {
   rememberPendingAttribution("att-1");
   browse(INSTAGRAM);
   const copy = await screen.findByRole("button", { name: "Copy link" });
-  expect(screen.queryByRole("button", { name: /Google|Apple|Microsoft/ })).toBeNull();
+  for (const provider of ["Apple", "Google", "Microsoft"]) {
+    expect(screen.getByRole("button", { name: `Continue with ${provider}` })).toBeEnabled();
+  }
   expect(await screen.findByRole("button", { name: /email/i })).toBeTruthy();
   fireEvent.click(copy);
   await waitFor(() => expect(writeText).toHaveBeenCalledTimes(1));
   const link = new URL((writeText.mock.calls[0] as unknown as [string])[0]);
   expect(link.pathname + link.search).toBe("/login?redirect=%2Fone&attribution=att-1");
+});
+
+it("copies the link for Google, which refuses this browser, and lets Apple try", async () => {
+  browse(INSTAGRAM);
+  await screen.findByRole("button", { name: "Copy link" });
+  fireEvent.click(screen.getByRole("button", { name: "Continue with Google" }));
+  await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Link copied. Paste it in your browser."));
+  expect(signIn.google).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button", { name: "Continue with Apple" }));
+  await waitFor(() => expect(signIn.apple).toHaveBeenCalledTimes(1));
 });
 
 it("keeps the invite when that link opens in a real browser", async () => {
