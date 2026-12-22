@@ -44,10 +44,7 @@ import {
   normalizeInternalRouteHref,
   ROUTES,
 } from "@/lib/navigation/routes";
-import {
-  adoptPendingAttributionFromUrl,
-  carryPendingAttributionInUrl,
-} from "@/lib/referral/pending-attribution";
+import { syncPendingAttributionWithUrl } from "@/lib/referral/pending-attribution";
 import { copyToClipboard } from "@/lib/utils/clipboard";
 import { trackEvent } from "@/lib/observability/client";
 import {
@@ -142,6 +139,12 @@ function signInDestinationLabel(redirectPath: string): string | null {
   return SIGN_IN_DESTINATION_LABELS[path] ?? null;
 }
 
+async function copyPageLink() {
+  const copied = await copyToClipboard(window.location.href);
+  if (copied) morphyToast.success("Link copied. Paste it in your browser.");
+  else morphyToast.error("Could not copy the link.");
+}
+
 export function AuthStep({
   redirectPath,
 }: {
@@ -223,15 +226,7 @@ export function AuthStep({
 
   useEffect(() => {
     setHydrated(true);
-    if (!isWeb()) return;
-    adoptPendingAttributionFromUrl();
-    if (isInAppBrowser(navigator.userAgent)) carryPendingAttributionInUrl();
-  }, []);
-
-  const copyPageLink = useCallback(async () => {
-    if (await copyToClipboard(window.location.href)) {
-      morphyToast.success("Link copied. Paste it in your browser.");
-    } else morphyToast.error("Could not copy the link.");
+    if (isWeb()) syncPendingAttributionWithUrl(isInAppBrowser(navigator.userAgent));
   }, []);
 
   useEffect(() => {
@@ -850,7 +845,6 @@ export function AuthStep({
       initialContactsEnabled,
       findInitialContacts,
       needsBrowser,
-      copyPageLink,
       emailExpanded,
       finishAuthentication,
       publishProviderAttempt,

@@ -42,28 +42,19 @@ export function clearPendingAttribution(): void {
 
 const URL_PARAM = "attribution";
 
-function replaceUrl(url: URL): void {
-  window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
-}
-
 /**
- * Put the handle in the address, so opening or copying this page into another
- * browser brings it along. Browsers do not share the storage above.
+ * Store a handle that arrived in the address, then remove it from the address.
+ * With `carry`, leave the stored handle there instead, so opening or copying
+ * this page into another browser brings it along. Browsers do not share the
+ * storage above.
  */
-export function carryPendingAttributionInUrl(): void {
-  const value = readPendingAttribution();
-  if (!value) return;
+export function syncPendingAttributionWithUrl(carry: boolean): void {
   const url = new URL(window.location.href);
-  url.searchParams.set(URL_PARAM, value);
-  replaceUrl(url);
-}
-
-/** Store a handle that arrived in the address, then remove it from the address. */
-export function adoptPendingAttributionFromUrl(): void {
-  const url = new URL(window.location.href);
-  const value = url.searchParams.get(URL_PARAM);
-  if (value === null) return;
-  if (/^[\w-]{1,64}$/.test(value)) rememberPendingAttribution(value);
+  const arrived = url.searchParams.get(URL_PARAM);
+  if (arrived !== null && /^[\w-]{1,64}$/.test(arrived)) rememberPendingAttribution(arrived);
+  const carried = carry ? readPendingAttribution() : null;
+  if (arrived === null && !carried) return;
   url.searchParams.delete(URL_PARAM);
-  replaceUrl(url);
+  if (carried) url.searchParams.set(URL_PARAM, carried);
+  window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
 }
