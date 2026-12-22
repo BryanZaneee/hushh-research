@@ -7,9 +7,9 @@ import {
 } from "./fixtures/product-font";
 
 /**
- * One's onboarding cards and daily tip in a real browser with the real modules
- * and the app stylesheet. JSDOM has no layout, so it cannot see a card that
- * scrolls the page sideways on a phone, a tap target that
+ * One's onboarding cards and daily tip in a real browser with
+ * the real modules and the app stylesheet. JSDOM has no layout, so it cannot
+ * see a card that scrolls the page sideways on a phone, a tap target that
  * shrank under 44px, or an action that slid out of the reading column.
  *
  * Run: CI=1 npx playwright test e2e/chat-onboarding.layout.spec.ts --project=chromium
@@ -187,8 +187,7 @@ async function assertContract(page: Page, viewportWidth: number) {
   const card = page.getByTestId("chat-onboarding-tone-card");
   await expect(card).toBeVisible();
   const styles = card.locator('[data-chip-id^="tone_"]');
-  await expect(styles).toContainText(["Short and direct", "Warm and balanced", "Detailed and structured"]);
-  await expect(styles).toHaveCount(3);
+  await expect(styles).toHaveText([/Short and direct/, /Warm and balanced/, /Detailed and structured/]);
   await expect(card.getByRole("button", { name: "Skip", exact: true })).toBeVisible();
   const cardBox = (await card.boundingBox())!;
   expect(cardBox.x).toBeGreaterThanOrEqual(0);
@@ -387,12 +386,12 @@ for (const theme of ["light", "dark"] as const) {
       const errors = await mount(page, theme);
       await assertContract(page, 1440);
 
-      const choices = page.getByTestId("chat-onboarding-tone-card").getByRole("button");
-      await choices.first().focus();
+      const chips = page.getByTestId("chat-onboarding-tone-card").getByRole("button");
+      await chips.first().focus();
       await page.keyboard.press("ArrowRight");
-      await expect(choices.nth(1)).toBeFocused();
+      await expect(chips.nth(1)).toBeFocused();
       await page.keyboard.press("End");
-      await expect(choices.last()).toBeFocused();
+      await expect(chips.last()).toBeFocused();
 
       await page.getByRole("button", { name: "Dismiss tip" }).click();
       await expect(page.getByTestId("chat-onboarding-daily-tip")).toHaveCount(0);

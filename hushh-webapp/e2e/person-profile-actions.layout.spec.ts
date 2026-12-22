@@ -113,10 +113,9 @@ for (const width of [320, 393, 768, 1024, 1440]) {
       await page.getByRole("button", { name: "Open request history" }).click();
       const history = page.getByRole("dialog", { name: "Requests with Aarav Sharma" });
       await expect(history.getByRole("button", { name: "Next" })).toBeInViewport();
-      expect(await history.locator('[class*="pagination"] > span').evaluate(el => {
-        const { fontSize, lineHeight } = getComputedStyle(el);
-        return { size: fontSize, line: lineHeight };
-      })).toEqual({ size: "13px", line: "18px" });
+      const pageLabel = history.locator('[class*="pagination"] > span');
+      await expect(pageLabel).toHaveCSS("font-size", "13px");
+      await expect(pageLabel).toHaveCSS("line-height", "18px");
       expect(await history.locator('[data-slot="settings-row-title"]').evaluate(el => el.getBoundingClientRect().height)).toBeLessThanOrEqual(24);
     });
   }
@@ -417,7 +416,9 @@ test("v18 phone keyboard and acknowledged native overlay seats keep actions reac
   });
   // The sheet's max-height eases into the reserved seat.
   await expect.poll(() => dialog.evaluate(el => el.getBoundingClientRect().top)).toBeGreaterThanOrEqual(60);
-  expect(await dialog.evaluate(el => el.getBoundingClientRect().bottom)).toBeLessThanOrEqual(544);
+  const seat = await dialog.evaluate(el => ({ top: el.getBoundingClientRect().top, bottom: el.getBoundingClientRect().bottom }));
+  expect(seat.top).toBeGreaterThanOrEqual(60);
+  expect(seat.bottom).toBeLessThanOrEqual(544);
   await expect(dialog.getByRole("button", { name: "Cancel" })).toBeInViewport();
 });
 

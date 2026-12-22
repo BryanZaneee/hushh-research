@@ -84,8 +84,7 @@ function Fixture() {
       returnFromPath="/people" backPathname="/people" onLoadBundleDetails={() => undefined} onCancelBundle={() => undefined}
       bundles={[{ bundleId: "fixture-request-1", title: "Professional details", subtitle: "For an introduction", meta: "Latest Dec 14",
         statusLabel: "Waiting", statusTone: "neutral", consentTab: "pending", primaryRequestId: null, hasPending: true,
-        detailsLoaded: true, loadingDetails: false, cancelling: false,
-        events: [{ key: "requested", label: "Requested", detail: "For 7 days", tone: "pending" }] }]}
+        detailsLoaded: true, loadingDetails: false, cancelling: false, events: [] }]}
       pagination={<div className={styles.pagination}>
         <Button size="compact" variant="none" effect="fade">Previous</Button>
         <span className="text-muted-foreground">1 of 2</span>
