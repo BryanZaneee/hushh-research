@@ -80,7 +80,7 @@ const nameMatch = one(
  */
 const subtitleClass = one(
   bubble,
-  /function ChatAgentSubtitle[\s\S]*?<p aria-live="polite" data-testid="agent-chat-header-status" className="([^"]+)">/,
+  /function ChatAgentSubtitle[\s\S]*?<p\b[^>]*data-testid="agent-chat-header-status" className="([^"]+)">/,
   "agent subtitle class",
   BUBBLE_PATH,
 )[1];

@@ -22,6 +22,8 @@ export function connectDirectoryReturnHref(params: { get(name: string): string |
   }
   if (directory && (directory !== "people" || query.has(CONNECT_DIRECTORY_PARAM))) query.set(CONNECT_DIRECTORY_PARAM, directory);
   query.set(CONNECT_SURFACE_PARAM, "all");
+  // Without a search or directory, Connect opens My connections.
+  if (!query.has(CONNECT_SEARCH_QUERY_PARAM) && !query.has(CONNECT_DIRECTORY_PARAM)) query.set("view", "discover");
   return `${ROUTES.CONNECT}?${query}`;
 }
 

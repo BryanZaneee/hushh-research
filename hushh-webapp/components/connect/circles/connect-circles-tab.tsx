@@ -1265,7 +1265,7 @@ export function ConnectCirclesTab({
               {ownedGroups.map(group => (
                 <section key={group.label.toLocaleLowerCase()} aria-label={`${group.label} circles`}>
                   <div className={styles.circleHeading}>
-                    <h3>{group.label} <span className={styles.count}>{group.circles.length}</span></h3>
+                    <h3 data-connect-role="section">{group.label} <span className={styles.count}>{group.circles.length}</span></h3>
                     {group.custom && customTypesSupported ? (
                       <Button type="button" variant="plain" size="icon-touch"
                         aria-label={`Delete ${group.label} type`} disabled={busy}
@@ -1287,7 +1287,7 @@ export function ConnectCirclesTab({
             </section>
           ) : (
             <div className="py-5 text-center">
-              <h3 className="text-sm font-semibold">
+              <h3 data-connect-role="section" className="text-sm font-semibold">
                 {circleQuery
                   ? "No circles found"
                   : joined.length
@@ -1322,8 +1322,8 @@ export function ConnectCirclesTab({
       <AlertDialog open={pendingType !== null} onOpenChange={open => { if (!open && !listMutationRef.current) setPendingTypeDraft(null); }}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete {pendingType} type?</AlertDialogTitle>
-            <AlertDialogDescription>Your circles and their members will stay. They will appear without a type heading, and you can create a new type.</AlertDialogDescription>
+            <AlertDialogTitle>Delete circle type “{pendingType}”?</AlertDialogTitle>
+            <AlertDialogDescription>This removes the “{pendingType}” label from your circles. Your circles and members will stay.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={busy}>Cancel</AlertDialogCancel>

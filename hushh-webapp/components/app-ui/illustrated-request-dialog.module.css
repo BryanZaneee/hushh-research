@@ -365,6 +365,9 @@
   --one-type-title-size: 20px;
   --one-type-title-line: 28px;
   --one-type-title-weight: 600;
+  /* The section-title class puts this title on the One heading rung. */
+  --one-type-heading-size: 20px;
+  --one-type-heading-line: 28px;
   --foundation-headline-size: 20px;
   font-size: 20px;
   font-weight: 600;
