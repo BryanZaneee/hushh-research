@@ -8,7 +8,8 @@ export async function assertConnectionRemoveDialog(page: Page, name: string, vie
   await expect(page.locator('[data-slot="alert-dialog-overlay"]')).toBeVisible();
   await expect(dialog.getByRole("heading", { name: "Remove connection" })).toBeVisible();
   await expect(dialog).toContainText(`Remove ${name} from your connections?`);
-  await expect(dialog.locator('[data-slot="alert-dialog-footer"] button')).toHaveCount(2);
+  // Removal is one choice; Block user may sit beside it but is not part of it.
+  await expect(dialog.locator('[data-slot="alert-dialog-footer"] button').filter({ hasNotText: "Block user" })).toHaveText(["Cancel", "Remove"]);
 
   const removeAction = dialog.getByRole("button", { name: "Remove", exact: true });
   await expect(removeAction).toBeVisible();
@@ -24,7 +25,6 @@ export async function assertConnectionRemoveDialog(page: Page, name: string, vie
       labelOffset: labelBounds
         ? Math.abs(labelBounds.left + labelBounds.width / 2 - (buttonBounds.left + buttonBounds.width / 2))
         : null,
-      buttonColor: getComputedStyle(button).backgroundColor,
       systemRed: getComputedStyle(probe).backgroundColor,
     };
     probe.remove();
@@ -32,7 +32,9 @@ export async function assertConnectionRemoveDialog(page: Page, name: string, vie
   });
   expect(appearance.labelOffset).not.toBeNull();
   expect(appearance.labelOffset!).toBeLessThan(2);
-  expect(appearance.buttonColor).toBe(appearance.systemRed);
+  // The resting colour: the click that opened this can leave the pointer on the button.
+  await page.mouse.move(0, 0);
+  await expect(removeAction).toHaveCSS("background-color", appearance.systemRed);
 
   const bounds = await dialog.boundingBox();
   expect(bounds).not.toBeNull();
