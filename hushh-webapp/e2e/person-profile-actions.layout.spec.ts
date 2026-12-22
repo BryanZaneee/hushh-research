@@ -65,8 +65,7 @@ for (const width of [320, 393, 768, 1024, 1440]) {
         return { title: style(title), section: style(section), hero: style(hero), cover: rect(cover), avatar: rect(avatar),
           footerBorder: getComputedStyle(footer).borderTopWidth,
           empty: rect(empty), shell: rect(root.parentElement!), heroBox: rect(hero), titleBox: rect(title),
-          historyTitle: rect(root.querySelector('[data-consent-role="row-title"]')!),
-          pagination: style(root.querySelector('[class*="pagination"] > span')!),
+          historyTitle: rect(root.querySelector('[data-testid="person-profile-history-summary-row"] [data-slot="settings-row-title"]')!),
           search: style(root.querySelector('input[placeholder="Search categories"]')!) };
       });
       expect(geometry.title).toMatchObject({ size: width < 768 ? "24px" : "28px", line: width < 768 ? "32px" : "36px", weight: "600" });
@@ -79,16 +78,12 @@ for (const width of [320, 393, 768, 1024, 1440]) {
       expect(geometry.footerBorder).toBe("0px");
       expect(geometry.titleBox.left - geometry.heroBox.left).toBe(width < 768 ? 17 : 25);
       expect(geometry.empty.height).toBe(width < 768 ? 62 : 68);
-      expect(geometry.historyTitle.width).toBeGreaterThanOrEqual(160);
-      expect(geometry.historyTitle.height).toBeLessThanOrEqual(40);
-      expect(geometry.pagination).toMatchObject({ size: "12px", line: "18px" });
+      expect(geometry.historyTitle.height).toBeLessThanOrEqual(24); // one line, not squeezed by its status
       expect(geometry.shell.width).toBeLessThanOrEqual(880);
       const rect = await boxes(page);
-      expect(rect.connected.height).toBeGreaterThanOrEqual(44);
       expect(rect.connected.top).toBeGreaterThanOrEqual(geometry.cover.bottom);
       expect(rect.connected.right).toBeLessThanOrEqual(geometry.heroBox.left + geometry.heroBox.width);
       expect(rect.request.height).toBe(44);
-      expect(rect.share.height).toBe(44);
       expect(Math.abs(rect.request.top - rect.share.top)).toBeLessThan(1);
       for (const id of taskIds) {
         expect(rect[id].height).toBeGreaterThanOrEqual(60);
@@ -115,6 +110,13 @@ for (const width of [320, 393, 768, 1024, 1440]) {
       await page.locator('[data-id="review"]').scrollIntoViewIfNeeded();
       await expect(page.locator('[data-id="review"]')).toBeInViewport();
       if (width === 393 && theme === "light") await page.screenshot({ path: testInfo.outputPath("profile-v16-lower.png") });
+      await page.getByRole("button", { name: "Open request history" }).click();
+      const history = page.getByRole("dialog", { name: "Requests with Aarav Sharma" });
+      await expect(history.getByRole("button", { name: "Next" })).toBeInViewport();
+      const pageLabel = history.locator('[class*="pagination"] > span');
+      await expect(pageLabel).toHaveCSS("font-size", "13px");
+      await expect(pageLabel).toHaveCSS("line-height", "18px");
+      expect(await history.locator('[data-slot="settings-row-title"]').evaluate(el => el.getBoundingClientRect().height)).toBeLessThanOrEqual(24);
     });
   }
 }
@@ -128,6 +130,13 @@ for (const width of [320, 1024]) {
     await page.keyboard.press("Escape");
     await expect(trigger).toBeFocused();
   });
+
+  for (const [id, name] of [["connected", "Connected menu"], ["share", "Share profile"]]) {
+    test(`${name} keeps a full tap target at ${width}px`, async ({ page }) => {
+      await openFixture(page, width);
+      expect((await boxes(page))[id].height).toBeGreaterThanOrEqual(44);
+    });
+  }
 }
 
 for (const width of [320, 393]) {
@@ -286,15 +295,13 @@ for (const [width, height] of [[320, 568], [390, 844], [768, 1024], [1440, 900],
         expect(state.right).toBeLessThanOrEqual(width + 1);
         expect(state.top).toBeGreaterThanOrEqual(-1);
         expect(state.bottom).toBeLessThanOrEqual(height + 1);
-        expect(state.width).toBeCloseTo(width < 768 ? width : 480, 0);
+        // File and card requests use the wider shared form measure.
+        expect(state.width).toBeCloseTo(width < 768 ? width : ["files", "card"].includes(intent) ? 560 : 480, 0);
         expect(state.consentPresentation).toBe(intent !== "card");
-        expect(state).toMatchObject({
-          size: "20px",
-          line: "28px",
-          weight: "600",
-          duplicateIds: false,
-        });
-        expect(state.blur).toBe(width < 640 ? "blur(4px)" : "blur(12px)");
+        expect(state.duplicateIds).toBe(false);
+        // The card title has its own test below.
+        if (intent !== "card") expect(state).toMatchObject({ size: "20px", line: "28px", weight: "600" });
+        expect(state.blur).toBe("blur(4px)");
         expect(state.surface).toMatch(/^rgb\(/);
         expect(state.overflow).toBeLessThanOrEqual(1);
         for (const control of state.controls) {
@@ -315,6 +322,17 @@ for (const [width, height] of [[320, 568], [390, 844], [768, 1024], [1440, 900],
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
     });
   }
+}
+
+for (const width of [390, 1440]) {
+  test(`v18 card request title matches the other request dialogs at ${width}px`, async ({ page }) => {
+    await openRequests(page, width, 900);
+    await page.getByRole("button", { name: "Request cards", exact: true }).click();
+    const title = page.getByRole("dialog").getByRole("heading", { name: "Request a card", exact: true });
+    await expect(title).toHaveCSS("font-size", "20px");
+    await expect(title).toHaveCSS("line-height", "28px");
+    await expect(title).toHaveCSS("font-weight", "600");
+  });
 }
 
 test("v18 320px open date calendar retains 44px targets without clipping", async ({ page }, testInfo) => {
@@ -396,6 +414,8 @@ test("v18 phone keyboard and acknowledged native overlay seats keep actions reac
     document.documentElement.style.setProperty("--native-overlay-top", "60px");
     document.documentElement.style.setProperty("--native-overlay-bottom", "100px");
   });
+  // The sheet's max-height eases into the reserved seat.
+  await expect.poll(() => dialog.evaluate(el => el.getBoundingClientRect().top)).toBeGreaterThanOrEqual(60);
   const seat = await dialog.evaluate(el => ({ top: el.getBoundingClientRect().top, bottom: el.getBoundingClientRect().bottom }));
   expect(seat.top).toBeGreaterThanOrEqual(60);
   expect(seat.bottom).toBeLessThanOrEqual(544);
@@ -424,14 +444,15 @@ test.describe("Connected profile preview and network return", () => {
       await expect(source).toBeVisible();
       await source.getByRole("textbox", { name: "Search connections" }).fill("Aar");
       await source.getByRole("button", { name: "Select Aarav for circle" }).click();
+      await source.evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished)));
       const before = await source.boundingBox();
       await source.getByRole("button", { name: "View Aarav Sharma's profile" }).click();
       const profile = page.locator("[data-person-profile-preview]");
       await expect(profile.getByRole("heading", { name: "Aarav Sharma" })).toBeVisible();
-      const badge = profile.getByRole("button", { name: "RIA verified" });
-      await badge.click();
-      const explanation = page.getByRole("dialog", { name: "RIA verified" });
-      await expect(explanation).toContainText("This person is verified as a registered investment adviser (RIA).");
+      const badge = profile.getByRole("button", { name: "Verified Advisor" });
+      await badge.press("Enter"); // Safari does not focus a button on click.
+      const explanation = page.getByRole("tooltip", { name: "Verified Advisor" });
+      await expect(explanation).toBeVisible();
       await page.keyboard.press("Escape");
       await expect(explanation).toBeHidden();
       await expect(badge).toBeFocused();

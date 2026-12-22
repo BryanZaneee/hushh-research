@@ -2,13 +2,15 @@ import { useState } from "react";
 import { createRoot } from "react-dom/client";
 import { AppPageShell } from "@/components/app-ui/app-page-shell";
 import { ShellActionSurface } from "@/components/app-ui/shell-action-surface";
-import { ConsentHistoryTrails } from "@/components/consent/consent-history-trails";
+import { SettingsGroup, SettingsRow } from "@/components/app-ui/settings-ui";
 import { ConsentScopeNestedList } from "@/components/consent/consent-scope-nested-list";
 import { PersonProfileHero, PersonProfileTaskContent, PersonProfileEmptyState } from "@/components/connections/person-profile-hero";
+import { PersonRequestHistorySheet } from "@/components/connections/person-profile-sheets";
 import { PersonInformationRequestDialog } from "@/components/connections/person-information-request-dialog";
 import { FileText, MessageCircle, ShieldCheck, CreditCard, Share2, Settings, ChevronRight, ChevronDown, LockKeyhole, Mail, Phone } from "@/components/icons";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Button } from "@hushh/morphy/ui/button";
+import { StatusPill } from "@hushh/morphy/ui/surface-primitives";
 import type { ConsentScopeItem } from "@/lib/consent/consent-scope-items";
 import type { RequestablePersonScope } from "@/lib/services/person-profile-service";
 import styles from "@/components/connections/person-profile-page.module.css";
@@ -35,6 +37,7 @@ function Fixture() {
   const [purpose, setPurpose] = useState("");
   const [durationHours, setDurationHours] = useState(168);
   const [sent, setSent] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
   return <AppPageShell width="agent" fitContent>
     <div className={styles.page} data-profile-fixture>
       <PersonProfileHero
@@ -51,7 +54,7 @@ function Fixture() {
           </DropdownMenuContent>
         </DropdownMenu>}
         contacts={<><a href="mailto:aarav@example.test"><Mail aria-hidden="true" /><span dir="auto">aarav@example.test</span></a><a href="tel:+14155550100"><Phone aria-hidden="true" /><span dir="auto">+14155550100</span></a></>}
-        primaryActions={<><Button size="compact" data-id="request"><FileText aria-hidden="true" />Browse</Button><Button size="compact" variant="none" effect="fade" className={styles.share} aria-label="Share profile" data-id="share"><Share2 aria-hidden="true" />Share</Button></>}
+        primaryActions={<><Button size="standard" className="min-h-11" data-id="request"><FileText aria-hidden="true" />Browse</Button><Button size="compact" variant="none" effect="fade" className={styles.share} aria-label="Share profile" data-id="share"><Share2 aria-hidden="true" />Share</Button></>}
         tasks={<>{[
           { id: "request-files", label: "Request files", Icon: FileText, tone: "blue" as const },
           { id: "ask-about-files", label: "Ask about files", Icon: MessageCircle, tone: "pink" as const },
@@ -68,44 +71,25 @@ function Fixture() {
       </section>
       <section className={`${styles.section} ${styles.history}`}><h2 className={styles.heading}>Request history</h2>
         <PersonProfileEmptyState icon={<FileText />} label="No requests yet" />
-        <ConsentHistoryTrails
-          embedded
-          items={[
-            {
-              key: "fixture-request-1",
-              eyebrow: "Request 1",
-              title: "Professional details",
-              subtitle: "For an introduction",
-              statusLabel: "Waiting",
-              statusTone: "pending",
-              actions: (
-                <>
-                  <Button data-consent-role="compact-action" size="compact" variant="none" effect="fade">Details</Button>
-                  <Button data-consent-role="compact-action" size="compact" variant="none" effect="fade">Withdraw request</Button>
-                </>
-              ),
-              events: [
-                {
-                  key: "fixture-request-1:requested",
-                  label: "Requested",
-                  detail: "For 7 days",
-                  tone: "pending",
-                },
-              ],
-            },
-          ]}
-          footer={
-            <div className={styles.pagination}>
-              <Button size="compact" variant="none" effect="fade">Previous</Button>
-              <span className="text-muted-foreground">1 of 2</span>
-              <Button size="compact" variant="none" effect="fade">Next</Button>
-            </div>
-          }
-        />
+        <SettingsGroup density="compact" separatorInset>
+          <SettingsRow density="compact" testId="person-profile-history-summary-row" ariaLabel="Open request history"
+            title="9 requests" description="Latest: Professional details · Dec 14" chevron onClick={() => setHistoryOpen(true)}
+            trailing={<StatusPill tone="neutral">Waiting</StatusPill>} />
+        </SettingsGroup>
       </section>
       <div className={styles.review}><Button size="compact" data-id="review" onClick={() => setReviewOpen(true)}>Review request</Button></div>
       {sent ? <p role="status">Sample request sent</p> : null}
     </div>
+    <PersonRequestHistorySheet open={historyOpen} onOpenChange={setHistoryOpen} personName="Aarav Sharma"
+      returnFromPath="/people" backPathname="/people" onLoadBundleDetails={() => undefined} onCancelBundle={() => undefined}
+      bundles={[{ bundleId: "fixture-request-1", title: "Professional details", subtitle: "For an introduction", meta: "Latest Dec 14",
+        statusLabel: "Waiting", statusTone: "neutral", consentTab: "pending", primaryRequestId: null, hasPending: true,
+        detailsLoaded: true, loadingDetails: false, cancelling: false, events: [] }]}
+      pagination={<div className={styles.pagination}>
+        <Button size="compact" variant="none" effect="fade">Previous</Button>
+        <span className="text-muted-foreground">1 of 2</span>
+        <Button size="compact" variant="none" effect="fade">Next</Button>
+      </div>} />
     <PersonInformationRequestDialog open={reviewOpen} onOpenChange={setReviewOpen} displayName="Aarav Sharma"
       scopes={selectedIds.size ? items.filter(item => selectedIds.has(item.id)).map(item => ({ scopeRef: item.id, label: item.label, domain: item.domainKey, description: null, sensitivity: "sensitive", wildcard: false })) : [reviewScope]}
       purpose={purpose} durationHours={durationHours} onPurposeChange={setPurpose} onDurationChange={setDurationHours}
