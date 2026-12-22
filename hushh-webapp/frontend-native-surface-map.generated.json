@@ -2215,7 +2215,7 @@
         },
         "voice_playbook": {
           "playbook_id": "route.login",
-          "purpose": "Let the person choose Google or Apple and begin the matching sign-in flow.",
+          "purpose": "Let the person choose Google, Apple or Microsoft and begin the matching sign-in flow.",
           "screen": "login",
           "entry_cue": "Say ‘Continue with Google’ or ‘Continue with Apple’.",
           "proactivity": "on_entry",
@@ -2265,6 +2265,7 @@
         "auth.open_terms",
         "auth.sign_in_apple",
         "auth.sign_in_google",
+        "auth.sign_in_microsoft",
         "onboarding.back_to_intro"
       ],
       "api_dependencies": [],
@@ -12677,5 +12678,5 @@
       "thread_and_consent_contract": null
     }
   ],
-  "content_sha256": "86b7b8729af688c961334b1a59b3747bb7875cf54490a4441f76872958568d14"
+  "content_sha256": "73a926707186543cef4c26fc5e6644b4b8f8a58d5eadae53a4554a8f7f88a133"
 }

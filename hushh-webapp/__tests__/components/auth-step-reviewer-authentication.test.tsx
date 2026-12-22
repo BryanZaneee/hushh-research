@@ -9,6 +9,10 @@ const state = vi.hoisted(() => ({
   mint: vi.fn(async () => ({ token: "synthetic-token" })),
   custom: vi.fn(async () => ({ user: null })),
   google: vi.fn(() => new Promise(() => {})),
+  microsoft: vi.fn(() => new Promise(() => {})),
+  web: true,
+  handlers: vi.fn(),
+  voice: vi.fn(),
   toast: vi.fn(),
   noop: vi.fn(),
   resolveRoute: vi.fn(),
@@ -27,20 +31,20 @@ vi.mock("@/lib/firebase/auth-context", () => ({ useAuth: () => ({
   user: state.user, userId: state.ownerId, loading: false, beginPostAuthSettlement: state.noop, completePostAuthSettlement: state.noop,
 }) }));
 vi.mock("@/lib/progress/step-progress-context", () => ({ useStepProgress: () => ({ registerSteps: state.noop, completeStep: state.noop, reset: state.noop }) }));
-vi.mock("@/lib/services/auth-service", () => ({ AuthService: { signInWithCustomToken: state.custom, signInWithGoogle: state.google, canRequestInitialGoogleContacts: () => false } }));
+vi.mock("@/lib/services/auth-service", () => ({ AuthService: { signInWithCustomToken: state.custom, signInWithGoogle: state.google, signInWithMicrosoft: state.microsoft, canRequestInitialGoogleContacts: () => false } }));
 vi.mock("@/lib/services/api-service", () => ({ ApiService: { emailAuthRequest: async () => ({ enabled: false }), createAppReviewModeSession: state.mint, getAppReviewModeConfig: async () => ({ enabled: true }) } }));
 vi.mock("@/lib/services/legal-acceptance-service", () => ({ LegalAcceptanceService: { recordSignInAcceptance: state.noop } }));
 vi.mock("@/lib/services/post-auth-route-service", () => ({ PostAuthRouteService: { resolveAfterLogin: state.resolveRoute } }));
 vi.mock("@/lib/services/pre-vault-user-state-service", () => ({ PreVaultUserStateService: { syncOnboardingJourney: async () => undefined } }));
 vi.mock("@/lib/services/onboarding-route-cookie", () => ({ isOnboardingFlowActiveCookieEnabled: () => false, setOnboardingFlowActiveCookie: state.noop, setOnboardingRequiredCookie: state.noop }));
-vi.mock("@/lib/capacitor/platform", () => ({ isAndroid: () => false, isWeb: () => true }));
+vi.mock("@/lib/capacitor/platform", () => ({ isAndroid: () => false, isWeb: () => state.web }));
 vi.mock("@hushh/morphy/ui/morphy", () => ({ morphyToast: { error: state.toast } }));
 vi.mock("@hushh/morphy/ui", () => ({ Icon: () => null }));
 vi.mock("@hushh/morphy/ui/hushh-mark", () => ({ HushhMark: () => null }));
 vi.mock("@/lib/observability/client", () => ({ trackEvent: state.noop }));
 vi.mock("@/lib/observability/growth", () => ({ resolveGrowthEntrySurface: () => null, resolveGrowthJourneyForPath: () => null, trackGrowthFunnelStepCompleted: state.noop }));
-vi.mock("@/lib/agent/local-onboarding-actions", () => ({ useLocalOnboardingActionHandler: state.noop }));
-vi.mock("@/lib/finance/actions/voice-surface-metadata", () => ({ usePublishVoiceSurfaceMetadata: state.noop }));
+vi.mock("@/lib/agent/local-onboarding-actions", () => ({ useLocalOnboardingActionHandler: state.handlers }));
+vi.mock("@/lib/finance/actions/voice-surface-metadata", () => ({ usePublishVoiceSurfaceMetadata: state.voice }));
 vi.mock("@/components/onboarding/OnboardingHeroBackground", () => ({ OnboardingHeroBackground: () => null }));
 vi.mock("@/components/app-ui/hushh-loader", () => ({ HushhLoader: () => null }));
 vi.mock("@/components/auth/session-verification-recovery", () => ({ SessionVerificationRecovery: () => null }));
@@ -56,7 +60,7 @@ describe("AuthStep human reviewer admission", () => {
   beforeEach(() => {
     vi.useFakeTimers(); vi.clearAllMocks(); state.live = null; state.bridge = {}; state.reviewerClick = null;
     state.config.reviewerAuthMode = "human_authenticated";
-    state.user = null; state.ownerId = null;
+    state.user = null; state.ownerId = null; state.web = true;
     state.resolveRoute.mockReset().mockResolvedValue("/one");
     publishValidatedAuthSessionOwner(null);
   });
@@ -130,5 +134,21 @@ describe("AuthStep human reviewer admission", () => {
     render(<AuthStep redirectPath="/one" />);
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Continue with Google" })));
     expect(state.google).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([true, false])("offers Microsoft to voice only where its button exists (web: %s)", async (web) => {
+    state.web = web;
+    render(<AuthStep redirectPath="/one" />);
+    const surface = state.voice.mock.lastCall![0];
+    const handler = state.handlers.mock.calls.findLast(([id]) => id === "auth.sign_in_microsoft")!;
+    expect(screen.queryByRole("button", { name: "Continue with Microsoft" }) !== null).toBe(web);
+    for (const list of [surface.actions, surface.controls]) {
+      expect(list.some((entry: { actionId: string }) => entry.actionId === "auth.sign_in_microsoft")).toBe(web);
+    }
+    expect(handler[2]).toEqual({ enabled: web });
+    if (web) {
+      await act(async () => void handler[1]({}, { directiveId: "directive" }));
+      expect(state.microsoft).toHaveBeenCalledOnce();
+    }
   });
 });

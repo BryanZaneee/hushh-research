@@ -393,7 +393,7 @@
     "exemptionReason": "Auth-only route intentionally bypasses the signed-in app shell.",
     "voicePlaybook": {
       "playbookId": "route.login",
-      "purpose": "Let the person choose Google or Apple and begin the matching sign-in flow.",
+      "purpose": "Let the person choose Google, Apple or Microsoft and begin the matching sign-in flow.",
       "screen": "login",
       "entryCue": "Say \u2018Continue with Google\u2019 or \u2018Continue with Apple\u2019.",
       "proactivity": "on_entry",

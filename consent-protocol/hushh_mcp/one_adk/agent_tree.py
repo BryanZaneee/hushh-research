@@ -1018,7 +1018,7 @@ async def resolve_onboarding_goal(
         "next_step",
     ] = "next_step",
     candidate_action_id: str = "",
-    provider: Literal["google", "apple", "none"] = "none",
+    provider: Literal["google", "apple", "microsoft", "none"] = "none",
     missing_input: str = "",
     ambiguous: bool = False,
     confidence: float = 1.0,

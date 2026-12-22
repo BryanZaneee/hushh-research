@@ -38,7 +38,7 @@ resumption hint; route guards and the generated contracts are still authoritativ
 
 | Phase | Permitted work | Success exit | Safe recovery |
 | --- | --- | --- | --- |
-| Anonymous auth | choose Google or Apple | verified Firebase session | choose a provider / retry |
+| Anonymous auth | choose Google, Apple or Microsoft (web only) | verified Firebase session | choose a provider / retry |
 | Phone required | phone verification only | setup hub | verify phone |
 | Setup hub | choose a capability, skip, or finish | capability route / One home | return to hub |
 | Capability setup | scoped local action or approved connector | `/one/setup/<capability>?finish=1` | retain goal and return through the terminal step |
@@ -79,8 +79,8 @@ redundant confirmation. It reports only the browser-observed settlement.
 `/login`, publishes Login's redacted action inventory, and receives client
 settlement before it reports the claim outcome. Only after that exact
 destination context is accepted may the command runtime request a provider. If
-the person requested Google or Apple, the correlated task carries only the
-already-authored `auth.sign_in_google` (or Apple) ID; it becomes eligible only
+the person requested Google, Apple or Microsoft, the correlated task carries only the
+already-authored `auth.sign_in_google` (or Apple, Microsoft) ID; it becomes eligible only
 after Login settles. A route change, back navigation, cancellation, timeout,
 sign-out, or session close discards it.
 
@@ -160,7 +160,7 @@ the browser journey suite is expanded.
 
 ## Verification matrix
 
-- explicit Google/Apple from Login selects the exact provider action and requests one provider-specific trusted tap; generic sign-in requests a provider
+- explicit Google/Apple/Microsoft from Login selects the exact provider action and requests one provider-specific trusted tap; generic sign-in requests a provider
 - popup success, cancellation, close/retry, focus recovery, SDK failure, and stale completion preserve the existing goal and post-auth route correctly
 - Terms/Privacy navigate to their full pages by tap and by command, and never open an in-app popup
 - Login → phone → hub → capability → explicit capability finish → hub reaches One home only through explicit hub completion

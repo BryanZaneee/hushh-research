@@ -741,7 +741,7 @@ class TestAgentTreeShape:
 
         assert "Continue with Apple => auth.sign_in_apple" in instruction
         assert "Continue with Google => auth.sign_in_google" in instruction
-        assert "clear provider request selects its exact Apple or Google action" in instruction
+        assert "clear provider request selects its exact provider action" in instruction
         assert "call list_app_actions with their own words first, every time" in instruction
         assert "genuinely ambiguous" in instruction
 
@@ -5472,6 +5472,41 @@ class TestSettledActionJourneys:
             "action_ids": ["auth.sign_in_apple", "auth.sign_in_google"],
         }
         assert state[_STATE_GOAL_RUN] is None
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("on_web", [True, False])
+    async def test_claim_with_microsoft_falls_back_where_it_is_not_offered(self, on_web):
+        state = {
+            _STATE_SCREEN: "one_intro",
+            "hussh:voice_context": {"available_action_ids": ["onboarding.claim_one"]},
+        }
+        started = await start_app_goal(
+            "onboarding.claim_one",
+            {"deferred_action_id": "auth.sign_in_microsoft"},
+            _tool_context(state),
+        )
+        assert started["status"] == "journey_started"
+
+        available = ["auth.sign_in_google", "auth.sign_in_apple"]
+        if on_web:
+            available.append("auth.sign_in_microsoft")
+        state[_STATE_SCREEN] = "login"
+        state["hussh:voice_context"] = {
+            "route_pattern": "/login",
+            "screen": "login",
+            "context_revision": "login-2",
+            "available_action_ids": available,
+        }
+        continued = await continue_app_goal(_tool_context(state))
+
+        pending = f"{_STATE_PENDING_DIRECTIVE}:auth.sign_in_microsoft" in state
+        assert pending is on_web
+        assert state[_STATE_GOAL_RUN] is None
+        if on_web:
+            assert continued["status"] == "confirm_pending"
+        else:
+            assert continued["status"] == "choice_needed"
+            assert continued["action_ids"] == ["auth.sign_in_apple", "auth.sign_in_google"]
 
     @pytest.mark.asyncio
     async def test_claim_one_defers_google_until_login_context_is_fresh(self):

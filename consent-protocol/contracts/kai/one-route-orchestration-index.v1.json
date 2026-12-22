@@ -1235,7 +1235,7 @@
       "context_policy": "publish",
       "voice_playbook": {
         "playbook_id": "route.login",
-        "purpose": "Let the person choose Google or Apple and begin the matching sign-in flow.",
+        "purpose": "Let the person choose Google, Apple or Microsoft and begin the matching sign-in flow.",
         "screen": "login",
         "entry_cue": "Say ‘Continue with Google’ or ‘Continue with Apple’.",
         "proactivity": "on_entry",
@@ -1269,6 +1269,7 @@
         "auth.open_terms",
         "auth.sign_in_apple",
         "auth.sign_in_google",
+        "auth.sign_in_microsoft",
         "onboarding.back_to_intro"
       ],
       "action_coverage": "inherited",
