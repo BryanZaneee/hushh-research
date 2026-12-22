@@ -34,6 +34,7 @@ async function buildScript(root: string, outDir: string) {
     ] },
     define: {
       "process.env.NODE_ENV": JSON.stringify("production"),
+      "process.env.NEXT_PUBLIC_FIREBASE_API_KEY": JSON.stringify("layout-fixture-only"),
       "process.env": "{}",
     },
     build: {

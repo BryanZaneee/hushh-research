@@ -33,7 +33,11 @@ export async function buildPersonProfileBrowserFixture({ includePresentation = t
         }
       } }],
       oxc: { jsx: { runtime: "automatic", development: false } },
-      define: { "process.env.NODE_ENV": JSON.stringify("production"), "process.env": "{}" },
+      define: {
+        "process.env.NODE_ENV": JSON.stringify("production"),
+        "process.env.NEXT_PUBLIC_FIREBASE_API_KEY": JSON.stringify("layout-fixture-only"),
+        "process.env": "{}",
+      },
       resolve,
       build: { outDir, emptyOutDir: false, lib: {
         entry: path.join(root, "e2e/fixtures", entry), name: "Fixture", formats: ["es"], fileName: () => fileName,

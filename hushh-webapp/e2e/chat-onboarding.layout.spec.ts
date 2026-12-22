@@ -7,9 +7,9 @@ import {
 } from "./fixtures/product-font";
 
 /**
- * One's onboarding chips, connect action and daily tip in a real browser with
- * the real modules and the app stylesheet. JSDOM has no layout, so it cannot
- * see a chip rail that scrolls the page sideways on a phone, a tap target that
+ * One's onboarding cards and daily tip in a real browser with the real modules
+ * and the app stylesheet. JSDOM has no layout, so it cannot see a card that
+ * scrolls the page sideways on a phone, a tap target that
  * shrank under 44px, or an action that slid out of the reading column.
  *
  * Run: CI=1 npx playwright test e2e/chat-onboarding.layout.spec.ts --project=chromium
@@ -103,7 +103,7 @@ test("a personal name saves encrypted memory and leaves the private agent named 
   expect(errors).toEqual([]);
 });
 
-test("names stack on a phone, and a typed name can be saved, renamed and reset", async ({ page }) => {
+test("suggested names share a row on a phone, and a typed name can be saved, renamed and reset", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   let encrypted: unknown = null;
@@ -130,20 +130,31 @@ test("names stack on a phone, and a typed name can be saved, renamed and reset",
   });
 
   const errors = await mount(page, "light", true);
-  const options = page.getByRole("group", { name: "Reply options" }).getByRole("button");
-  await expect(options).toHaveText(["Jack", "Max", "One", "Choose another name", "Skip this question"]);
-  const boxes = await options.evaluateAll(nodes => nodes.slice(0, 3).map(node => node.getBoundingClientRect().toJSON()));
-  expect(boxes[1]!.y).toBeGreaterThanOrEqual(boxes[0]!.bottom);
-  expect(boxes[2]!.y).toBeGreaterThanOrEqual(boxes[1]!.bottom);
+  const nameCard = page.getByRole("group", { name: "Choose a name for your private agent" });
+  const options = nameCard.getByRole("button");
+  await expect(options).toHaveText(["Skip", "Jack", "Max", /^Custom name/]);
+  const [, jack, max, custom] = await options.evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().toJSON()));
+  expect(max.y).toBe(jack.y);
+  expect(max.width).toBeCloseTo(jack.width, 0);
+  expect(max.x).toBeGreaterThanOrEqual(jack.right);
+  expect(custom.y).toBeGreaterThanOrEqual(jack.bottom);
+  for (const box of [jack, max]) expect(box.height).toBeGreaterThanOrEqual(44);
 
-  await page.getByRole("button", { name: "Choose another name" }).click();
-  await page.getByRole("textbox", { name: "Name for your private agent" }).fill("Atlas");
-  await page.getByRole("button", { name: "Save name" }).click();
-  await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
+  const nameAtlas = async () => {
+    await nameCard.getByRole("button", { name: "Custom name" }).click();
+    await nameCard.getByRole("textbox", { name: "Name for your private agent" }).fill("Atlas");
+    await nameCard.getByRole("button", { name: "Save name" }).click();
+    await expect(page.getByText("You can call me Atlas. How should I talk with you?")).toBeVisible();
+  };
+  // A failed save moves on to the next question but never renames the agent.
+  await nameAtlas();
+  await expect.poll(() => writes.length).toBe(1);
   await expect(page.getByLabel("Chat profile name")).toHaveText("One");
-  await page.getByRole("button", { name: "Try again" }).click();
+  await page.reload();
+  await mountBrowserFixtureModule(page, script);
+  await expect(page.getByLabel("Chat profile name")).toHaveText("One");
+  await nameAtlas();
   await expect(page.getByLabel("Chat profile name")).toHaveText("Atlas");
-  await expect(page.getByText("You can call me Atlas. What should I help with first?")).toBeVisible();
   expect(chatRequests).toEqual([]);
 
   await page.reload();
@@ -166,43 +177,34 @@ test("names stack on a phone, and a typed name can be saved, renamed and reset",
 });
 
 async function assertContract(page: Page, viewportWidth: number) {
-  // No sideways page scroll: the chip rail wraps inside the column.
+  // No sideways page scroll: the card stays inside the column.
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
   expect(overflow).toBeLessThanOrEqual(0);
 
-
-  await expect(page.getByTestId("chat-onboarding-chips")).toBeVisible();
-
-  const chips = page.getByTestId("chat-onboarding-chips").getByRole("button");
-  await expect(chips).toHaveCount(10);
-  await expect(chips).toHaveText([
-    "Location", "Mail", "Calendar", "Finance", "Advisor", "Wallet", "Consent", "Memory", "Messages", "Skip this question",
-  ]);
-  const boxes = await chips.evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().toJSON()));
-  expect(boxes[9].y).toBeGreaterThanOrEqual(Math.max(...boxes.slice(0, 9).map((box) => box.bottom)));
-  if (viewportWidth < 640) {
-    for (let row = 0; row < 3; row += 1) {
-      const group = boxes.slice(row * 3, row * 3 + 3);
-      expect(new Set(group.map((box) => box.y)).size).toBe(1);
-      expect(group[0].right).toBeLessThanOrEqual(group[1].x);
-      expect(group[1].right).toBeLessThanOrEqual(group[2].x);
-      if (row > 0) expect(group[0].y).toBeGreaterThanOrEqual(boxes[(row - 1) * 3].bottom);
-    }
-  }
-  for (const box of await chips.evaluateAll((nodes) =>
-    nodes.map((node) => node.getBoundingClientRect().toJSON() as DOMRect),
-  )) {
+  const card = page.getByTestId("chat-onboarding-tone-card");
+  await expect(card).toBeVisible();
+  const styles = card.locator('[data-chip-id^="tone_"]');
+  await expect(styles).toContainText(["Short and direct", "Warm and balanced", "Detailed and structured"]);
+  await expect(styles).toHaveCount(3);
+  await expect(card.getByRole("button", { name: "Skip", exact: true })).toBeVisible();
+  const cardBox = (await card.boundingBox())!;
+  expect(cardBox.x).toBeGreaterThanOrEqual(0);
+  expect(cardBox.x + cardBox.width).toBeLessThanOrEqual(viewportWidth);
+  const boxes = await styles.evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().toJSON()));
+  for (const [index, box] of boxes.entries()) {
     expect(box.height).toBeGreaterThanOrEqual(44);
-    expect(box.x).toBeGreaterThanOrEqual(0);
-    expect(box.x + box.width).toBeLessThanOrEqual(viewportWidth);
+    expect(box.x).toBe(boxes[0].x);
+    expect(box.width).toBe(boxes[0].width);
+    expect(box.x).toBeGreaterThanOrEqual(cardBox.x);
+    expect(box.right).toBeLessThanOrEqual(cardBox.x + cardBox.width);
+    if (index > 0) expect(box.y).toBeGreaterThanOrEqual(boxes[index - 1].bottom);
   }
 
-  // Chips and the connect action start at the assistant column's left edge.
+  // The reply-style card starts at the assistant column's left edge.
   const bubble = (await page.locator('[data-message-role="assistant"]').first().boundingBox())!;
-  const firstChip = (await chips.first().boundingBox())!;
-  expect(Math.abs(firstChip.x - bubble.x)).toBeLessThanOrEqual(6);
+  expect(Math.abs(cardBox.x - bubble.x)).toBeLessThanOrEqual(6);
 
   // Starters occupy three equal desktop tracks and one phone track. Follow-ups
   // remain quiet text rows. Both are borderless, left-aligned and focusable.
@@ -219,7 +221,8 @@ async function assertContract(page: Page, viewportWidth: number) {
     for (const geometry of geometries) {
       if (!isStarter || viewportWidth < 640) expect(Math.abs(geometry.x - bubble.x)).toBeLessThanOrEqual(6);
       expect(geometry.right).toBeLessThanOrEqual(viewportWidth);
-      expect(geometry.height).toBeGreaterThanOrEqual(44);
+      // Subpixel layout can report 43.999996 for a 44px row.
+      expect(geometry.height).toBeGreaterThanOrEqual(43.99);
       expect(geometry.textAlign).toBe("left");
       expect(geometry.border).toBe("0px");
       expect(geometry.fill).toBe("rgba(0, 0, 0, 0)");
@@ -262,7 +265,7 @@ async function assertContract(page: Page, viewportWidth: number) {
     tip.locator('[data-profile-role="group-label"]').evaluate((node) => getComputedStyle(node).fontSize),
     tip.locator('[data-profile-role="description"]').evaluate((node) => getComputedStyle(node).fontSize),
   ]);
-  expect([labelStyle, bodyStyle]).toEqual(["10px", "12px"]);
+  expect([labelStyle, bodyStyle]).toEqual(["11px", "12px"]);
 }
 
 type Rgba = [number, number, number, number];
@@ -330,18 +333,24 @@ for (const theme of ["light", "dark"] as const) {
   test.describe(`phone (${theme})`, () => {
     test.use({ viewport: { width: 390, height: 844 } });
 
-    test("three rows of choices fit a narrow phone with Skip below", async ({ page }) => {
+    test("reply styles fit a narrow phone", async ({ page }) => {
       await page.setViewportSize({ width: 320, height: 568 });
       const errors = await mount(page, theme);
       await assertContract(page, 320);
       expect(errors).toEqual([]);
     });
 
-    test("chips wrap inside the column with full tap targets", async ({ page }) => {
+    test("reply styles stack inside the column with full tap targets", async ({ page }) => {
       const errors = await mount(page, theme);
       await assertContract(page, 390);
       await page.screenshot({ path: test.info().outputPath(`phone-${theme}.png`), fullPage: true });
       expect(errors).toEqual([]);
+    });
+
+    test("Skip keeps a full tap target", async ({ page }) => {
+      await mount(page, theme);
+      const skip = page.getByTestId("chat-onboarding-tone-card").getByRole("button", { name: "Skip", exact: true });
+      expect((await skip.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     });
 
     test("selected text on the person's own bubble stays readable", async ({ page }) => {
@@ -373,16 +382,16 @@ for (const theme of ["light", "dark"] as const) {
 
     test.use({ viewport: { width: 1440, height: 900 } });
 
-    test("chips sit under One's reply, and the keyboard walks them", async ({ page }) => {
+    test("reply styles sit under One's reply, and the keyboard walks them", async ({ page }) => {
       const errors = await mount(page, theme);
       await assertContract(page, 1440);
 
-      const chips = page.getByTestId("chat-onboarding-chips").getByRole("button");
-      await chips.first().focus();
+      const choices = page.getByTestId("chat-onboarding-tone-card").getByRole("button");
+      await choices.first().focus();
       await page.keyboard.press("ArrowRight");
-      await expect(chips.nth(1)).toBeFocused();
+      await expect(choices.nth(1)).toBeFocused();
       await page.keyboard.press("End");
-      await expect(page.getByRole("button", { name: "Skip this question" })).toBeFocused();
+      await expect(choices.last()).toBeFocused();
 
       await page.getByRole("button", { name: "Dismiss tip" }).click();
       await expect(page.getByTestId("chat-onboarding-daily-tip")).toHaveCount(0);

@@ -19,7 +19,8 @@ import { saveChatPreferredName } from "../../lib/agent/owner-style-settings-writ
 import { ApiService } from "@/lib/services/api-service";
 import type { ChatOnboardingTurn } from "../../lib/agent/chat-onboarding/chat-onboarding-machine";
 import {
-  focusChips,
+  toneChips,
+  toneQuestionText,
   welcomeText,
 } from "../../lib/agent/chat-onboarding/chat-onboarding-script";
 
@@ -38,9 +39,10 @@ const TURNS: ChatOnboardingTurn[] = [
   {
     id: "t3",
     role: "assistant",
-    text: "You can call me Jack. What should I help with first?",
+    text: toneQuestionText("Jack"),
     anchor: null,
-    chips: focusChips(),
+    chips: toneChips(),
+    question: "tone",
   },
 ];
 function Harness() {
