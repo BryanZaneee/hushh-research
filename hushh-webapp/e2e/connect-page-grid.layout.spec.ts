@@ -206,6 +206,8 @@ const PAGE_BUG = {
   typeScope: "Connect lost its <ConnectTypeScale> wrapper and circle heading role in the 2026-11-24 dev convergence (added in 431df51ddf)",
   mutualBack: "connectDirectoryReturnHref drops `view`, which meant Find people until a36279cb2e made Connections the default view",
   typeCopy: "The delete-type copy from 97161a089e was reverted in the 2026-11-24 dev convergence",
+  searchRing: "Connect search takes an accent border and ring on focus since 6181007709; the Connect contract says neither",
+  tabCount: "The Connections tab lost its count badge in 2dca3b1b67; the Connect contract still describes it",
   cutNames: "Person names are cut with an ellipsis since 63637f4e86; the Connect contract says long names wrap",
 } as const;
 
@@ -730,42 +732,30 @@ for (const width of [320, 393, 1440]) {
 
 for (const width of [393, 1440]) {
   for (const dark of [false, true]) {
-    test(`Connect search keeps a hairline border and takes an accent ring on focus at ${width}px ${dark ? "dark" : "light"}`, async ({ page }) => {
+    test(`Connect search borders stay neutral at rest, hover and focus at ${width}px ${dark ? "dark" : "light"}`, async ({ page }) => {
       await open(page, width, dark);
       await settle(page, width);
+      test.fail(true, PAGE_BUG.searchRing);
+      const color = dark ? "rgb(245, 245, 247)" : "rgb(29, 29, 31)";
       const check = async (field: ReturnType<Page["getByRole"]>) => {
         await field.scrollIntoViewIfNeeded();
         await expect(field).toHaveValue("");
-        const { rest, accent, ring } = await field.evaluate(node => {
-          const reference = document.createElement("span");
-          node.parentElement!.appendChild(reference);
-          const style = getComputedStyle(reference);
-          reference.style.borderTopColor = "color-mix(in srgb, var(--foreground) 12%, transparent)";
-          const rest = style.borderTopColor;
-          reference.style.borderTopColor = "var(--app-accent)";
-          const accent = style.borderTopColor;
-          reference.style.boxShadow = "0 0 0 3px color-mix(in srgb, var(--app-accent) 14%, transparent)";
-          const ring = style.boxShadow;
-          reference.remove();
-          return { rest, accent, ring };
-        });
         await expect(field).toHaveCSS("border-top-width", "1px");
-        await expect(field).toHaveCSS("border-top-color", rest);
+        await expect(field).toHaveCSS("border-top-color", color);
         await field.hover();
-        await expect(field).toHaveCSS("border-top-color", rest);
+        await expect(field).toHaveCSS("border-top-color", color);
         await field.focus();
-        for (const value of ["", "Avery"]) {
-          await field.fill(value);
-          await expect(field).toHaveCSS("border-top-color", accent);
-          await expect(field).toHaveCSS("border-top-width", "1px");
-          await expect(field).toHaveCSS("outline-style", "none");
-          await expect(field).toHaveCSS("outline-width", "0px");
-          await expect(field).toHaveCSS("box-shadow", ring);
-        }
+        await expect(field).toHaveCSS("border-top-color", color);
+        await expect(field).toHaveCSS("border-top-width", "1px");
+        await expect(field).toHaveCSS("outline-style", "none");
+        await expect(field).toHaveCSS("outline-width", "0px");
+        await expect(field).toHaveCSS("box-shadow", "none");
+        await field.fill("Avery");
+        await expect(field).toHaveCSS("border-top-color", color);
+        await expect(field).toHaveCSS("outline-width", "0px");
         await field.fill("");
         await field.blur();
-        await expect(field).toHaveCSS("border-top-color", rest);
-        await expect(field).toHaveCSS("box-shadow", "none");
+        await expect(field).toHaveCSS("border-top-color", color);
       };
       await showFindPeople(page);
       await check(page.getByRole("textbox", { name: "Search people", exact: true }));
@@ -973,10 +963,42 @@ for (const width of [160, 196]) {
 }
 
 for (const width of [393, 1440]) {
-  test(`Connection count heads the roster and stays out of the tabs at ${width}px`, async ({ page }) => {
+  for (const dark of [false, true]) {
+    test(`Connection tab count is compact and round at ${width}px ${dark ? "dark" : "light"}`, async ({ page }) => {
+      await open(page, width, dark);
+      await settle(page, width);
+      const tabs = page.getByRole("tablist", { name: "Connection views" });
+      const mine = tabs.getByRole("tab", { name: "Connections", exact: true });
+      const count = mine.locator("span").filter({ hasText: /^\d+$/ }).last();
+      // Check the inactive state too: the old undefined fill token was
+      // transparent, and an active-only check could never catch that defect.
+      await showFindPeople(page);
+      await expect(mine).toHaveAttribute("aria-selected", "false");
+      test.fail(true, PAGE_BUG.tabCount);
+      const expected = dark ? "rgba(255, 255, 255, 0.06)" : "rgba(120, 120, 128, 0.16)";
+      await expect(count).toHaveCSS("background-color", expected);
+      const inactiveValue = await count.textContent();
+      const centers = await mine.evaluate(node => {
+        const content = node.firstElementChild!;
+        const label = content.children[0].getBoundingClientRect();
+        const badge = content.children[1].getBoundingClientRect();
+        return Math.abs(label.y + label.height / 2 - badge.y - badge.height / 2);
+      });
+      expect(centers).toBeLessThanOrEqual(0.5);
+      await mine.click();
+      await expect(count).toHaveText(inactiveValue!);
+      await expect(count).not.toHaveCSS("background-color", expected);
+      await expect(count).toBeVisible();
+      await expect(count).toHaveCSS("border-radius", "999px");
+      await expect(count).toHaveCSS("font-size", "10px");
+      await expect(count).toHaveCSS("height", "17px");
+      await expect(tabs).toHaveCSS("border-bottom-width", "0px");
+      await page.screenshot({ path: test.info().outputPath(`connections-${width}-${dark ? "dark" : "light"}.png`), animations: "disabled" });
+    });
+  }
+  test(`Connection count heads the roster at ${width}px`, async ({ page }) => {
     await open(page, width, false);
     await settle(page, width);
-    await expect(page.getByRole("tablist", { name: "Connection views" }).getByRole("tab")).toHaveText(["Connections", "Find people", "Circles"]);
     const count = page.getByTestId("connect-my-connections-group").getByText("6 connections", { exact: true });
     await expect(count).toBeVisible();
     const [label, refresh] = await Promise.all([count.boundingBox(), page.getByRole("button", { name: "Refresh contacts" }).boundingBox()]);
