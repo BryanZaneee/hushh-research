@@ -2073,3 +2073,42 @@ def test_repeat_read_without_returned_results_keeps_the_plain_refusal():
     assert "resultsReady" not in repeat
     assert "did not reach the provider" in repeat["message"]
     assert "error_code" not in (extract_safe_adk_trace("ask_email_agent", repeat) or {})
+
+
+def _mail_search(context, response):
+    from hushh_mcp.agents.email.chat_tools import gmail_search_mail
+    from hushh_mcp.one_adk.external_read_boundary import after_external_read_tool
+
+    mail, args = FunctionTool(gmail_search_mail), {"intent": "purple elephant invoice"}
+    assert before_external_read_tool(mail, args, context) is None
+    after_external_read_tool(mail, args, context, response)
+    return response
+
+
+def _mail_turn(invocation_id):
+    return SimpleNamespace(
+        invocation_id=invocation_id, state={STATE_EXECUTION_SURFACE: "typed_chat"}, user_id="owner"
+    )
+
+
+def test_second_empty_mail_search_ends_the_search_as_not_found():
+    context = _mail_turn("turn")
+    empty = {"status": "no_match", "recovery_hint": "retry once"}
+
+    assert _mail_search(context, dict(empty)) == empty
+    second = _mail_search(context, dict(empty))
+    assert second["search_complete"] is True
+    assert "Say plainly that it was not found" in second["recovery_hint"]
+
+
+def test_broadened_mail_results_keep_the_earlier_miss_visible():
+    assert "search_note" not in _mail_search(_mail_turn("turn"), {"status": "ok"})
+
+    context = _mail_turn("next")
+    _mail_search(context, {"status": "no_match"})
+    broadened = _mail_search(context, {"status": "ok"})
+    assert "say it was not found" in broadened["search_note"]
+
+    # The miss belongs to that message: the owner's next one starts clean.
+    context.invocation_id = "later"
+    assert "search_note" not in _mail_search(context, {"status": "ok"})
