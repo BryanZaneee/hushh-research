@@ -542,7 +542,7 @@ def _render_voice_context_tail(
             + loc_hint
             + "\nFirst check whether the person's own words closely echo one of the "
             "labels above. If so, call run_app_action with that exact id. A clear "
-            "provider request selects its exact Apple or Google action; never "
+            "provider request selects its exact provider action; never "
             "replace it with a generic provider explanation. If their words do not "
             "clearly echo one of these labels, call list_app_actions with their own "
             "words first, every time, rather than guessing from a label that only "

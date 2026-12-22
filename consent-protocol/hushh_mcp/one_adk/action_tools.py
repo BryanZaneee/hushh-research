@@ -6577,15 +6577,15 @@ async def _continue_settled_journey(
         str(value).strip()
         for value in (run.get("choice_action_ids") or [])
         if isinstance(value, str) and str(value).strip()
-    }
-    if not allowed_choices or not allowed_choices.issubset(available):
+    } & available  # Some choices exist on one platform only, such as Microsoft on web.
+    if not allowed_choices:
         tool_context.state[_STATE_GOAL_RUN] = None
         return {
             "status": "journey_interrupted",
             "message": "The destination does not expose this journey's authorized choices.",
         }
     deferred_action_id = str(run.get("deferred_action_id") or "").strip()
-    if not deferred_action_id:
+    if deferred_action_id not in allowed_choices:
         tool_context.state[_STATE_GOAL_RUN] = None
         return {
             "status": "choice_needed",

@@ -85,6 +85,26 @@ def test_explicit_apple_request_selects_the_apple_action() -> None:
     assert goal.missing_input is None
 
 
+def test_explicit_microsoft_request_needs_a_visible_microsoft_control() -> None:
+    def resolve(available: list[str]):
+        return resolve_onboarding_goal(
+            OnboardingJourneyContext(
+                phase="anonymous_auth",
+                assessment=OnboardingAssessmentV1(
+                    intent="execute_visible_action", provider="microsoft"
+                ),
+                available_action_ids=available,
+            )
+        )
+
+    web = ["auth.sign_in_google", "auth.sign_in_apple", "auth.sign_in_microsoft"]
+    assert resolve(web).selected_action_id == "auth.sign_in_microsoft"
+    # The native apps do not offer Microsoft, so One must ask for another provider.
+    native = resolve(web[:2])
+    assert native.selected_action_id is None
+    assert native.missing_input == "provider"
+
+
 def test_root_claim_is_selected_before_provider_choice() -> None:
     goal = resolve_onboarding_goal(
         OnboardingJourneyContext(
