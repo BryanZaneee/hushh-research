@@ -38,6 +38,13 @@ import { getAuthSessionGeneration } from "@/lib/auth/session-owner";
 import { preloadNetworkDiscovery } from "@/lib/connect/network-page-cache";
 import { loadNetworkPreviewList } from "@/components/connect/network-preview-list-loader";
 import { readConnectListMemory, saveConnectListMemory, connectListScrollTop, restoreConnectListScroll } from "@/lib/connect/connect-list-memory";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { SectionLabel } from "@/components/app-ui/typography";
 import { TopShellTabs } from "@/components/app-ui/top-shell-tabs";
 import { TopBarRouteExtension } from "@/components/app-ui/top-bar-route-extension";
@@ -385,7 +392,7 @@ const CONNECT_ROW_ACTION_CLASSNAME =
 const CONNECT_ROW_ACTION_PILL_CLASSNAME =
   "inline-flex h-11 min-w-[88px] items-center justify-center rounded-full border px-[15px]";
 const CONNECT_INLINE_BUTTON_CLASSNAME =
-  "ui-text-compact-button-label h-11 min-h-11 rounded-xl px-2.5 text-[13px] leading-4";
+  "ui-text-compact-button-label h-11 min-h-11 rounded-xl px-2.5 text-[12px] leading-4";
 const CONNECT_SECTION_CONTROL_LABEL_CLASSNAME = styles.utilityLabel;
 
 /** Maximum number of connection requests the People bulk action can send. */
@@ -608,6 +615,8 @@ export default function ConnectPageClient() {
     searchParams.get(CONNECT_SURFACE_PARAM),
   );
   const [surface, setSurface] = useState<ConnectSurface>(routeSurface);
+  const [syncContactsConfirmOpen, setSyncContactsConfirmOpen] = useState(false);
+  const [batchPrivacyDetailsOpen, setBatchPrivacyDetailsOpen] = useState(false);
   const requestedSurfaceRef = useRef<ConnectSurface | null>(null);
   const requestedSurfaceTimerRef = useRef<number | null>(null);
   useEffect(() => {
@@ -863,7 +872,10 @@ export default function ConnectPageClient() {
   const [directoryRefused, setDirectoryRefused] = useState(false);
   const directoryRetryAttemptRef = useRef(0);
   const [busyId, setBusyId] = useState<string | null>(null);
+  // The menu item that opens the dialog is gone when it closes, so the row's button is kept.
+  const removeReturnFocusRef = useRef<HTMLElement | null>(null);
   const [pendingRemoveTarget, setPendingRemoveTarget] = useState<{ ownerId: string; generation: number; connection: ConnectionSummaryEntry } | null>(null);
+  const [confirmingBlock, setConfirmingBlock] = useState(false);
   const pendingRemoveId = pendingRemoveTarget?.connection.connectionId ?? null;
   const [isSelectionMode, setIsSelectionMode] = useState(false);
   /**
@@ -2493,7 +2505,15 @@ export default function ConnectPageClient() {
       return 0;
     });
   }, [connectionSearch.active, connectionSearch.items, connections]);
+  const confirmConnectionAction = (connection: ConnectionSummaryEntry, block: boolean) => {
+    removeReturnFocusRef.current = document.querySelector<HTMLElement>(`[data-connection-options="${CSS.escape(connection.connectionId)}"]`);
+    setConfirmingBlock(block);
+    setPendingRemoveTarget(userId ? { ownerId: userId, generation: batchDraftGenerationRef.current, connection } : null);
+  };
   const pendingRemoveConnection = pendingRemoveTarget?.ownerId === userId && pendingRemoveTarget?.generation === batchDraftGenerationRef.current ? pendingRemoveTarget.connection : null;
+  // While searching, count the matches. Null until the first page of matches arrives.
+  const shownConnectionsCount = !connectionSearch.active ? connectionsTotalCount
+    : connectionSearch.items.length > 0 || (!connectionSearch.loading && !connectionSearch.error) ? connectionSearch.totalCount : null;
   // Loaded, nothing to show, nothing failed: a new person with no network yet.
   const connectionsEmptyForNewPerson = connectionsLoaded && !connectionsRefreshError && !connectionsRefreshingFirstPage &&
     !connectionSearch.active && !connectionSearch.loading && !isAdvisorTab &&
@@ -3466,7 +3486,10 @@ export default function ConnectPageClient() {
   );
 
   const exploreNetworkAction = (
-    <div className="flex justify-start sm:justify-end">
+    <div className="flex flex-wrap items-center justify-between gap-2 py-0.5">
+      <span className="text-[12px] text-[color:var(--app-secondary-label)]">
+        Browse people through your connections
+      </span>
       <Button
         type="button"
         variant="plain"
@@ -3615,7 +3638,7 @@ export default function ConnectPageClient() {
                           value={connectionsQuery}
                           maxLength={CONNECT_SEARCH_MAX_LENGTH}
                           onChange={event => setConnectionsQuery(event.target.value.slice(0, CONNECT_SEARCH_MAX_LENGTH))}
-                          className="h-9 rounded-full border-[color:var(--app-card-border-standard)] bg-[color:var(--app-neutral-fill)] pl-9 pr-3 text-[16px] shadow-none sm:text-[14px]"
+                          className="h-11 min-h-11 rounded-full border-[color:var(--app-card-border-standard)] bg-[color:var(--app-neutral-fill)] pl-9 pr-3 text-[16px] shadow-none sm:text-[14px]"
                         />
                         {connectionsQuery.length >= CONNECT_SEARCH_MAX_LENGTH ? (
                           <p role="status" className="mt-1 px-3 text-[12px] leading-[18px] text-[color:var(--app-secondary-label)]">
@@ -3653,7 +3676,7 @@ export default function ConnectPageClient() {
                               aria-label="Search people"
                               data-voice-control-id="one-connect-search"
                               className={cn(
-                                "h-9 rounded-full border-[color:var(--app-card-border-standard)] bg-[color:var(--app-neutral-fill)] pl-9 text-[16px] shadow-none sm:text-[14px]",
+                                "h-11 min-h-11 rounded-full border-[color:var(--app-card-border-standard)] bg-[color:var(--app-neutral-fill)] pl-9 text-[16px] shadow-none sm:text-[14px]",
                                 query
                                   ? CONNECT_SEARCH_INPUT_CLEARABLE_CLASSNAME
                                   : CONNECT_SEARCH_INPUT_PLAIN_CLASSNAME,
@@ -3688,7 +3711,7 @@ export default function ConnectPageClient() {
                                   setQuery("");
                                   searchInputRef.current?.focus();
                                 }}
-                                className="absolute inset-y-0 right-0 z-10 flex w-10 items-center justify-center text-muted-foreground transition-colors hover:text-foreground"
+                                className="absolute inset-y-0 right-0 z-10 flex h-11 min-h-11 w-11 min-w-11 items-center justify-center text-muted-foreground transition-colors hover:text-foreground"
                               >
                                 <X className="size-4" />
                               </button>
@@ -3833,16 +3856,17 @@ export default function ConnectPageClient() {
                       ) : null}
                       <SettingsGroup
                         className="bg-transparent"
-                        titleControl={<span className={styles.listMeta}>{connectionsLoaded && !connectionsEmptyForNewPerson ? `${connectionsTotalCount} ${isAdvisorTab ? connectionsTotalCount === 1 ? "RIA" : "RIAs" : connectionsTotalCount === 1 ? "connection" : "connections"}` : "Connections"}</span>}
+                        titleControl={<span className={styles.listMeta}>{connectionsLoaded && !connectionsEmptyForNewPerson && shownConnectionsCount !== null ? `${shownConnectionsCount} ${isAdvisorTab ? shownConnectionsCount === 1 ? "RIA" : "RIAs" : shownConnectionsCount === 1 ? "connection" : "connections"}` : "Connections"}</span>}
                         titleAction={connectionsEmptyForNewPerson ? undefined :
                           <Button type="button" variant="plain" size="compact"
-                            aria-label="Refresh contacts" aria-busy={connectionsRefreshingFirstPage}
+                            aria-label="Refresh contacts" title="Check for newly accepted connections" aria-busy={connectionsRefreshingFirstPage}
                             disabled={connectionsRefreshingFirstPage} onClick={handleRefreshConnections}
-                            className={styles.utilityAction}>
+                            className={cn("min-h-11", styles.utilityAction)}>
                             <RefreshCw aria-hidden="true" className={cn("mr-1.5 size-4 shrink-0", connectionsRefreshingFirstPage && "animate-spin")} />
                             {connectionsRefreshingFirstPage ? "Refreshing…" : "Refresh"}
                           </Button>
                         }
+                        description={!connectionsEmptyForNewPerson ? "People you are connected with on hussh." : undefined}
                         separatorInset={false}
                         headingClassName="items-center !mt-0 !mb-1 !px-0"
                         contentId="connect-my-connections-panel"
@@ -3884,7 +3908,7 @@ export default function ConnectPageClient() {
                               {contactSync.available ? (
                                 <Button type="button" size="compact" disabled={contactSync.syncing}
                                   aria-busy={contactSync.syncing}
-                                  onClick={() => void contactSync.sync()}>
+                                  onClick={() => setSyncContactsConfirmOpen(true)}>
                                   <ContactsBookIcon aria-hidden="true" className="mr-1.5 h-3.5 w-3.5" />
                                   {contactSync.syncing ? "Syncing\u2026" : "Sync contacts"}
                                 </Button>
@@ -3901,8 +3925,10 @@ export default function ConnectPageClient() {
                             title={
                               connectionSearch.active ? "No matches found" : isAdvisorTab ? "No RIAs yet" : "No connections yet"
                             }
+                            description={connectionSearch.active ? "Tap to clear your search." : undefined}
+                            onClick={connectionSearch.active ? () => setConnectionsQuery("") : undefined}
                             density="compact"
-                            disabled
+                            disabled={!connectionSearch.active}
                           />
                         ) : (
                           sortedConnections.map((connection) => {
@@ -3914,7 +3940,7 @@ export default function ConnectPageClient() {
                                   <ConnectionPersonAvatar
                                     size="compact"
                                     className="!size-9 max-[350px]:!size-8"
-                                    fallbackClassName={cn("text-[11px] font-semibold text-white", connectionAvatarTone(connection.userId))}
+                                    fallbackClassName={cn("text-[12px] font-semibold text-white", connectionAvatarTone(connection.userId))}
                                     photoUrl={connection.photoUrl ?? null}
                                     label={connectionName}
                                     verified={connection.isRia === true}
@@ -3961,17 +3987,65 @@ export default function ConnectPageClient() {
                                         <ProfilePaneMessageIcon size={22} strokeWidth={1.65} />
                                       </Button>
                                     ) : <span className="size-11 shrink-0" aria-hidden="true" />}
-                                    <Button
-                                      type="button"
-                                      variant="plain"
-                                      size="icon-touch"
-                                      className="size-11"
-                                      aria-label={`Options for ${connectionName}`}
-                                      aria-haspopup="dialog"
-                                      onClick={() => setPendingRemoveTarget(userId ? { ownerId: userId, generation: batchDraftGenerationRef.current, connection } : null)}
-                                    >
-                                      <MoreHorizontal aria-hidden="true" className="size-5" />
-                                    </Button>
+                                    <DropdownMenu>
+                                      <DropdownMenuTrigger asChild>
+                                        <Button
+                                          type="button"
+                                          variant="plain"
+                                          size="icon-touch"
+                                          className="size-11"
+                                          aria-label={`Options for ${connectionName}`}
+                                          data-connection-options={connection.connectionId}
+                                        >
+                                          <MoreHorizontal aria-hidden="true" className="size-5" />
+                                        </Button>
+                                      </DropdownMenuTrigger>
+                                      <DropdownMenuContent
+                                        align="end"
+                                        data-testid="connect-row-options-menu"
+                                      >
+                                        {connection.publicPersonRef ? (
+                                          <DropdownMenuItem
+                                            onSelect={() =>
+                                              router.push(
+                                                buildPersonProfileRoute(
+                                                  connection.publicPersonRef!,
+                                                  { from: connectReturnHref },
+                                                ),
+                                              )
+                                            }
+                                          >
+                                            View profile
+                                          </DropdownMenuItem>
+                                        ) : null}
+                                        {connection.publicPersonRef ? (
+                                          <DropdownMenuItem
+                                            onSelect={() => {
+                                              void navigateDirectMessage(router, {
+                                                personRef: connection.publicPersonRef,
+                                              });
+                                            }}
+                                          >
+                                            Message
+                                          </DropdownMenuItem>
+                                        ) : null}
+                                        {connection.publicPersonRef ? (
+                                          <DropdownMenuSeparator />
+                                        ) : null}
+                                        <DropdownMenuItem
+                                          variant="destructive"
+                                          onSelect={() => confirmConnectionAction(connection, false)}
+                                        >
+                                          Remove connection
+                                        </DropdownMenuItem>
+                                        <DropdownMenuItem
+                                          variant="destructive"
+                                          onSelect={() => confirmConnectionAction(connection, true)}
+                                        >
+                                          Block user
+                                        </DropdownMenuItem>
+                                      </DropdownMenuContent>
+                                    </DropdownMenu>
                                   </span>
                                 }
                               />
@@ -4036,7 +4110,7 @@ export default function ConnectPageClient() {
                                     aria-busy={contactSync.syncing}
                                     title="Sync contacts"
                                     disabled={contactSync.syncing}
-                                    onClick={() => void contactSync.sync()}
+                                    onClick={() => setSyncContactsConfirmOpen(true)}
                                     className={cn(
                                       CONNECT_INLINE_BUTTON_CLASSNAME,
                                       CONNECT_SECTION_CONTROL_LABEL_CLASSNAME,
@@ -4059,7 +4133,12 @@ export default function ConnectPageClient() {
                                     Pick up to {MAX_BULK_CONNECTION_REQUESTS}, across pages.
                                   </span>
                                 ) : !hasQuery && people.length > 0 ? (
-                                  "Suggested for you"
+                                  <span className="flex flex-col gap-0.5">
+                                    <span>Suggested for you</span>
+                                    <span className="text-[12px] font-normal text-[color:var(--app-secondary-label)]">
+                                      Search by name, email, or phone, or sync Google Contacts.
+                                    </span>
+                                  </span>
                                 ) : undefined
                               }
                               shellClassName="!overflow-visible !rounded-none !border-0 !bg-transparent !shadow-none"
@@ -4182,7 +4261,7 @@ export default function ConnectPageClient() {
                                         <ConnectionPersonAvatar
                                           size="compact"
                                           className="!size-9 max-[350px]:!size-8"
-                                          fallbackClassName={cn("text-[11px] font-semibold text-white", connectionAvatarTone(person.userId))}
+                                          fallbackClassName={cn("text-[12px] font-semibold text-white", connectionAvatarTone(person.userId))}
                                           photoUrl={person.photoUrl}
                                           label={title}
                                         />
@@ -4475,6 +4554,25 @@ export default function ConnectPageClient() {
                 <DialogDescription>
                   Start safe. Add sharing only if you choose.
                 </DialogDescription>
+                <div className="pt-1">
+                  <button
+                    type="button"
+                    aria-expanded={batchPrivacyDetailsOpen}
+                    data-testid="connect-batch-privacy-answer-toggle"
+                    onClick={() => setBatchPrivacyDetailsOpen((open) => !open)}
+                    className="inline-flex min-h-11 items-center text-left text-[12px] font-medium text-[color:var(--app-accent)] underline underline-offset-4 hover:opacity-85"
+                  >
+                    What will they see?
+                  </button>
+                  {batchPrivacyDetailsOpen ? (
+                    <p
+                      data-testid="connect-batch-privacy-answer-body"
+                      className="mt-1 rounded-xl border border-border/60 bg-muted/40 px-3 py-2 text-[12px] leading-relaxed text-muted-foreground"
+                    >
+                      They will see your display name, profile photo, and your connection request. Your private mail, calendar, location, and vault records stay private unless you explicitly approve sharing them.
+                    </p>
+                  ) : null}
+                </div>
               </DialogHeader>
             </div>
 
@@ -4693,51 +4791,101 @@ export default function ConnectPageClient() {
           </DialogContent>
         </Dialog>
 
+        <Dialog
+          modal
+          open={syncContactsConfirmOpen}
+          onOpenChange={setSyncContactsConfirmOpen}
+        >
+          <DialogContent
+            className="sm:max-w-md"
+            data-testid="connect-sync-contacts-consent-dialog"
+          >
+            <DialogHeader className="text-left">
+              <DialogTitle>Sync Google Contacts</DialogTitle>
+              <DialogDescription>
+                Find people you already know on hussh before connecting your Google account.
+              </DialogDescription>
+            </DialogHeader>
+            <ul className="space-y-2 text-[12px] leading-relaxed text-muted-foreground">
+              <li>
+                <strong className="text-foreground">What hussh reads:</strong> Names, email addresses, and phone numbers from your Google Contacts.
+              </li>
+              <li>
+                <strong className="text-foreground">Who sees it:</strong> Only you. hussh never messages or invites anyone without asking you first.
+              </li>
+              <li>
+                <strong className="text-foreground">How to undo:</strong> You can disconnect Google Contacts anytime in Settings.
+              </li>
+            </ul>
+            <DialogFooter className="gap-2 sm:gap-2">
+              <Button
+                type="button"
+                variant="none"
+                effect="fade"
+                size="standard"
+                onClick={() => setSyncContactsConfirmOpen(false)}
+              >
+                Not now
+              </Button>
+              <Button
+                type="button"
+                variant="blue-gradient"
+                effect="fill"
+                size="standard"
+                disabled={contactSync.syncing}
+                data-testid="connect-sync-contacts-continue"
+                onClick={() => {
+                  setSyncContactsConfirmOpen(false);
+                  void contactSync.sync();
+                }}
+              >
+                Continue to Google
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
         <AlertDialog
           open={Boolean(pendingRemoveConnection)}
           onOpenChange={(open) => {
-            if (!open && !busyId) setPendingRemoveTarget(null);
+            if (!open && !busyId && !blockingConnection) setPendingRemoveTarget(null);
           }}
         >
           {/* The scope takes Profile's account-dialog roles (title, text, buttons)
               for this dialog only; the shared dialog is unchanged elsewhere. */}
-          <AlertDialogContent size="sm" data-profile-type-scale="">
+          <AlertDialogContent size="sm" data-profile-type-scale=""
+            onCloseAutoFocus={(event) => {
+              if (!removeReturnFocusRef.current?.isConnected) return;
+              event.preventDefault();
+              removeReturnFocusRef.current.focus();
+            }}>
             <AlertDialogHeader>
-              <AlertDialogTitle>Remove connection</AlertDialogTitle>
+              <AlertDialogTitle>
+                {confirmingBlock ? `Block ${connectPersonName(pendingRemoveConnection ?? {}, "this person")}?` : "Remove connection"}
+              </AlertDialogTitle>
               <AlertDialogDescription>
-                Remove {connectPersonName(pendingRemoveConnection ?? {}, "this person")}{" "}
-                from your connections?
+                {confirmingBlock
+                  ? "Blocking stops new direct messages from this account."
+                  : `Remove ${connectPersonName(pendingRemoveConnection ?? {}, "this person")} from your connections?`}
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
               <AlertDialogCancel size="standard" disabled={Boolean(busyId) || blockingConnection}>
                 Cancel
               </AlertDialogCancel>
-              {pendingRemoveConnection ? (
-                <Button
-                  type="button"
-                  variant="none"
-                  effect="fade"
-                  size="standard"
-                  disabled={Boolean(busyId) || blockingConnection}
-                  onClick={() => void handleBlockConnection(pendingRemoveConnection)}
-                  data-testid="connect-block-connection-action"
-                >
-                  {blockingConnection ? "Blocking…" : "Block user"}
-                </Button>
-              ) : null}
               <AlertDialogAction
                 variant="destructive"
                 size="standard"
                 disabled={Boolean(busyId) || blockingConnection}
                 onClick={(event) => {
                   event.preventDefault();
-                  if (pendingRemoveConnection && !busyId) {
-                    void handleRemove(pendingRemoveConnection);
-                  }
+                  if (!pendingRemoveConnection || busyId) return;
+                  void (confirmingBlock ? handleBlockConnection : handleRemove)(pendingRemoveConnection);
                 }}
               >
-                {busyId === pendingRemoveId ? "Removing…" : "Remove"}
+                {confirmingBlock
+                  ? blockingConnection ? "Blocking…" : "Block"
+                  : busyId === pendingRemoveId ? "Removing…" : "Remove"}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
@@ -4840,7 +4988,7 @@ export default function ConnectPageClient() {
     directory: tab, directories: CONNECT_DIRECTORY_TABS.map(option => ({ ...option, run: () => setTab(option.value), web: option.value === "nearby" })),
     query: roster ? connectionsQuery : query, setQuery: roster ? setConnectionsQuery : setQuery,
     searchLabel: roster ? "Search my connections by name, email or phone" : "Search people",
-    connectionsLabel: `${connectionsHeadingLabel}${connectionsLoaded ? ` ${connectionsTotalCount}` : ""}`,
+    connectionsLabel: `${connectionsHeadingLabel}${connectionsLoaded && shownConnectionsCount !== null ? ` ${shownConnectionsCount}` : ""}`,
     heading: roster ? connectionsHeadingLabel : CONNECT_TAB_LABEL[tab], people: nativePeople,
     loading: roster ? (!connectionsLoaded || connectionSearch.loading) : directoryLoading,
     error: roster ? (connectionSearch.error || connectionsRefreshError ? "Could not refresh connections. Your list may be out of date." : null) : error,
