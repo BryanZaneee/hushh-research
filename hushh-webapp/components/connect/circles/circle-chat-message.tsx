@@ -35,8 +35,8 @@ function senderColor(userId: string): number {
   return hash % 6;
 }
 
-export const CircleChatMessage = memo(function CircleChatMessage({ message, previous, session, visible, layoutBlocked, scrollRoot, messagesLane = false, onMediaError, onViewerChange, onReply, onAction, replyTarget, onJump, replyDisabled, onReactionSettled, starred = false, pinned = false, onToggleStar, onTogglePin }: {
-  message: OpenChatMessage | OutgoingChatMessage; previous?: OpenChatMessage; session: CircleChatSession;
+export const CircleChatMessage = memo(function CircleChatMessage({ message, previous, showDayOverride, session, visible, layoutBlocked, scrollRoot, messagesLane = false, onMediaError, onViewerChange, onReply, onAction, replyTarget, onJump, replyDisabled, onReactionSettled, starred = false, pinned = false, onToggleStar, onTogglePin }: {
+  message: OpenChatMessage | OutgoingChatMessage; previous?: OpenChatMessage; showDayOverride?: boolean; session: CircleChatSession;
   visible: boolean; layoutBlocked: boolean; scrollRoot: RefObject<HTMLDivElement | null>; onMediaError: (error: unknown) => void;
   messagesLane?: boolean;
   onViewerChange: (id: string, open: boolean) => void;
@@ -56,7 +56,7 @@ export const CircleChatMessage = memo(function CircleChatMessage({ message, prev
   const replyName = connectPersonName({ displayName: replyTarget?.senderName });
   const confirmed = "sequence" in message;
   const viewerId = `${message.senderUserId}:${message.clientMessageId ?? message.id}`;
-  const showDay = !previous || new Date(message.createdAt).toDateString() !== new Date(previous.createdAt).toDateString();
+  const showDay = showDayOverride ?? (!previous || new Date(message.createdAt).toDateString() !== new Date(previous.createdAt).toDateString());
   const grouped = messagesFormGroup(previous, message, previous?.senderUserId === message.senderUserId);
   const receipt = message.receipt;
   const seen = Boolean(receipt && receipt.recipientCount !== null && receipt.recipientCount > 0 && receipt.readCount === receipt.recipientCount);
@@ -190,7 +190,7 @@ export const CircleChatMessage = memo(function CircleChatMessage({ message, prev
               ) : null}
               {confirmed && message.editedAt && !deleted ? <span>Edited</span> : null}
               <time dateTime={message.createdAt} title={time.toLocaleString()}>{time.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}</time>
-              {own ? confirmed ? <span aria-label={status} title={status} className={seen ? styles.seen : ""}>{seen ? <CheckCheck aria-hidden="true" className="size-3" /> : <Check aria-hidden="true" className="size-3" />}</span>
+              {own && !deleted ? confirmed ? <span aria-label={status} title={status} className={seen ? styles.seen : ""}>{seen ? <CheckCheck aria-hidden="true" className="size-3" /> : <Check aria-hidden="true" className="size-3" />}</span>
                 : <span role="status">{message.delivery === "sending" ? "Sending…" : "Delivery unconfirmed"}</span> : null}
             </div>
           </div>
