@@ -2121,3 +2121,9 @@ def test_broadened_mail_results_keep_the_earlier_miss_visible():
     assert before_external_read_tool(mail, args, context) is None
     after_external_read_tool(mail, args, context, broadened)
     assert "say it was not found" in broadened["search_note"]
+
+    # The miss belongs to that message: the owner's next one starts clean.
+    context.invocation_id = "later"
+    unrelated = {"status": "ok"}
+    after_external_read_tool(mail, args, context, unrelated)
+    assert "search_note" not in unrelated
